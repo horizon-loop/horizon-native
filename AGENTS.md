@@ -9,6 +9,12 @@ HorizonUI 1.1 as native libraries that must look the same as each other and as t
 - **Desktop:** `android/horizon` `desktopMain` (Compose Desktop) and `ios/` `HorizonDesktop` (SwiftUI, macOS). The web
   library (`../horizon-ui`) is the target: `docs/desktop/reference/*.png` are its playground stories at 2x.
 
+## Versions
+
+**NEVER raise the MAJOR or MINOR version without Andrei's explicit consent**: not in `VERSION_NAME`, a tag, a
+release or a changelog heading. On 0.x the minor is the release line (0.4 → 0.5 needs his yes). Patch bumps need no
+question.
+
 ## Layout
 
 ```
