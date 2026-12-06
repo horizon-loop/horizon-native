@@ -49,6 +49,7 @@ public enum HzButtonGroupBuilder {
 /// overlaps its predecessor by 1 (the rings share a hairline), the inner corners are square, every labelled button
 /// but the last moves 1pt of padding from its start to its end, and the hovered or focused button draws on top.
 public struct HzButtonGroup: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let attached: Bool
     let buttons: [any HzGroupableButton]
 
@@ -58,7 +59,7 @@ public struct HzButtonGroup: View {
     }
 
     public var body: some View {
-        HStack(spacing: attached ? -1 : T.Space.s8) {
+        HStack(spacing: attached ? -1 : hz(T.Space.s8)) {
             ForEach(Array(buttons.enumerated()), id: \.offset) { index, button in
                 if attached {
                     AnyView(button.grouped(HzButtonGroupPosition(isFirst: index == 0,
@@ -139,6 +140,7 @@ public struct HzSegmentedOption<Value: Hashable>: Identifiable {
 /// the offered width with the items at its start (web: the control as a stretched item of a flex column, as in a
 /// `FormField`).
 public struct HzSegmentedControl<Value: Hashable>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let options: [HzSegmentedOption<Value>]
     @Binding var selection: Value
     let size: HzControlSize
@@ -166,7 +168,7 @@ public struct HzSegmentedControl<Value: Hashable>: View {
             ForEach(options) { option in item(option) }
             if fillsWidth { Spacer(minLength: 0) }
         }
-        .padding(3) // web: p-[3px], the segmented track's edge (padding rules P1 table)
+        .padding(hz(3)) // web: p-[3px], the segmented track's edge (padding rules P1 table)
         .hzWell(in: Capsule())
         .hzAuditTag("segmented", radius: .infinity)
         .fixedSize(horizontal: !fillsWidth, vertical: true)
@@ -183,14 +185,14 @@ public struct HzSegmentedControl<Value: Hashable>: View {
                            action: { withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: T.Motion.d3)) {
                                selection = option.value
                            } }) { interaction in
-            HStack(spacing: T.Space.s6) {
+            HStack(spacing: hz(T.Space.s6)) {
                 if let icon = option.icon { HzIconView(icon, size: iconSize) }
                 Text(option.label).hzFont(textStyle).lineLimit(1)
                     .hzExactWidth(textStyle.width(of: option.label))
             }
             .foregroundStyle(selected || interaction.isHovered ? theme.colors.fg : theme.colors.fgMuted)
             .padding(.horizontal, padding)
-            .frame(height: height)
+            .frame(height: hz(height))
             .background {
                 if selected { thumbView.matchedGeometryEffect(id: "thumb", in: thumb) }
             }
@@ -223,9 +225,9 @@ public struct HzSegmentedControl<Value: Hashable>: View {
 
     private var padding: CGFloat {
         switch size {
-        case .sm: return T.Space.s10
-        case .md: return T.Space.s12
-        case .lg: return T.Space.s16
+        case .sm: return hz(T.Space.s10)
+        case .md: return hz(T.Space.s12)
+        case .lg: return hz(T.Space.s16)
         }
     }
 
@@ -240,9 +242,9 @@ public struct HzSegmentedControl<Value: Hashable>: View {
     private var textStyle: HzDesktopTextStyle {
         let weight = T.Typography.Weight.medium
         switch size {
-        case .sm: return HzDesktopTextStyle(T.Typography.xs, weight: weight)
-        case .md: return HzDesktopTextStyle(T.Typography.sm, weight: weight)
-        case .lg: return HzDesktopTextStyle(T.Typography.base, weight: weight)
+        case .sm: return HzDesktopTextStyle(hz.type.xs, weight: weight)
+        case .md: return HzDesktopTextStyle(hz.type.sm, weight: weight)
+        case .lg: return HzDesktopTextStyle(hz.type.base, weight: weight)
         }
     }
 }

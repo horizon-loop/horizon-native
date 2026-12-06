@@ -130,7 +130,7 @@ private fun SeverityBadge(severity: HzFindingSeverity, modifier: Modifier = Modi
 private fun Location(finding: HzFinding, modifier: Modifier = Modifier) {
     val c = HzTheme.colors
     Row(
-        modifier.height(22.dp).background(c.hover2, RoundedCornerShape(HzDesktopTokens.Radius.chip)).padding(horizontal = 8.dp),
+        modifier.height(22.dp).background(c.hover2, RoundedCornerShape(HzTheme.radius.chip)).padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -143,7 +143,7 @@ private fun Location(finding: HzFinding, modifier: Modifier = Modifier) {
 @Composable
 private fun CodeFrame(tag: String, head: @Composable RowScope.() -> Unit, body: @Composable () -> Unit) {
     val c = HzTheme.colors
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     Column(
         Modifier
             .fillMaxWidth()
@@ -510,8 +510,8 @@ fun HzReviewFinding(
                                         Modifier
                                     } else {
                                         Modifier
-                                            .background(if (look.hovered) c.hover else Color.Transparent, RoundedCornerShape(HzDesktopTokens.Radius.control))
-                                            .hzFocusRing(look.focused, RoundedCornerShape(HzDesktopTokens.Radius.control), c.focusRing)
+                                            .background(if (look.hovered) c.hover else Color.Transparent, RoundedCornerShape(HzTheme.radius.control))
+                                            .hzFocusRing(look.focused, RoundedCornerShape(HzTheme.radius.control), c.focusRing)
                                             .hzCursor(HzCursor.Pointer)
                                             .clickable(source, null, onClickLabel = "Open") { open(x.id) }
                                             .semantics(mergeDescendants = true) {

@@ -91,7 +91,8 @@ session.caughtUp()                         // the app has replayed all it had
 ## Drawing
 
 `HorizonA2uiSurface(session, surfaceId, modifier, renderers = HorizonA2ui.renderers)` draws a surface inside the
-host's `HzTheme` (the mobile or desktop one). Nothing is drawn until the surface has a `root`. A referenced component
+host's `HzTheme` (the mobile or desktop one), with its theme, density and scale (`HzTheme(scale = …)`; a
+surface has no scale of its own). Nothing is drawn until the surface has a `root`. A referenced component
 that has not arrived draws a still placeholder line; a component no view knows draws "Unsupported component X".
 Every session change recomposes the surface. `Modifier.a2uiAccessibility(accessibility)` is the semantics the surface
 applies for a resolved `@accessibility`.

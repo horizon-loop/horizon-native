@@ -117,6 +117,7 @@ extension EnvironmentValues {
 /// The compact count bubble (web `Counter`, neutral): at least `minSide` across, 10pt semibold tabular, muted on the
 /// hover-2 tint, a pill; above `max` it shows `max+`.
 struct HzCountBubble: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let count: Int
     let minSide: CGFloat
     let padding: CGFloat
@@ -136,8 +137,8 @@ struct HzCountBubble: View {
             .font(HzFontRegistry.font(postScriptName: style.postScriptName, size: style.size, features: ["tnum"]))
             .hzFont(style)
             .foregroundStyle(theme.colors.fgMuted)
-            .padding(.horizontal, padding)
-            .frame(minWidth: minSide, minHeight: minSide, maxHeight: minSide)
+            .padding(.horizontal, hz(padding))
+            .frame(minWidth: hz(minSide), minHeight: hz(minSide), maxHeight: hz(minSide))
             .background(Capsule().fill(theme.colors.hover2))
     }
 }

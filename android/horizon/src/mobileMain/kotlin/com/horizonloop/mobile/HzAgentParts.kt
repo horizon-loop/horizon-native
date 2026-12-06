@@ -70,9 +70,12 @@ import com.horizonloop.mobile.tokens.HzColors
 // web sizes in Geist, the phone palette (surface → card, canvas and panels → bg, subtle → muted at 75%, line → hair,
 // line-strong → grab, hover-2 → press, wells → the sunken recipe, ink → the ink recipe), flat cards.
 
+/** Base styles of [agentText]: only the family is taken from them. */
+private val RegularText = HzScaleValues.all.getValue(com.horizonloop.core.HzScale.Regular).text
+
 /** The agent components' text: Geist (or Geist Mono) at the web's size and line height. */
 internal fun agentText(size: Int, line: Int, weight: Int = 400, mono: Boolean = false): TextStyle =
-    (if (mono) HzType.code else HzType.body).copy(fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(weight))
+    (if (mono) RegularText.code else RegularText.body).copy(fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(weight))
 
 /** Web type steps: xs 11/14, sm 12/16, base 13/18, md 14/20. */
 internal object AgentType {

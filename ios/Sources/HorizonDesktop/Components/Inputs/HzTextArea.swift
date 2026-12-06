@@ -34,6 +34,7 @@ public struct HzTextAreaKeyPress: Sendable, Equatable {
 /// `isFocused` reads and requests keyboard focus; `onKeyPress` sees Return, Tab, the vertical arrows, Escape, Home
 /// and End first and returns `true` to keep the text view from acting on them.
 public struct HzTextArea: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let placeholder: String
     @Binding var text: String
     let minRows: Int
@@ -74,7 +75,7 @@ public struct HzTextArea: View {
     }
 
     /// web: `text-hz-md leading-5`.
-    var style: HzDesktopTextStyle { HzDesktopTextStyle(T.Typography.md, family: mono ? .mono : .sans) }
+    var style: HzDesktopTextStyle { HzDesktopTextStyle(hz.type.md, family: mono ? .mono : .sans) }
 
     private var focusBinding: Binding<Bool> { isFocused ?? $focusedHere }
     private var caretBinding: Binding<Int> { caret ?? $caretHere }
@@ -88,14 +89,14 @@ public struct HzTextArea: View {
             let interaction = HzInteraction(isHovered: enabled && hovered, isFocused: enabled && focusBinding.wrappedValue,
                                             isEnabled: enabled).forcing(state)
             field
-                .padding(.vertical, T.Space.s8)
-                .padding(.horizontal, T.Space.s12)
+                .padding(.vertical, hz(T.Space.s8))
+                .padding(.horizontal, hz(T.Space.s12))
                 .background { well(interaction) }
                 .hzDisabledLook(!enabled)
                 .onHover { hovered = $0 }
                 .contentShape(Rectangle())
                 .onTapGesture { if enabled { focusBinding.wrappedValue = true } }
-                .hzAuditTag("textarea", radius: T.Radius.field)
+                .hzAuditTag("textarea", radius: hz.radius.field)
                 .animation(.timingCurve(0.23, 1, 0.32, 1, duration: T.Motion.d1), value: interaction)
         }
     }
@@ -107,11 +108,11 @@ public struct HzTextArea: View {
             : interaction.isHovered ? theme.colors.well.hzMix(theme.colors.fg, selfShare: 0.92) : theme.colors.well
         var shadows = focused ? theme.shadows.focus : theme.shadows.well
         if let ring = (validation ?? formValidation).color(theme) { shadows.insert(theme.ring(ring, width: 2), at: 0) }
-        return Color.clear.hzBoxShadow(shadows, fill: .color(fill), in: RoundedRectangle(cornerRadius: T.Radius.field))
+        return Color.clear.hzBoxShadow(shadows, fill: .color(fill), in: RoundedRectangle(cornerRadius: hz.radius.field))
     }
 
     private var editor: some View {
-        let lines = T.Typography.md.lineHeight
+        let lines = hz.type.md.lineHeight
         return HzTextAreaLayout(minHeight: CGFloat(minRows) * lines, maxHeight: CGFloat(maxRows) * lines) {
             // Sizes the area: the text laid out in CSS line boxes (a trailing newline still opens a line).
             Text(text.hasSuffix("\n") || text.isEmpty ? text + " " : text)

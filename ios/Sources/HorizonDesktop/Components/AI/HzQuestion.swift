@@ -7,22 +7,23 @@ import SwiftUI
 /// The pick mark (web `Mark`): a 16 radio dot or checkbox in a well, ink-filled when on (a 6 on-ink dot, or a 12
 /// check on the chip radius).
 struct HzPickMark: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let on: Bool
     let multiple: Bool
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: multiple ? T.Radius.chip : 8)
+        let shape = RoundedRectangle(cornerRadius: multiple ? hz.radius.chip : 8)
         ZStack {
             if on {
                 if multiple {
                     HzIconView(.check, size: 12).foregroundStyle(theme.colors.onInk)
                 } else {
-                    Circle().fill(theme.colors.onInk).frame(width: 6, height: 6)
+                    Circle().fill(theme.colors.onInk).frame(width: hz(6), height: hz(6))
                 }
             }
         }
-        .frame(width: 16, height: 16)
+        .frame(width: hz(16), height: hz(16))
         .hzBoxShadow(on ? theme.shadows.fill : theme.shadows.well, fill: on ? theme.inkFill : .color(theme.colors.well),
                      in: shape)
         .accessibilityHidden(true)
@@ -31,11 +32,12 @@ struct HzPickMark: View {
 
 /// "★ Recommended" in the AI text gradient (web `text-hz-ai`); narrow rows keep the star alone.
 struct HzRecommendedMark: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let narrow: Bool
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        let style = HzDesktopTextStyle(T.Typography.sm, weight: T.Typography.Weight.medium)
+        let style = HzDesktopTextStyle(hz.type.sm, weight: T.Typography.Weight.medium)
         Text(narrow ? "★" : "★ Recommended").hzFont(style).fixedSize()
             .foregroundStyle(LinearGradient(stops: [.init(color: theme.colors.aiText1, location: 0),
                                                     .init(color: theme.colors.aiText2, location: 0.55),
@@ -51,6 +53,7 @@ struct HzRecommendedMark: View {
 /// when the option has details; then, open, its trade-offs. The whole row picks; the chevron opens it alone. A
 /// picked row is tinted with the accent at 7%.
 struct HzOptionRow: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let option: HzQuestionOption
     let on: Bool
     let multiple: Bool
@@ -64,10 +67,10 @@ struct HzOptionRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HzPressable(isEnabled: !disabled, action: onPick) { interaction in
-                HStack(spacing: T.Space.s10) {
+                HStack(spacing: hz(T.Space.s10)) {
                     HzPickMark(on: on, multiple: multiple)
                     Text(verbatim: option.label)
-                        .hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
+                        .hzFont(HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.medium))
                         .foregroundStyle(theme.colors.fg)
                         .lineLimit(1).fixedSize()
                     if option.recommended { HzRecommendedMark(narrow: narrow) }
@@ -75,14 +78,14 @@ struct HzOptionRow: View {
                     ZStack(alignment: .leading) {
                         Color.clear.frame(height: 0)
                         if let description = option.description, !open, !narrow {
-                            Text(verbatim: description).hzFont(HzDesktopTextStyle(T.Typography.sm))
+                            Text(verbatim: description).hzFont(HzDesktopTextStyle(hz.type.sm))
                                 .foregroundStyle(theme.colors.fgMuted)
                                 .lineLimit(1).truncationMode(.tail)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if on && open && !multiple && !narrow {
-                        Text("Your pick").hzFont(HzDesktopTextStyle(T.Typography.xs))
+                        Text("Your pick").hzFont(HzDesktopTextStyle(hz.type.xs))
                             .foregroundStyle(theme.colors.fgSubtle).fixedSize()
                     }
                     if option.hasDetails {
@@ -90,12 +93,12 @@ struct HzOptionRow: View {
                                           label: "\(open ? "Hide" : "Show") trade-offs: \(option.label)") {
                             onOpenChange(!open)
                         }
-                        .padding(.trailing, -T.Space.s4)
+                        .padding(.trailing, -hz(T.Space.s4))
                     }
                 }
                 .hzAuditTag("option.row.content")
-                .padding(.horizontal, T.Space.s12)
-                .frame(maxWidth: .infinity, minHeight: narrow ? 48 : 40, alignment: .leading)
+                .padding(.horizontal, hz(T.Space.s12))
+                .frame(maxWidth: .infinity, minHeight: hz(narrow ? 48 : 40), alignment: .leading)
                 .hzFocusRing(interaction.isFocused, in: Rectangle())
                 .contentShape(Rectangle())
             }
@@ -113,58 +116,59 @@ struct HzOptionRow: View {
 /// and costs in a panel box (key radius, line-soft ring, 10 12; two columns 12 apart, narrow one column 8 apart) and
 /// the footnote (xs subtle, code in plain mono).
 struct HzTradeOffs: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let option: HzQuestionOption
     let narrow: Bool
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s8) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s8)) {
             if let description = option.description, !description.isEmpty {
-                HzAgentText(text: description, style: HzDesktopTextStyle(T.Typography.sm))
+                HzAgentText(text: description, style: HzDesktopTextStyle(hz.type.sm))
             }
             if !option.pros.isEmpty || !option.cons.isEmpty {
                 Group {
                     if narrow {
-                        VStack(alignment: .leading, spacing: T.Space.s8) {
+                        VStack(alignment: .leading, spacing: hz(T.Space.s8)) {
                             if !option.pros.isEmpty { column("Gains", option.pros, pros: true) }
                             if !option.cons.isEmpty { column("Costs", option.cons, pros: false) }
                         }
                     } else {
-                        HStack(alignment: .top, spacing: T.Space.s12) {
+                        HStack(alignment: .top, spacing: hz(T.Space.s12)) {
                             column("Gains", option.pros, pros: true)
                             column("Costs", option.cons, pros: false)
                         }
                     }
                 }
-                .padding(.horizontal, T.Space.s12)
-                .padding(.vertical, T.Space.s10)
+                .padding(.horizontal, hz(T.Space.s12))
+                .padding(.vertical, hz(T.Space.s10))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .hzBoxShadow([theme.ring(theme.colors.lineSoft)], fill: .color(theme.colors.panel),
-                             in: RoundedRectangle(cornerRadius: T.Radius.key))
+                             in: RoundedRectangle(cornerRadius: hz.radius.key))
             }
             if let footnote = option.footnote {
-                HzAgentText(text: footnote, style: HzDesktopTextStyle(T.Typography.xs), color: \.fgSubtle, plain: true)
+                HzAgentText(text: footnote, style: HzDesktopTextStyle(hz.type.xs), color: \.fgSubtle, plain: true)
             }
         }
-        .padding(.leading, narrow ? T.Space.s12 : 38)
-        .padding(.trailing, T.Space.s12)
-        .padding(.bottom, T.Space.s12)
+        .padding(.leading, narrow ? hz(T.Space.s12) : 38)
+        .padding(.trailing, hz(T.Space.s12))
+        .padding(.bottom, hz(T.Space.s12))
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func column(_ caption: String, _ items: [String], pros: Bool) -> some View {
-        VStack(alignment: .leading, spacing: T.Space.s4) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s4)) {
             if !items.isEmpty {
                 // web: an inline caption in the box's base line box (18 tall), its baseline 3 lower than its own.
-                Text(caption).hzFont(.caps(T.Typography.xs)).foregroundStyle(theme.colors.fgSubtle)
-                    .padding(.top, 3).frame(height: 18, alignment: .top)
-                VStack(alignment: .leading, spacing: T.Space.s4) {
+                Text(caption).hzFont(.caps(hz.type.xs)).foregroundStyle(theme.colors.fgSubtle)
+                    .padding(.top, hz(3)).frame(height: hz(18), alignment: .top)
+                VStack(alignment: .leading, spacing: hz(T.Space.s4)) {
                     ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                        HStack(alignment: .top, spacing: T.Space.s6) {
+                        HStack(alignment: .top, spacing: hz(T.Space.s6)) {
                             HzIconView(pros ? .check : .minus, size: 14)
                                 .foregroundStyle(pros ? theme.colors.success : theme.colors.fgSubtle)
                                 .padding(.top, 1)
-                            HzWrappedText(item, style: HzDesktopTextStyle(T.Typography.sm))
+                            HzWrappedText(item, style: HzDesktopTextStyle(hz.type.sm))
                                 .foregroundStyle(theme.colors.fg)
                         }
                     }
@@ -179,15 +183,16 @@ struct HzTradeOffs: View {
 /// The rows' list: one card-radius list with a 1px line ring, rows split by line hairlines (web `rounded-hz-card
 /// ring-1 ring-hz-line`, `[&+&]:hz-hairline-t`).
 struct HzOptionList<Content: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     @ViewBuilder let content: Content
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.card)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card)
         VStack(spacing: 0) { HzRowsSeparated { content } }
             .clipShape(shape)
             .overlay { shape.inset(by: -0.5).stroke(theme.colors.line, lineWidth: 1).allowsHitTesting(false) }
-            .hzAuditTag("option.list", radius: T.Radius.card)
+            .hzAuditTag("option.list", radius: hz.radius.card)
     }
 }
 
@@ -224,6 +229,7 @@ private struct HzRowsSeparated<Content: View>: View {
 ///
 /// `value`, `otherText` and `status` are controlled when bound; without a `status` Send answers in place.
 public struct HzQuestion: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let title: String
     let description: String?
     let options: [HzQuestionOption]
@@ -304,11 +310,11 @@ public struct HzQuestion: View {
 
     public var body: some View {
         let answered = status == .answered
-        VStack(alignment: .leading, spacing: T.Space.s12) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
             header(answered: answered)
             if isOpen {
-                VStack(alignment: .leading, spacing: T.Space.s12) {
-                    VStack(alignment: .leading, spacing: T.Space.s12) {
+                VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
+                    VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
                         rows
                         if allowMore { more }
                     }
@@ -319,10 +325,10 @@ public struct HzQuestion: View {
             }
         }
         .hzAuditTag("question.content")
-        .padding(narrow ? 14 : T.Space.s16)
+        .padding(narrow ? 14 : hz(T.Space.s16))
         .frame(maxWidth: .infinity, alignment: .leading)
         .hzAgentCard()
-        .hzAuditTag("question", radius: T.Radius.card)
+        .hzAuditTag("question", radius: hz.radius.card)
         .modifier(HzMeasuredWidth(width: $width))
         .onChange(of: answered) { _, now in if now && statusProp != nil { isOpen = false } }
         .onKeyPress(.return, phases: .down) { press in
@@ -345,49 +351,49 @@ public struct HzQuestion: View {
     private func header(answered: Bool) -> some View {
         let replies = HzThreadEcho.shown(thread, echo: echo).count
         let answer = HzQuestionLogic.answer(options, value: value, otherText: other)
-        return HStack(alignment: answered ? .center : .top, spacing: T.Space.s10) {
+        return HStack(alignment: answered ? .center : .top, spacing: hz(T.Space.s10)) {
             Group {
                 if answered {
                     HzIconView(.check, size: 12).foregroundStyle(theme.colors.onFill)
-                        .frame(width: 18, height: 18)
+                        .frame(width: hz(18), height: hz(18))
                         .background(Circle().fill(theme.colors.success))
                 } else {
                     Circle().inset(by: 0.75)
                         .stroke(theme.colors.lineStrong, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
-                        .frame(width: 18, height: 18)
+                        .frame(width: hz(18), height: hz(18))
                         .padding(.top, 1)
                 }
             }
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                HzWrappedText(title, style: HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.semibold))
+                HzWrappedText(title, style: HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.semibold))
                     .foregroundStyle(theme.colors.fg)
                     .accessibilityAddTraits(.isHeader)
                 if answered {
-                    Text(HzQuestionLogic.answeredLine(replies: replies)).hzFont(HzDesktopTextStyle(T.Typography.sm))
+                    Text(HzQuestionLogic.answeredLine(replies: replies)).hzFont(HzDesktopTextStyle(hz.type.sm))
                         .foregroundStyle(theme.colors.fgMuted)
                 } else if let description {
-                    HzWrappedText(description, style: HzDesktopTextStyle(T.Typography.sm))
+                    HzWrappedText(description, style: HzDesktopTextStyle(hz.type.sm))
                         .foregroundStyle(theme.colors.fgMuted)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if answered && !answer.isEmpty {
-                HStack(spacing: T.Space.s4) {
+                HStack(spacing: hz(T.Space.s4)) {
                     HzIconView(.check, size: 11)
-                    Text(verbatim: answer).hzFont(HzDesktopTextStyle(T.Typography.xs, weight: T.Typography.Weight.medium))
+                    Text(verbatim: answer).hzFont(HzDesktopTextStyle(hz.type.xs, weight: T.Typography.Weight.medium))
                         .lineLimit(1).truncationMode(.tail)
                 }
                 .foregroundStyle(theme.colors.successFg)
-                .padding(.horizontal, 7)
-                .frame(height: 18)
+                .padding(.horizontal, hz(7))
+                .frame(height: hz(18))
                 .background(Capsule().fill(theme.colors.successTint))
-                .frame(maxWidth: max(0, width * 0.45 - 30), alignment: .trailing)
+                .frame(maxWidth: max(0, width * 0.45 - hz(30)), alignment: .trailing)
                 .fixedSize(horizontal: width == 0, vertical: false)
             }
             HzRoundIconButton(icon: isOpen ? .chevronUp : .chevronDown,
                               label: isOpen ? "Collapse question" : "Expand question") { isOpen.toggle() }
-                .padding(.trailing, -T.Space.s4)
+                .padding(.trailing, -hz(T.Space.s4))
                 .padding(.top, answered ? 0 : -2)
         }
         .hzAuditTag("question.header")
@@ -406,26 +412,26 @@ public struct HzQuestion: View {
 
     private var otherRow: some View {
         let on = value.contains(HzQuestionLogic.other)
-        return HStack(spacing: T.Space.s10) {
+        return HStack(spacing: hz(T.Space.s10)) {
             HzPressable(isEnabled: !locked, action: { pick(HzQuestionLogic.other) }) { interaction in
-                HStack(spacing: T.Space.s10) {
+                HStack(spacing: hz(T.Space.s10)) {
                     HzPickMark(on: on, multiple: multiple)
-                    Text("Other").hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
+                    Text("Other").hzFont(HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.medium))
                         .foregroundStyle(theme.colors.fg).fixedSize()
                 }
                 .frame(maxHeight: .infinity)
-                .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: hz.radius.chip))
                 .contentShape(Rectangle())
             }
             .accessibilityLabel("Other")
             .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             HzTextField("Your own answer", text: Binding(get: { other }, set: setOther), size: .md, onSubmit: submit)
                 .disabled(locked)
-                .padding(.vertical, T.Space.s4)
+                .padding(.vertical, hz(T.Space.s4))
                 .accessibilityLabel("Your own answer")
         }
-        .padding(.horizontal, T.Space.s12)
-        .frame(maxWidth: .infinity, minHeight: narrow ? 48 : 40, alignment: .leading)
+        .padding(.horizontal, hz(T.Space.s12))
+        .frame(maxWidth: .infinity, minHeight: hz(narrow ? 48 : 40), alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
         .background(on ? theme.colors.accent.opacity(0.07) : .clear)
     }
@@ -433,19 +439,19 @@ public struct HzQuestion: View {
     private var more: some View {
         let on = value.contains(HzQuestionLogic.more)
         return HzPressable(isEnabled: !locked, action: { pick(HzQuestionLogic.more) }) { interaction in
-            HStack(spacing: T.Space.s8) {
+            HStack(spacing: hz(T.Space.s8)) {
                 HzPickMark(on: on, multiple: false)
                 HzIconView(.chat, size: 14).foregroundStyle(theme.colors.fgMuted)
-                Text("Tell me more").hzFont(HzDesktopTextStyle(T.Typography.sm, weight: T.Typography.Weight.semibold))
+                Text("Tell me more").hzFont(HzDesktopTextStyle(hz.type.sm, weight: T.Typography.Weight.semibold))
                     .foregroundStyle(theme.colors.fg).fixedSize()
                 if !narrow {
                     Text("None of these yet: the agent answers before you pick.")
-                        .hzFont(HzDesktopTextStyle(T.Typography.sm)).foregroundStyle(theme.colors.fgMuted)
+                        .hzFont(HzDesktopTextStyle(hz.type.sm)).foregroundStyle(theme.colors.fgMuted)
                         .lineLimit(1).truncationMode(.tail)
                 }
             }
-            .padding(.horizontal, T.Space.s12)
-            .frame(maxWidth: .infinity, minHeight: 38, alignment: .leading)
+            .padding(.horizontal, hz(T.Space.s12))
+            .frame(maxWidth: .infinity, minHeight: hz(38), alignment: .leading)
             .hzBoxShadow([theme.ring(theme.colors.line)] + theme.shadows.elevation1, fill: .color(theme.colors.surface),
                          in: Capsule())
             .hzFocusRing(interaction.isFocused, in: Capsule())
@@ -457,9 +463,9 @@ public struct HzQuestion: View {
     }
 
     private var footer: some View {
-        HStack(spacing: T.Space.s8) {
+        HStack(spacing: hz(T.Space.s8)) {
             Text(HzQuestionLogic.statusLine(status, value: value, multiple: multiple))
-                .hzFont(HzDesktopTextStyle(T.Typography.xs)).foregroundStyle(theme.colors.fgSubtle)
+                .hzFont(HzDesktopTextStyle(hz.type.xs)).foregroundStyle(theme.colors.fgSubtle)
                 .lineLimit(1).truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HzButton("Send answer", variant: .primary, size: narrow ? .lg : .sm, isLoading: status == .sending,
@@ -473,7 +479,7 @@ public struct HzQuestion: View {
         let canReply = onReply != nil && !answered
         if !shown.isEmpty || canReply {
             HzThreadSection {
-                Text("Conversation").hzFont(.caps(T.Typography.xs)).foregroundStyle(theme.colors.fgSubtle)
+                Text("Conversation").hzFont(.caps(hz.type.xs)).foregroundStyle(theme.colors.fgSubtle)
                 if !shown.isEmpty { HzThreadMessages(shown) }
                 if canReply {
                     HzReplyField(placeholder: "Reply to the agent…", label: "Reply to the agent", disabled: disabled) {
@@ -491,6 +497,7 @@ public struct HzQuestion: View {
 /// the rows (the recommended one starred and picked at first, the picked row open, picking a row opens it); Confirm
 /// at the end, disabled with nothing picked. `value` is controlled when bound.
 public struct HzDecisionCard: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let title: String
     let options: [HzQuestionOption]
     let externalValue: Binding<String>?
@@ -523,11 +530,11 @@ public struct HzDecisionCard: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s12) {
-            HStack(spacing: T.Space.s6) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
+            HStack(spacing: hz(T.Space.s6)) {
                 HzIconView(.sparkles, size: 16).foregroundStyle(theme.colors.ai2)
                 Text(verbatim: title)
-                    .hzFont(HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.semibold))
+                    .hzFont(HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.semibold))
                     .foregroundStyle(theme.colors.fg)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -552,10 +559,10 @@ public struct HzDecisionCard: View {
             }
         }
         .hzAuditTag("decision.content")
-        .padding(narrow ? 14 : T.Space.s16)
+        .padding(narrow ? 14 : hz(T.Space.s16))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .hzSurface(.card, in: RoundedRectangle(cornerRadius: T.Radius.card))
-        .hzAuditTag("decision", radius: T.Radius.card)
+        .hzSurface(.card, in: RoundedRectangle(cornerRadius: hz.radius.card))
+        .hzAuditTag("decision", radius: hz.radius.card)
         .modifier(HzMeasuredWidth(width: $width))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)

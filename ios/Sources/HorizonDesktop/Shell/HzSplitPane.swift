@@ -51,6 +51,7 @@ public struct HzSplitPaneMath: Sendable, Equatable {
 /// and tints its content muted (the content sets its own text style). `collapsed` hides the sized pane and its
 /// divider (the pane slides shut when `animated`, unless motion is reduced).
 public struct HzSplitPane<First: View, Second: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let axis: Axis
     let external: Binding<CGFloat>?
     let math: HzSplitPaneMath
@@ -138,7 +139,7 @@ public struct HzSplitPane<First: View, Second: View>: View {
             content
                 .foregroundStyle(theme.colors.fgMuted)
                 .hzAuditTag("split.\(which.rawValue).content")
-                .padding(T.Space.s12)
+                .padding(hz(T.Space.s12))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }

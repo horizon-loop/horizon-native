@@ -17,8 +17,8 @@ enum MobileViews {
         "Video": { node in AnyView(MobileMediaFrame { A2UIVideo(node: node) }) },
         "AudioPlayer": { node in AnyView(MobileMediaFrame { A2UIAudioPlayer(node: node) }) },
         "Row": { AnyView(MobileRow(node: $0)) },
-        "Column": { AnyView(A2UIStack(node: $0, axis: .vertical, spacing: $0.a2uiGap(default: 2))) },
-        "List": { AnyView(A2UIListView(node: $0, spacing: HzTokens.Space.sm)) },
+        "Column": { AnyView(MobileGapColumn(node: $0)) },
+        "List": { AnyView(MobileList(node: $0)) },
         "Card": { AnyView(MobileCard(node: $0)) },
         "Tabs": { AnyView(MobileTabs(node: $0)) },
         "Modal": { AnyView(MobileModal(node: $0)) },
@@ -49,20 +49,21 @@ enum MobileViews {
 
 /// Field label (footnote, muted) and the first failing check (caption, risk) around an input.
 struct MobileFieldFrame<Content: View>: View {
+    @Environment(\.hzMetrics) private var hz
     let label: String?
     let error: String?
     @ViewBuilder let content: Content
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: HzTokens.Space.sm) {
+        VStack(alignment: .leading, spacing: hz.space.sm) {
             if let label, !label.isEmpty {
-                Text(label).hzFont(HzTokens.Typography.footnote).foregroundStyle(theme.colors.muted)
+                Text(label).hzFont(hz.type.footnote).foregroundStyle(theme.colors.muted)
                     .accessibilityHidden(true)
             }
             content
             if let error {
-                Text(error).hzFont(HzTokens.Typography.caption).foregroundStyle(theme.colors.risk)
+                Text(error).hzFont(hz.type.caption).foregroundStyle(theme.colors.risk)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -74,12 +75,12 @@ extension A2UIMarkdownBlock {
     /// SemiBold (at least; SwiftUI's own bold would take Geist Bold, 700, and set wider), `` `code` `` in Geist Mono
     /// at the code size (13) rather than SwiftUI's monospaced body size. `*emphasis*` stays as SwiftUI draws it:
     /// upright, since the kit bundles no Geist italic.
-    static func inline(_ text: String, style: HzTypeStyle) -> AttributedString {
+    static func inline(_ text: String, style: HzTypeStyle, metrics hz: HzMetrics = .regular) -> AttributedString {
         var string = inline(text)
         let runs = string.runs[\.inlinePresentationIntent].compactMap { intent, range in intent.map { ($0, range) } }
         for (intent, range) in runs {
             if intent.contains(.code) {
-                string[range].swiftUI.font = HzTokens.Typography.code.font
+                string[range].swiftUI.font = hz.type.code.font
             } else if intent.contains(.stronglyEmphasized) {
                 string[range].swiftUI.font = style.weighted(max(style.weight, 600)).font
             } else {
@@ -93,6 +94,7 @@ extension A2UIMarkdownBlock {
 }
 
 struct MobileText: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
@@ -101,14 +103,14 @@ struct MobileText: View {
         Group {
             switch node.string(for: "variant") ?? "body" {
             case "caption":
-                Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.caption))
-                    .hzFont(HzTokens.Typography.caption)
+                Text(A2UIMarkdownBlock.inline(text, style: hz.type.caption, metrics: hz))
+                    .hzFont(hz.type.caption)
                     .foregroundStyle(theme.colors.muted)
             // A2UI 0.9 heading variants (1.0 writes them as Markdown `#` markers).
             case "h1", "h2", "h3", "h4", "h5":
                 heading(level: Int(node.string(for: "variant")!.dropFirst()) ?? 1, text: text)
             default:
-                VStack(alignment: .leading, spacing: HzTokens.Space.sm) {
+                VStack(alignment: .leading, spacing: hz.space.sm) {
                     ForEach(Array(A2UIMarkdownBlock.parse(text).enumerated()), id: \.offset) { _, block in
                         self.block(block)
                     }
@@ -124,7 +126,7 @@ struct MobileText: View {
         switch block {
         case .heading(let level, let text): heading(level: level, text: text)
         case .paragraph(let text):
-            Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.body)).hzFont(HzTokens.Typography.body)
+            Text(A2UIMarkdownBlock.inline(text, style: hz.type.body, metrics: hz)).hzFont(hz.type.body)
                 .foregroundStyle(theme.colors.fg)
         case .bullet(let text): listItem("•", text)
         case .numbered(let number, let text): listItem("\(number).", text)
@@ -132,29 +134,30 @@ struct MobileText: View {
     }
 
     private func heading(level: Int, text: String) -> some View {
-        let style = level <= 1 ? HzTokens.Typography.title
-            : level == 2 ? HzTokens.Typography.navTitle : HzTokens.Typography.headline
-        return Text(A2UIMarkdownBlock.inline(text, style: style)).hzFont(style).foregroundStyle(theme.colors.fg)
+        let style = level <= 1 ? hz.type.title
+            : level == 2 ? hz.type.navTitle : hz.type.headline
+        return Text(A2UIMarkdownBlock.inline(text, style: style, metrics: hz)).hzFont(style).foregroundStyle(theme.colors.fg)
             .accessibilityAddTraits(.isHeader)
     }
 
     private func listItem(_ marker: String, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: HzTokens.Space.sm) {
-            Text(marker).hzFont(HzTokens.Typography.body).foregroundStyle(theme.colors.muted)
-            Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.body)).hzFont(HzTokens.Typography.body)
+        HStack(alignment: .firstTextBaseline, spacing: hz.space.sm) {
+            Text(marker).hzFont(hz.type.body).foregroundStyle(theme.colors.muted)
+            Text(A2UIMarkdownBlock.inline(text, style: hz.type.body, metrics: hz)).hzFont(hz.type.body)
                 .foregroundStyle(theme.colors.fg)
         }
     }
 }
 
 struct MobileImage: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let variant = node.string(for: "variant") ?? "mediumFeature"
         let size = A2UIImageSize(variant: variant)
-        let shape = RoundedRectangle(cornerRadius: variant == "avatar" ? size.height / 2 : size.radius(card: HzTokens.Radius.card),
+        let shape = RoundedRectangle(cornerRadius: variant == "avatar" ? size.height / 2 : size.radius(card: hz.radius.card),
                                      style: .circular)
         AsyncImage(url: URL(string: node.string(for: "url") ?? "")) { phase in
             if let image = phase.image {
@@ -171,11 +174,12 @@ struct MobileImage: View {
 }
 
 struct MobileIcon: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
-        A2UIIconView(source: A2UIIconSource(node: node), size: HzTokens.Size.icon,
+        A2UIIconView(source: A2UIIconSource(node: node), size: hz.size.icon,
                      strokeWidth: HzTokens.Size.strokeWidth)
             .foregroundStyle(theme.colors.fg)
             .accessibilityHidden(node.explicitAccessibilityAttributes?.label == nil)
@@ -186,13 +190,14 @@ struct MobileIcon: View {
 /// full-width pills, or stacked with the primary first); `wrap` flows onto new lines; a row without weighted children
 /// that does not fit on one line stacks.
 struct MobileRow: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.a2uiCatalogs) private var catalogs
     @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
 
     var body: some View {
         let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
-        let gap = node.a2uiGap(default: 2)
+        let gap = hz(node.a2uiGap(default: 2))
         if children.count > 1, children.allSatisfy({ $0.type == "Button" }) {
             MobileButtonBar(buttons: children)
                 .a2uiAccessibilityElement(for: node, children: .contain)
@@ -205,7 +210,7 @@ struct MobileRow: View {
         } else {
             ViewThatFits(in: .horizontal) {
                 A2UIStack(node: node, axis: .horizontal, spacing: gap)
-                VStack(alignment: .leading, spacing: max(gap, HzTokens.Space.sm)) {
+                VStack(alignment: .leading, spacing: max(gap, hz.space.sm)) {
                     ForEach(children) { ComponentNodeView(node: $0) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -226,6 +231,7 @@ struct MobileMediaFrame<Content: View>: View {
 /// `Card`: a flat `HzCard` with the HorizonUI header (title, description, trailing actions), the child and a
 /// footer. Interactive cards press like rows. Inside another card it draws no second card, only its content.
 struct MobileCard: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.mobileCardInset) private var outerInset
     @Environment(\.hzTheme) private var theme
@@ -234,8 +240,8 @@ struct MobileCard: View {
     private var padding: CGFloat {
         switch node.string(for: "padding") {
         case "none": return 0
-        case "lg": return HzTokens.Space.xl
-        default: return HzTokens.Space.lg
+        case "lg": return hz.space.xl
+        default: return hz.space.lg
         }
     }
 
@@ -245,7 +251,7 @@ struct MobileCard: View {
         Group {
             if interactive {
                 Button { node.a2uiPerform("onClick") } label: { surface }
-                    .buttonStyle(HzPressStyle(shape: RoundedRectangle(cornerRadius: HzTokens.Radius.card,
+                    .buttonStyle(HzPressStyle(shape: RoundedRectangle(cornerRadius: hz.radius.card,
                                                                       style: .circular)))
                     .disabled(disabled)
                     .opacity(disabled ? 0.5 : 1)
@@ -265,7 +271,7 @@ struct MobileCard: View {
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: HzTokens.Space.lg) {
+        VStack(alignment: .leading, spacing: hz.space.lg) {
             header
             if let child = node.child(for: "child") { ComponentNodeView(node: child) }
             if let footer = node.child(for: "footer") { ComponentNodeView(node: footer) }
@@ -278,10 +284,10 @@ struct MobileCard: View {
         let description = node.string(for: "description")
         let actions = node.child(for: "actions")
         if title != nil || description != nil || actions != nil {
-            HStack(alignment: .top, spacing: HzTokens.Space.md) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .top, spacing: hz.space.md) {
+                VStack(alignment: .leading, spacing: hz(2)) {
                     if let title {
-                        Text(title).hzFont(HzTokens.Typography.navTitle).foregroundStyle(theme.colors.fg)
+                        Text(title).hzFont(hz.type.navTitle).foregroundStyle(theme.colors.fg)
                             .accessibilityAddTraits(.isHeader)
                     }
                     if let description { MobileCaption(text: description) }
@@ -295,6 +301,7 @@ struct MobileCard: View {
 
 /// `Tabs`: `HzSegmented` (pill) or text tabs over a hairline with an ink underline (underline).
 struct MobileTabs: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @State private var selection = 0
     @Environment(\.hzTheme) private var theme
@@ -303,17 +310,17 @@ struct MobileTabs: View {
         let tabs = node.a2uiTabs
         let style: HzTypeStyle = node.string(for: "size") == "sm" ? .sans(14, line: 16, weight: 500)
             : .sans(15, line: 20, weight: 500)
-        VStack(alignment: .leading, spacing: HzTokens.Space.lg) {
+        VStack(alignment: .leading, spacing: hz.space.lg) {
             if node.string(for: "variant") == "underline" {
-                HStack(spacing: HzTokens.Space.xl) {
+                HStack(spacing: hz.space.xl) {
                     ForEach(tabs) { tab in
                         let on = tab.index == selection
                         Button { selection = tab.index } label: {
                             Text(tab.title).hzFont(style).lineLimit(1)
                                 .foregroundStyle(on ? theme.colors.fg : theme.colors.muted)
-                                .frame(minHeight: HzTokens.Size.minTarget)
+                                .frame(minHeight: hz.size.minTarget)
                                 .overlay(alignment: .bottom) {
-                                    if on { theme.colors.fg.frame(height: 2).clipShape(Capsule()) }
+                                    if on { theme.colors.fg.frame(height: hz(2)).clipShape(Capsule()) }
                                 }
                                 .contentShape(Rectangle())
                         }
@@ -357,6 +364,7 @@ struct MobileModal: View {
 /// `Divider`: the hairline (dashed when asked); a label turns it into the mono caps section label with the line
 /// running on after it.
 struct MobileDivider: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
@@ -364,14 +372,14 @@ struct MobileDivider: View {
         if node.string(for: "axis") == "vertical" {
             theme.colors.hair.frame(width: 1).frame(maxHeight: .infinity)
         } else if let label = node.string(for: "label"), !label.isEmpty {
-            HStack(spacing: HzTokens.Space.md) {
-                Text(label).hzFont(HzTokens.Typography.sectionLabel).foregroundStyle(theme.colors.muted)
+            HStack(spacing: hz.space.md) {
+                Text(label).hzFont(hz.type.sectionLabel).foregroundStyle(theme.colors.muted)
                     .lineLimit(1).fixedSize()
                     .accessibilityAddTraits(.isHeader)
                 line
             }
-            .padding(.leading, 4)
-            .padding(.top, HzTokens.Space.sm)
+            .padding(.leading, hz(4))
+            .padding(.top, hz.space.sm)
         } else {
             line
         }
@@ -391,6 +399,7 @@ struct MobileDivider: View {
 /// `Button`: the kit's pill (52, or 36 for `sm`) in the variant's depth. `label` (or a Text child) with an optional
 /// leading HorizonUI icon; any other child sits in the same pill. Loading shows the spinner and ignores taps.
 struct MobileButton: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.a2uiModalOpen) private var modalOpen
     @Environment(\.mobileFillButtons) private var fillsBar
@@ -424,12 +433,12 @@ struct MobileButton: View {
                 Button(action: press) {
                     HStack(spacing: small ? 6 : 8) {
                         if loading {
-                            MobileSpinner(size: small ? HzTokens.Size.iconXSmall : HzTokens.Size.iconSmall)
+                            MobileSpinner(size: small ? hz.size.iconXSmall : hz.size.iconSmall)
                         } else if let leading {
-                            MobileNamedIcon(name: leading, size: small ? HzTokens.Size.iconXSmall : HzTokens.Size.iconSmall)
+                            MobileNamedIcon(name: leading, size: small ? hz.size.iconXSmall : hz.size.iconSmall)
                         }
                         if let title {
-                            Text(title).hzFont(small ? HzTokens.Typography.buttonSmall : HzTokens.Typography.headline)
+                            Text(title).hzFont(small ? hz.type.buttonSmall : hz.type.headline)
                                 .lineLimit(1)
                         } else if let child {
                             ComponentNodeView(node: child)
@@ -438,8 +447,8 @@ struct MobileButton: View {
                     .foregroundStyle(foreground)
                     .padding(.horizontal, child?.type == "Icon" && title == nil ? 0 : fullWidth ? 12 : (small ? 16 : 24))
                     .frame(maxWidth: fullWidth ? .infinity : nil)
-                    .frame(minWidth: small ? HzTokens.Size.buttonSmall : HzTokens.Size.button,
-                           minHeight: small ? HzTokens.Size.buttonSmall : HzTokens.Size.button)
+                    .frame(minWidth: small ? hz.size.buttonSmall : hz.size.button,
+                           minHeight: small ? hz.size.buttonSmall : hz.size.button)
                     .background { if let depth { HzDepthPaint(depth: depth, shape: Capsule()) } }
                 }
                 .buttonStyle(HzPressStyle(shape: Capsule()))
@@ -479,6 +488,7 @@ struct MobileButton: View {
 /// `TextField`: the HzField well (sunken r14 52, or the 44 pill for `sm`), with the HorizonUI extras: a leading
 /// icon, mono text, a clear key while it has a value, disabled.
 struct MobileTextField: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
     @Environment(\.hzStaticRendering) private var isStatic
@@ -490,23 +500,23 @@ struct MobileTextField: View {
         let lines = variant == "longText" ? 3 : 1
         let disabled = node.a2uiDisabled
         MobileFieldFrame(label: label, error: node.a2uiErrorMessage) {
-            HStack(alignment: lines > 1 ? .top : .center, spacing: 10) {
+            HStack(alignment: lines > 1 ? .top : .center, spacing: hz(10)) {
                 if let leading = node.string(for: "leading") {
                     MobileNamedIcon(name: leading).foregroundStyle(theme.colors.muted)
                 }
                 field(text: text, variant: variant)
-                    .hzFont(node.bool(for: "mono") == true ? HzTokens.Typography.codeLarge : HzTokens.Typography.body)
+                    .hzFont(node.bool(for: "mono") == true ? hz.type.codeLarge : hz.type.body)
                     .foregroundStyle(theme.colors.fg)
                     .tint(theme.colors.accent)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if node.bool(for: "clearable") == true, !text.wrappedValue.isEmpty, !disabled {
                     Button { text.wrappedValue = "" } label: {
-                        HzIconView(.xCircle, size: HzTokens.Size.iconSmall).foregroundStyle(theme.colors.muted)
-                            .frame(width: HzTokens.Size.minTarget, height: HzTokens.Size.minTarget)
+                        HzIconView(.xCircle, size: hz.size.iconSmall).foregroundStyle(theme.colors.muted)
+                            .frame(width: hz.size.minTarget, height: hz.size.minTarget)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .padding(.trailing, -12)
+                    .padding(.trailing, hz(-12))
                     .accessibilityLabel("Clear")
                 }
             }
@@ -540,19 +550,20 @@ struct MobileTextField: View {
 
 /// The HzField well: sunken, 16 side padding, 52 tall r14 (or the 44 pill).
 struct MobileFieldWell: ViewModifier {
+    @Environment(\.hzMetrics) private var hz
     var pill = false
     @Environment(\.hzTheme) private var theme
 
     func body(content: Content) -> some View {
         content
-            .padding(.horizontal, HzTokens.Space.lg)
-            .frame(minHeight: pill ? HzTokens.Size.fieldPill : HzTokens.Size.field)
+            .padding(.horizontal, hz.space.lg)
+            .frame(minHeight: pill ? hz.size.fieldPill : hz.size.field)
             .background {
                 if pill {
                     HzDepthPaint(depth: theme.depths.sunken, shape: Capsule())
                 } else {
                     HzDepthPaint(depth: theme.depths.sunken,
-                                 shape: RoundedRectangle(cornerRadius: HzTokens.Radius.field, style: .circular))
+                                 shape: RoundedRectangle(cornerRadius: hz.radius.field, style: .circular))
                 }
             }
     }
@@ -561,6 +572,7 @@ struct MobileFieldWell: ViewModifier {
 /// `CheckBox`: a 56pt row (the whole row toggles) with a 22pt box (sunken, ink with a check when on), the label, the
 /// HorizonUI `description` and `disabled`, and the first failing check.
 struct MobileCheckBox: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
@@ -568,25 +580,25 @@ struct MobileCheckBox: View {
         let isOn = node.binding(for: "value", default: false)
         let label = node.string(for: "label") ?? ""
         let disabled = node.a2uiDisabled
-        VStack(alignment: .leading, spacing: HzTokens.Space.xs) {
+        VStack(alignment: .leading, spacing: hz.space.xs) {
             Button { isOn.wrappedValue.toggle() } label: {
-                HStack(alignment: .center, spacing: HzTokens.Space.md) {
+                HStack(alignment: .center, spacing: hz.space.md) {
                     MobileCheckMark(isOn: isOn.wrappedValue)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(label).hzFont(HzTokens.Typography.bodyStrong).foregroundStyle(theme.colors.fg)
+                        Text(label).hzFont(hz.type.bodyStrong).foregroundStyle(theme.colors.fg)
                         if let description = node.string(for: "description") { MobileCaption(text: description) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.vertical, HzTokens.Space.sm)
-                .frame(minHeight: HzTokens.Size.row)
+                .padding(.vertical, hz.space.sm)
+                .frame(minHeight: hz.size.row)
                 .contentShape(Rectangle())
             }
             .buttonStyle(HzPressStyle(shape: Rectangle(), tint: false, scales: false))
             .disabled(disabled)
             .opacity(disabled ? 0.5 : 1)
             if let error = node.a2uiErrorMessage {
-                Text(error).hzFont(HzTokens.Typography.caption).foregroundStyle(theme.colors.risk)
+                Text(error).hzFont(hz.type.caption).foregroundStyle(theme.colors.risk)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -595,6 +607,7 @@ struct MobileCheckBox: View {
 }
 
 struct MobileChoicePicker: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @State private var fallback: [String] = []
     @State private var filter = ""
@@ -608,7 +621,7 @@ struct MobileChoicePicker: View {
                 HzField("Filter", text: $filter, icon: .search, shape: .pill)
             }
             if node.string(for: "displayStyle") == "chips" {
-                A2UIFlowLayout(spacing: HzTokens.Space.sm) {
+                A2UIFlowLayout(spacing: hz.space.sm) {
                     ForEach(options) { option in
                         HzChip(option.label, isOn: selection.isSelected(option.value)) { selection.toggle(option.value) }
                     }
@@ -618,7 +631,7 @@ struct MobileChoicePicker: View {
                     ForEach(options) { option in
                         HzRow(option.label, action: { selection.toggle(option.value) }) {
                             if selection.isSelected(option.value) {
-                                HzIconView(.check, size: HzTokens.Size.iconSmall).foregroundStyle(theme.colors.accent)
+                                HzIconView(.check, size: hz.size.iconSmall).foregroundStyle(theme.colors.accent)
                             }
                         }
                         .accessibilityAddTraits(selection.isSelected(option.value) ? .isSelected : [])
@@ -632,6 +645,7 @@ struct MobileChoicePicker: View {
 /// `Slider`: the phone slider row with the value readout (`showValue`), tick marks under the track (`marks`), the
 /// AI fill (`tone`), disabled.
 struct MobileSlider: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
@@ -642,13 +656,13 @@ struct MobileSlider: View {
         let disabled = node.a2uiDisabled
         let marks = (node.a2uiJSON("marks")?.arrayValue ?? []).compactMap(\.doubleValue)
         MobileFieldFrame(label: label, error: node.a2uiErrorMessage) {
-            HStack(spacing: HzTokens.Space.md) {
+            HStack(spacing: hz.space.md) {
                 MobileSliderTrack(value: value, range: range, step: step, marks: marks,
                                   fill: node.string(for: "tone") == "ai" ? theme.depths.ai : theme.depths.accent)
                 if node.bool(for: "showValue") != false {
                     Text(A2UISliderValue.format(value.wrappedValue, step: step))
-                        .hzFont(HzTokens.Typography.code).foregroundStyle(theme.colors.muted)
-                        .frame(minWidth: 36, alignment: .trailing)
+                        .hzFont(hz.type.code).foregroundStyle(theme.colors.muted)
+                        .frame(minWidth: hz(36), alignment: .trailing)
                 }
             }
             .disabled(disabled)
@@ -665,6 +679,7 @@ struct MobileSlider: View {
 /// The phone slider in the kit's language: a sunken 6pt track, the accent fill up to a raised 28pt knob, the
 /// whole 44pt row draggable; values snap to `step`. `marks` draw as ticks under the track.
 struct MobileSliderTrack: View {
+    @Environment(\.hzMetrics) private var hz
     @Binding var value: Double
     let range: ClosedRange<Double>
     let step: Double?
@@ -681,12 +696,12 @@ struct MobileSliderTrack: View {
             let fraction = span > 0 ? min(max((value - range.lowerBound) / span, 0), 1) : 0
             let x = usable * CGFloat(fraction)
             ZStack(alignment: .leading) {
-                Color.clear.frame(height: 6).hzDepth(theme.depths.sunken, in: Capsule())
+                Color.clear.frame(height: hz(6)).hzDepth(theme.depths.sunken, in: Capsule())
                 ForEach(marks.filter { range.contains($0) && span > 0 }, id: \.self) { mark in
-                    theme.colors.muted.frame(width: 1.5, height: 6)
+                    theme.colors.muted.frame(width: 1.5, height: hz(6))
                         .offset(x: Self.knob / 2 + usable * CGFloat((mark - range.lowerBound) / span) - 0.75, y: 10)
                 }
-                Color.clear.frame(width: x + Self.knob / 2, height: 6)
+                Color.clear.frame(width: x + Self.knob / 2, height: hz(6))
                     .hzDepth(fill ?? theme.depths.accent, in: Capsule())
                 Color.clear.frame(width: Self.knob, height: Self.knob)
                     .hzDepth(theme.depths.raised.withFill([theme.colors.knob]), in: Circle())
@@ -701,13 +716,14 @@ struct MobileSliderTrack: View {
                 if next != value { value = min(max(next, range.lowerBound), range.upperBound) }
             })
         }
-        .frame(height: HzTokens.Size.minTarget)
+        .frame(height: hz.size.minTarget)
     }
 }
 
 /// A row with the label and the value in a raised pill; tapping it opens a Horizon sheet with the graphical
 /// picker.
 struct MobileDateTimeInput: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @State private var fallback = Date()
     @State private var isPresented = false
@@ -721,32 +737,32 @@ struct MobileDateTimeInput: View {
         let label = node.string(for: "label") ?? ""
         let date = node.a2uiDateBinding(fallback: $fallback)
         let value = A2UIDateValue.parse(node.string(for: "value"))
-        VStack(alignment: .leading, spacing: HzTokens.Space.xs) {
-            HStack(spacing: HzTokens.Space.md) {
-                Text(label).hzFont(HzTokens.Typography.bodyStrong).foregroundStyle(theme.colors.fg)
+        VStack(alignment: .leading, spacing: hz.space.xs) {
+            HStack(spacing: hz.space.md) {
+                Text(label).hzFont(hz.type.bodyStrong).foregroundStyle(theme.colors.fg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button { isPresented = true } label: {
                     Text(value.map { A2UIDateValue.display($0, enableDate: enableDate || !enableTime,
                                                            enableTime: enableTime) } ?? "Select")
-                        .hzFont(HzTokens.Typography.chip)
+                        .hzFont(hz.type.chip)
                         .foregroundStyle(value == nil ? theme.colors.muted : theme.colors.fg)
-                        .padding(.horizontal, 14)
-                        .frame(height: HzTokens.Size.chip)
+                        .padding(.horizontal, hz(14))
+                        .frame(height: hz.size.chip)
                         .hzDepth(theme.depths.raised, in: Capsule())
-                        .frame(minHeight: HzTokens.Size.minTarget)
+                        .frame(minHeight: hz.size.minTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(HzPressStyle(shape: Capsule()))
                 .accessibilityLabel(label)
             }
-            .frame(minHeight: HzTokens.Size.row)
+            .frame(minHeight: hz.size.row)
             if let error = node.a2uiErrorMessage {
-                Text(error).hzFont(HzTokens.Typography.caption).foregroundStyle(theme.colors.risk)
+                Text(error).hzFont(hz.type.caption).foregroundStyle(theme.colors.risk)
             }
         }
         .hzSheet(isPresented: $isPresented) {
             HzSheet(style: .presented) {
-                VStack(spacing: HzTokens.Space.lg) {
+                VStack(spacing: hz.space.lg) {
                     DatePicker(label, selection: date, in: A2UIDateValue.range(node), displayedComponents: components)
                         .datePickerStyle(.graphical)
                         .labelsHidden()
@@ -756,5 +772,20 @@ struct MobileDateTimeInput: View {
             }
         }
     }
+}
+/// `A2UIListView` with the scale's `space.sm` between items.
+struct MobileList: View {
+    let node: Node
+    @Environment(\.hzMetrics) private var hz
+
+    var body: some View { A2UIListView(node: node, spacing: hz.space.sm) }
+}
+
+/// A Column: `A2UIStack` with its gap at the UI scale.
+struct MobileGapColumn: View {
+    let node: Node
+    @Environment(\.hzMetrics) private var hz
+
+    var body: some View { A2UIStack(node: node, axis: .vertical, spacing: hz(node.a2uiGap(default: 2))) }
 }
 #endif

@@ -88,7 +88,7 @@ fun HzCheckbox(
     val toggle = rememberUpdatedState { onCheckedChange?.invoke(if (indeterminate) true else !checked) }
     val interactive = enabled && onCheckedChange != null
 
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.chip)
+    val shape = RoundedCornerShape(HzTheme.radius.chip)
     val offFill by animateColorAsState(
         if (look.hovered && !on) hzChoiceHoverWell() else c.well, hzChoiceSpec(snap), label = "hz-checkbox-fill",
     )

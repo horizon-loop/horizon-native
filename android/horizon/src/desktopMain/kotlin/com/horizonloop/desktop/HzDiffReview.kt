@@ -220,7 +220,7 @@ private fun DiffSummary(
     val c = HzTheme.colors
     Row(
         Modifier.testTag(HzDiffReviewTags.Summary).fillMaxWidth()
-            .hzDepth(HzTheme.shadows.tray, RoundedCornerShape(HzDesktopTokens.Radius.card), HzTheme.gradients.tray)
+            .hzDepth(HzTheme.shadows.tray, RoundedCornerShape(HzTheme.radius.card), HzTheme.gradients.tray)
             .padding(start = 14.dp, end = HzDesktopTokens.Space.s8, top = HzDesktopTokens.Space.s8, bottom = HzDesktopTokens.Space.s8),
         horizontalArrangement = Arrangement.spacedBy(HzDesktopTokens.Space.s12),
         verticalAlignment = Alignment.CenterVertically,
@@ -249,8 +249,8 @@ private fun DiffFileCard(file: HzDiffFile, hunks: @Composable () -> Unit) {
     var open by remember { mutableStateOf(true) }
     val source = remember { MutableInteractionSource() }
     val look = hzLook(source)
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
-    val control = RoundedCornerShape(HzDesktopTokens.Radius.control)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
+    val control = RoundedCornerShape(HzTheme.radius.control)
     Column(Modifier.testTag(HzDiffReviewTags.File).fillMaxWidth().hzDepth(HzTheme.shadows.elevation1, shape, c.surface).clip(shape)) {
         Row(
             Modifier.fillMaxWidth().height(36.dp)
@@ -433,12 +433,13 @@ private fun DiffLineText(line: HzCodeLine, modifier: Modifier, wrap: Boolean) {
     }
     val struck = line.diff == HzDiff.Remove && line.tokens.isNotEmpty()
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val smSize = HzType.sm.size
     val strike = if (!struck) Modifier else Modifier.drawWithContent {
         drawContent()
         val l = layout ?: return@drawWithContent
         val indent = text.text.indexOfFirst { it != ' ' && it != '\t' }.let { if (it < 0) text.length else it }
         val thickness = 1.dp.toPx()
-        val raise = HzType.sm.size.toPx() * 0.375f // Chrome's line-through for JetBrains Mono: 3/8 em above the baseline
+        val raise = smSize.toPx() * 0.375f // Chrome's line-through for JetBrains Mono: 3/8 em above the baseline
         val color = c.danger.copy(alpha = c.danger.alpha * 0.6f)
         for (i in 0 until l.lineCount) {
             val start = maxOf(indent, l.getLineStart(i))

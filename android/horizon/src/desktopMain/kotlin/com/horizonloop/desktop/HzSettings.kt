@@ -159,7 +159,7 @@ fun HzSettingsLayout(
             runCatching { focus.requestFocus() }
         }
     }
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     Row(modifier.hzDepth(HzTheme.shadows.elevation1, shape, c.surface).clip(shape)) {
         Column(Modifier.testTag(HzSettingsTags.Aside).width(240.dp).fillMaxHeight().background(c.panel)) {
             Box(Modifier.padding(10.dp).focusRequester(focus)) {

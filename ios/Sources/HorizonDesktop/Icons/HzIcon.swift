@@ -42,8 +42,10 @@ public struct HzIconView: View {
     let icon: HzIcon
     let size: CGFloat
     let strokeWidth: CGFloat
+    @Environment(\.hzDesktopMetrics) private var hz
 
-    /// `size` defaults to the web's 16; `strokeWidth` is in viewBox units (web default 1.6).
+    /// `size` defaults to the web's 16 (regular points: the icon box follows the UI scale); `strokeWidth` is in
+    /// viewBox units (web default 1.6).
     public init(_ icon: HzIcon, size: CGFloat = 16, strokeWidth: CGFloat = 1.6) {
         self.icon = icon
         self.size = size
@@ -51,7 +53,8 @@ public struct HzIconView: View {
     }
 
     public var body: some View {
-        HzPointSnap {
+        let size = hz(self.size)
+        return HzPointSnap {
             HzIconShape(icon)
                 .stroke(style: StrokeStyle(lineWidth: strokeWidth * size / 24, lineCap: .round, lineJoin: .round))
                 .frame(width: size, height: size)

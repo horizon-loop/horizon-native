@@ -233,12 +233,12 @@ internal fun A2uiComponentScope.MobileList(props: HzProps, modifier: Modifier) {
     val align = props.string("align") ?: "stretch"
     val children = props.children()
     if (props.string("direction") != "horizontal") {
-        StackColumn(children, Arrangement.spacedBy(HzTokens.Space.sm), align, modifier, weighted = false)
+        StackColumn(children, Arrangement.spacedBy(HzTheme.space.sm), align, modifier, weighted = false)
         return
     }
     Row(
         modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+        horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
         verticalAlignment = when (align) {
             "center" -> Alignment.CenterVertically
             "end" -> Alignment.Bottom
@@ -256,17 +256,17 @@ internal fun A2uiComponentScope.MobileCard(props: HzProps, modifier: Modifier) {
     // Text stays at least 16 from the card edge, so `sm` pads like `md`.
     val padding = when (props.string("padding")) {
         "none" -> 0.dp
-        "lg" -> HzTokens.Space.xl
-        else -> HzTokens.Space.lg
+        "lg" -> HzTheme.space.xl
+        else -> HzTheme.space.lg
     }
     val interactive = props.flag("interactive") && props.hasAction("onClick")
     val disabled = props.flag("disabled")
-    val shape = RoundedCornerShape(HzTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     val m = modifier
         .then(if (interactive) Modifier.hzClickable(shape, enabled = !disabled) { props.perform("onClick") } else Modifier)
         .then(if (disabled) Modifier.alpha(0.5f) else Modifier)
     val body: @Composable () -> Unit = {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.lg)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.lg)) {
             CardHeader(props)
             props.child("child")?.let { HzChild(it, Modifier.fillMaxWidth()) }
             props.child("footer")?.let { HzChild(it) }
@@ -287,7 +287,7 @@ private fun A2uiComponentScope.CardHeader(props: HzProps) {
     val description = props.string("description")
     val actions = props.child("actions")
     if (title == null && description == null && actions == null) return
-    Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (title != null) {
                 HzText(title, Modifier.semantics { heading() }, style = HzType.navTitle, color = HzTheme.colors.fg)
@@ -307,21 +307,21 @@ internal fun A2uiComponentScope.MobileTabs(props: HzProps, modifier: Modifier) {
     }
     var selection by remember { mutableIntStateOf(0) }
     val style = if (props.string("size") == "sm") HzType.chip else HzType.subheadStrong
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.lg)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.lg)) {
         if (props.string("variant") == "underline") {
             val hair = HzTheme.colors.hair
             Row(
                 Modifier.fillMaxWidth().drawBehind {
                     drawRect(hair, Offset(0f, size.height - 1.dp.toPx()), size.copy(height = 1.dp.toPx()))
                 },
-                horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.xl),
+                horizontalArrangement = Arrangement.spacedBy(HzTheme.space.xl),
             ) {
                 tabs.forEachIndexed { index, (title, _) ->
                     val on = index == selection
                     val ink = HzTheme.colors.fg
                     Box(
                         Modifier
-                            .heightIn(min = HzTokens.Size.minTarget)
+                            .heightIn(min = HzTheme.size.minTarget)
                             .semantics { role = Role.Tab; selected = on }
                             .hzClickable(null, role = Role.Tab) { selection = index }
                             .drawBehind {
@@ -375,8 +375,8 @@ internal fun A2uiComponentScope.MobileDivider(props: HzProps, modifier: Modifier
         props.string("axis") == "vertical" ->
             Box(modifier.width(1.dp).fillMaxHeight().heightIn(min = 16.dp).background(hair))
         !label.isNullOrEmpty() -> Row(
-            modifier.fillMaxWidth().padding(start = 4.dp, top = HzTokens.Space.sm),
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+            modifier.fillMaxWidth().padding(start = 4.dp, top = HzTheme.space.sm),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             HzText(

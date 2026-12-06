@@ -204,7 +204,7 @@ fun HzCodeEditor(
                                         HzVcsMarker.Modified -> c.vcsModified
                                         HzVcsMarker.Deleted -> c.vcsDeleted
                                     }
-                                    Box(Modifier.fillMaxSize().background(color, RoundedCornerShape(HzDesktopTokens.Radius.chip)))
+                                    Box(Modifier.fillMaxSize().background(color, RoundedCornerShape(HzTheme.radius.chip)))
                                 }
                             }
                         }
@@ -222,7 +222,7 @@ fun HzCodeEditor(
             Modifier.fillMaxSize().padding(start = if (showGutter) 53.dp else 0.dp)
                 .testTag(HzCodeEditorTags.Text)
                 .semantics { contentDescription = label }
-                .hzFocusRing(textFocused, RoundedCornerShape(HzDesktopTokens.Radius.chip), c.focusRing)
+                .hzFocusRing(textFocused, RoundedCornerShape(HzTheme.radius.chip), c.focusRing)
                 .focusable(interactionSource = textSource),
         )
     }
@@ -238,7 +238,7 @@ private fun HzBreakpoint(n: Int, on: Boolean, tabStop: Boolean, roving: HzRoving
         Modifier
             .testTag(HzCodeEditorTags.Breakpoint)
             .width(16.dp).height(step.lineHeight.value.dp)
-            .hzFocusRing(look.focused, RoundedCornerShape(HzDesktopTokens.Radius.chip), c.focusRing)
+            .hzFocusRing(look.focused, RoundedCornerShape(HzTheme.radius.chip), c.focusRing)
             .focusRequester(roving.requester(n.toString()))
             .focusProperties { canFocus = tabStop }
             .onFocusChanged { if (it.isFocused) roving.focusId = n.toString() }

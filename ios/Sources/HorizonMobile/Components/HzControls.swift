@@ -4,6 +4,7 @@ import SwiftUI
 
 /// A sunken pill track with a raised thumb on the selected segment: 44 tall, 3 padding, 2 gap (19 = 22 − 3).
 public struct HzSegmented: View {
+    @Environment(\.hzMetrics) private var hz
     let options: [String]
     @Binding var selection: Int
     let textStyle: HzTypeStyle
@@ -19,7 +20,7 @@ public struct HzSegmented: View {
     }
 
     public var body: some View {
-        HStack(spacing: HzTokens.Size.segmentedGap) {
+        HStack(spacing: hz.size.segmentedGap) {
             ForEach(options.indices, id: \.self) { i in
                 let on = i == selection
                 Button {
@@ -41,19 +42,20 @@ public struct HzSegmented: View {
                         .contentShape(Capsule())
                 }
                 .buttonStyle(HzPressStyle(shape: Capsule(), tint: !on))
-                .hzAuditTag("segmented.item.\(i)", radius: HzTokens.Radius.pill)
+                .hzAuditTag("segmented.item.\(i)", radius: hz.radius.pill)
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .padding(HzTokens.Size.segmentedPadding)
-        .frame(height: HzTokens.Size.segmented)
+        .padding(hz.size.segmentedPadding)
+        .frame(height: hz.size.segmented)
         .hzDepth(theme.depths.sunken, in: Capsule())
-        .hzAuditTag("segmented", radius: HzTokens.Radius.pill)
+        .hzAuditTag("segmented", radius: hz.radius.pill)
     }
 }
 
 /// A 36pt filter chip: hover-tinted, raised when on. `count` is a mono risk figure after the label.
 public struct HzChip: View {
+    @Environment(\.hzMetrics) private var hz
     let title: String
     let isOn: Bool
     let count: String?
@@ -69,8 +71,8 @@ public struct HzChip: View {
 
     public var body: some View {
         Button(action: action) {
-            HStack(spacing: 6) {
-                Text(title).hzFont(HzTokens.Typography.chip)
+            HStack(spacing: hz(6)) {
+                Text(title).hzFont(hz.type.chip)
                 if let count {
                     Text(count).hzFont(.mono(12, line: 16, weight: 500).weighted(600))
                         .foregroundStyle(theme.colors.riskFg)
@@ -79,8 +81,8 @@ public struct HzChip: View {
             .lineLimit(1)
             .hzAuditTag("chip.content")
             .foregroundStyle(theme.colors.fg)
-            .padding(.horizontal, 14)
-            .frame(height: HzTokens.Size.chip)
+            .padding(.horizontal, hz(14))
+            .frame(height: hz.size.chip)
             .background {
                 if isOn {
                     HzDepthPaint(depth: theme.depths.raised, shape: Capsule())
@@ -88,7 +90,7 @@ public struct HzChip: View {
                     Capsule().fill(theme.colors.hover)
                 }
             }
-            .hzAuditTag("chip", radius: HzTokens.Radius.pill)
+            .hzAuditTag("chip", radius: hz.radius.pill)
         }
         .buttonStyle(HzPressStyle(shape: Capsule()))
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -115,6 +117,7 @@ extension HzTheme {
 
 /// A 24pt status tag: tinted pill, optional leading dot.
 public struct HzTag: View {
+    @Environment(\.hzMetrics) private var hz
     let text: String
     let tone: HzTone
     let dot: Bool
@@ -128,13 +131,13 @@ public struct HzTag: View {
 
     public var body: some View {
         let (tint, fg) = theme.tone(tone)
-        HStack(spacing: 6) {
-            if dot { Circle().fill(fg).frame(width: HzTokens.Size.dot, height: HzTokens.Size.dot) }
-            Text(text).hzFont(HzTokens.Typography.caption).lineLimit(1)
+        HStack(spacing: hz(6)) {
+            if dot { Circle().fill(fg).frame(width: hz.size.dot, height: hz.size.dot) }
+            Text(text).hzFont(hz.type.caption).lineLimit(1)
         }
         .foregroundStyle(fg)
-        .padding(.horizontal, 10)
-        .frame(height: HzTokens.Size.tag)
+        .padding(.horizontal, hz(10))
+        .frame(height: hz.size.tag)
         .background(Capsule().fill(tint))
         .fixedSize()
     }
@@ -144,6 +147,7 @@ public struct HzTag: View {
 /// (concentric: 11 − 3 = 8); the track takes the raised accent fill when on.
 /// Put it in a 56pt row and make the whole row toggle it.
 public struct HzSwitch: View {
+    @Environment(\.hzMetrics) private var hz
     @Binding var isOn: Bool
     @Environment(\.hzTheme) private var theme
 
@@ -154,20 +158,20 @@ public struct HzSwitch: View {
             HzHaptics.selection()
             withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { isOn.toggle() }
         } label: {
-            let track = RoundedRectangle(cornerRadius: HzTokens.Radius.switchTrack, style: .circular)
-            let knob = RoundedRectangle(cornerRadius: HzTokens.Radius.switchKnob, style: .circular)
+            let track = RoundedRectangle(cornerRadius: hz.radius.switchTrack, style: .circular)
+            let knob = RoundedRectangle(cornerRadius: hz.radius.switchKnob, style: .circular)
             Color.clear
-                .frame(width: HzTokens.Size.switchKnobWidth, height: HzTokens.Size.switchKnob)
+                .frame(width: hz.size.switchKnobWidth, height: hz.size.switchKnob)
                 .hzDepth(theme.depths.raised.withFill([theme.colors.knob]), in: knob)
                 .overlay(HzSwitchGrip())
-                .hzAuditTag("switch.knob", radius: HzTokens.Radius.switchKnob)
+                .hzAuditTag("switch.knob", radius: hz.radius.switchKnob)
                 .frame(maxWidth: .infinity, alignment: isOn ? .trailing : .leading)
-                .padding(HzTokens.Size.switchPadding)
-                .frame(width: HzTokens.Size.switchWidth, height: HzTokens.Size.switchHeight)
+                .padding(hz.size.switchPadding)
+                .frame(width: hz.size.switchWidth, height: hz.size.switchHeight)
                 .hzDepth(isOn ? theme.depths.accent : theme.depths.sunken, in: track)
-                .hzAuditTag("switch", radius: HzTokens.Radius.switchTrack)
+                .hzAuditTag("switch", radius: hz.radius.switchTrack)
         }
-        .buttonStyle(HzPressStyle(shape: RoundedRectangle(cornerRadius: HzTokens.Radius.switchTrack), tint: false))
+        .buttonStyle(HzPressStyle(shape: RoundedRectangle(cornerRadius: hz.radius.switchTrack), tint: false))
         .accessibilityRepresentation { Toggle(isOn: $isOn) { EmptyView() } }
     }
 }
@@ -182,6 +186,7 @@ public enum HzFieldShape: Sendable {
 /// A sunken text field: rounded (52, r14) or pill (44), optional leading icon, muted placeholder. Without a text
 /// binding it shows the placeholder only (a field that opens search elsewhere).
 public struct HzField: View {
+    @Environment(\.hzMetrics) private var hz
     let placeholder: String
     let text: Binding<String>?
     let icon: HzIcon?
@@ -198,8 +203,8 @@ public struct HzField: View {
     }
 
     public var body: some View {
-        HStack(spacing: 10) {
-            if let icon { HzIconView(icon, size: HzTokens.Size.iconSmall) }
+        HStack(spacing: hz(10)) {
+            if let icon { HzIconView(icon, size: hz.size.iconSmall) }
             ZStack(alignment: .leading) {
                 if text?.wrappedValue.isEmpty ?? true {
                     Text(placeholder).lineLimit(1).allowsHitTesting(false)
@@ -211,21 +216,21 @@ public struct HzField: View {
                         .accessibilityLabel(placeholder)
                 }
             }
-            .hzFont(HzTokens.Typography.body)
+            .hzFont(hz.type.body)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .foregroundStyle(theme.colors.muted)
-        .padding(.horizontal, 16)
-        .frame(height: shape == .pill ? HzTokens.Size.fieldPill : HzTokens.Size.field)
+        .padding(.horizontal, hz(16))
+        .frame(height: shape == .pill ? hz.size.fieldPill : hz.size.field)
         .background {
             switch shape {
             case .pill: HzDepthPaint(depth: theme.depths.sunken, shape: Capsule())
             case .rounded:
                 HzDepthPaint(depth: theme.depths.sunken,
-                             shape: RoundedRectangle(cornerRadius: HzTokens.Radius.field, style: .circular))
+                             shape: RoundedRectangle(cornerRadius: hz.radius.field, style: .circular))
             }
         }
-        .hzAuditTag("field", radius: shape == .pill ? HzTokens.Radius.pill : HzTokens.Radius.field)
+        .hzAuditTag("field", radius: shape == .pill ? hz.radius.pill : hz.radius.field)
     }
 }
 #endif

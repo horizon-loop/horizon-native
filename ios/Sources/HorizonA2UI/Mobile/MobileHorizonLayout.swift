@@ -11,11 +11,12 @@ import SwiftUI
 /// Buttons sharing a bar: equal widths side by side when the widest label fits, else stacked full width with the
 /// primary first.
 struct MobileButtonBar: View {
+    @Environment(\.hzMetrics) private var hz
     let buttons: [Node]
 
     var body: some View {
         let main = ["primary", "accent", "danger", "ai"]
-        MobileEqualBar(spacing: HzTokens.Space.sm) {
+        MobileEqualBar(spacing: hz.space.sm) {
             ForEach(buttons) { button in
                 ComponentNodeView(node: button)
                     .layoutValue(key: MobileStackOrder.self,
@@ -84,6 +85,7 @@ private struct MobileEqualBar: Layout {
 
 /// `Tray`: the raised tray (the screen's one raised strip) holding controls.
 struct MobileTray: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.a2uiCatalogs) private var catalogs
     @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
@@ -100,7 +102,7 @@ struct MobileTray: View {
         Group {
             if node.string(for: "radius") == "key" {
                 content.hzDepth(theme.depths.tray,
-                                in: RoundedRectangle(cornerRadius: HzTokens.Radius.card, style: .circular))
+                                in: RoundedRectangle(cornerRadius: hz.radius.card, style: .circular))
             } else {
                 content.hzDepth(theme.depths.tray, in: Capsule())
             }
@@ -112,6 +114,7 @@ struct MobileTray: View {
 /// `IconButton`: the kit's 44pt round icon button (ghost, raised when selected or `secondary`, AI fill) with a
 /// HorizonUI icon name.
 struct MobileIconButton: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
@@ -122,9 +125,9 @@ struct MobileIconButton: View {
         let loading = node.bool(for: "loading") == true
         let disabled = node.a2uiDisabled || loading || !node.isValid
         let iconSize: CGFloat = switch node.string(for: "size") {
-        case "sm": HzTokens.Size.iconXSmall
-        case "lg": HzTokens.Size.icon
-        default: HzTokens.Size.iconSmall
+        case "sm": hz.size.iconXSmall
+        case "lg": hz.size.icon
+        default: hz.size.iconSmall
         }
         Button { node.a2uiPerform("onClick") } label: {
             Group {
@@ -135,7 +138,7 @@ struct MobileIconButton: View {
                 }
             }
             .foregroundStyle(variant == "ai" ? theme.colors.accentFg : theme.colors.fg)
-            .frame(width: HzTokens.Size.iconButton, height: HzTokens.Size.iconButton)
+            .frame(width: hz.size.iconButton, height: hz.size.iconButton)
             .background {
                 if variant == "ai" {
                     HzDepthPaint(depth: theme.depths.ai, shape: Circle())
@@ -154,6 +157,7 @@ struct MobileIconButton: View {
 
 /// `ButtonGroup`: buttons side by side; `attached` sets them in one sunken pill well (the segmented recipe).
 struct MobileButtonGroup: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.a2uiCatalogs) private var catalogs
     @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
@@ -162,12 +166,12 @@ struct MobileButtonGroup: View {
     var body: some View {
         let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
         if node.bool(for: "attached") == true {
-            HStack(spacing: HzTokens.Size.segmentedGap) { ForEach(children) { ComponentNodeView(node: $0) } }
-                .padding(HzTokens.Size.segmentedPadding)
+            HStack(spacing: hz.size.segmentedGap) { ForEach(children) { ComponentNodeView(node: $0) } }
+                .padding(hz.size.segmentedPadding)
                 .hzDepth(theme.depths.sunken, in: Capsule())
                 .accessibilityElement(children: .contain)
         } else {
-            HStack(spacing: HzTokens.Space.sm) { ForEach(children) { ComponentNodeView(node: $0) } }
+            HStack(spacing: hz.space.sm) { ForEach(children) { ComponentNodeView(node: $0) } }
                 .accessibilityElement(children: .contain)
         }
     }
@@ -199,6 +203,7 @@ struct MobileSegmentedControl: View {
 
 /// `Link`: accent text (muted when `muted`) with a 44pt tap target; external links show an arrow.
 struct MobileLink: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.openURL) private var openURL
     @Environment(\.hzTheme) private var theme
@@ -209,12 +214,12 @@ struct MobileLink: View {
         Button {
             if let url = URL(string: node.string(for: "href") ?? "") { openURL(url) }
         } label: {
-            HStack(spacing: 4) {
-                Text(label).hzFont(HzTokens.Typography.bodyStrong).underline(!muted)
-                if node.bool(for: "external") == true { MobileNamedIcon(name: "ArrowUpRight", size: 14) }
+            HStack(spacing: hz(4)) {
+                Text(label).hzFont(hz.type.bodyStrong).underline(!muted)
+                if node.bool(for: "external") == true { MobileNamedIcon(name: "ArrowUpRight", size: hz(14)) }
             }
             .foregroundStyle(muted ? theme.colors.muted : theme.colors.accentText)
-            .frame(minHeight: HzTokens.Size.minTarget)
+            .frame(minHeight: hz.size.minTarget)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -225,6 +230,7 @@ struct MobileLink: View {
 /// `FormField`: label (footnote, muted; risk asterisk when required) over the input, then the hint or the
 /// validation message in its tone. Horizontal: the label beside the input.
 struct MobileFormField: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
@@ -233,14 +239,14 @@ struct MobileFormField: View {
         let horizontal = node.string(for: "orientation") == "horizontal"
         Group {
             if horizontal {
-                HStack(alignment: .center, spacing: HzTokens.Space.md) {
+                HStack(alignment: .center, spacing: hz.space.md) {
                     title(label).frame(maxWidth: .infinity, alignment: .leading)
                     input
                 }
-                .frame(minHeight: HzTokens.Size.row)
+                .frame(minHeight: hz.size.row)
                 footer
             } else {
-                VStack(alignment: .leading, spacing: HzTokens.Space.sm) {
+                VStack(alignment: .leading, spacing: hz.space.sm) {
                     title(label)
                     input
                     footer
@@ -253,11 +259,11 @@ struct MobileFormField: View {
 
     @ViewBuilder private func title(_ label: String?) -> some View {
         if let label, !label.isEmpty {
-            HStack(spacing: 2) {
+            HStack(spacing: hz(2)) {
                 Text(label).foregroundStyle(theme.colors.muted)
                 if node.bool(for: "required") == true { Text("*").foregroundStyle(theme.colors.riskFg) }
             }
-            .hzFont(HzTokens.Typography.footnote)
+            .hzFont(hz.type.footnote)
         }
     }
 
@@ -269,14 +275,14 @@ struct MobileFormField: View {
         let validation = node.string(for: "validation") ?? "none"
         if let message = node.string(for: "message"), !message.isEmpty, validation != "none" {
             let tone: HzTone = validation == "error" ? .risk : validation == "warning" ? .warn : .ok
-            HStack(spacing: 6) {
+            HStack(spacing: hz(6)) {
                 MobileNamedIcon(name: validation == "error" ? "Error" : validation == "warning" ? "Warning" : "Check",
-                                size: 14)
-                Text(message).hzFont(HzTokens.Typography.caption)
+                                size: hz(14))
+                Text(message).hzFont(hz.type.caption)
             }
             .foregroundStyle(theme.tone(tone).fg)
         } else if let hint = node.string(for: "hint"), !hint.isEmpty {
-            MobileCaption(text: hint, style: HzTokens.Typography.caption)
+            MobileCaption(text: hint, style: hz.type.caption)
         }
     }
 }

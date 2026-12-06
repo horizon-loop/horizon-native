@@ -215,8 +215,8 @@ fun HzPromptComposer(
 
     val pill = variant == HzComposerVariant.Pill
     val lit = busy || focused || state == HzControlState.Focused
-    val trayShape = if (pill) CircleShape else RoundedCornerShape(HzDesktopTokens.Radius.tray)
-    val ringShape = if (pill) CircleShape else RoundedCornerShape(HzDesktopTokens.Radius.tray - 1.dp)
+    val trayShape = if (pill) CircleShape else RoundedCornerShape(HzTheme.radius.tray)
+    val ringShape = if (pill) CircleShape else RoundedCornerShape(HzTheme.radius.tray - 1.dp)
     var trayWidth by remember { mutableStateOf(0) }
     val density = LocalDensity.current
 
@@ -316,7 +316,7 @@ fun HzPromptComposer(
                 } else {
                     chips()
                     Box(
-                        Modifier.fillMaxWidth().hzWell(RoundedCornerShape(HzDesktopTokens.Radius.card)).padding(horizontal = 12.dp, vertical = 10.dp),
+                        Modifier.fillMaxWidth().hzWell(RoundedCornerShape(HzTheme.radius.card)).padding(horizontal = 12.dp, vertical = 10.dp),
                     ) { input(Modifier.fillMaxWidth()) }
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         val room = maxWidth
@@ -361,16 +361,16 @@ private fun ComposerMenu(
     onChoose: (Int) -> Unit,
 ) {
     val c = HzTheme.colors
-    val key = RoundedCornerShape(HzDesktopTokens.Radius.key)
+    val key = RoundedCornerShape(HzTheme.radius.key)
     Column(
         modifier
             .testTag(HzComposerTags.Menu)
             .hzOverlayPopIn()
-            .hzDepth(HzTheme.shadows.tray, RoundedCornerShape(HzDesktopTokens.Radius.tray), HzTheme.gradients.tray)
+            .hzDepth(HzTheme.shadows.tray, RoundedCornerShape(HzTheme.radius.tray), HzTheme.gradients.tray)
             .heightIn(max = 256.dp)
             .verticalScroll(rememberScrollState())
             .semantics { contentDescription = if (slash) "Commands" else "Files and symbols" }
-            .padding(8.dp),
+            .padding(HzTheme.trayPad),
     ) {
         val n = if (slash) commands.size else mentions.size
         for (i in 0 until n) {
@@ -526,7 +526,7 @@ fun HzContextMeter(
             HzAnchoredPopup(onDismiss = {}, side = HzSide.Top, align = HzAlign.Center, sideOffset = 8.dp, focusable = false) {
                 Box(
                     Modifier.width(280.dp).hzOverlayPopIn()
-                        .hzDepth(HzTheme.shadows.elevation3, RoundedCornerShape(HzDesktopTokens.Radius.card), c.overlay)
+                        .hzDepth(HzTheme.shadows.elevation3, RoundedCornerShape(HzTheme.radius.card), c.overlay)
                         .padding(16.dp),
                 ) { full(Modifier.fillMaxWidth()) }
             }

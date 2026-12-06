@@ -11,7 +11,7 @@ Android app or desktop JVM app (Compose Multiplatform for desktop):
 
 ```kotlin
 dependencies {
-    implementation("com.horizonloop:horizon-compose-a2ui:0.4.0")
+    implementation("com.horizonloop:horizon-compose-a2ui:0.4.1")
 }
 ```
 
@@ -21,7 +21,7 @@ Kotlin Multiplatform app (Android, desktop JVM, iOS through Compose Multiplatfor
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.horizonloop:horizon-compose-a2ui:0.4.0")
+            implementation("com.horizonloop:horizon-compose-a2ui:0.4.1")
         }
     }
 }

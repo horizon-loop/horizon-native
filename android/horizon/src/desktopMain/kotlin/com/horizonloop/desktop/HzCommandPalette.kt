@@ -30,6 +30,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -358,8 +359,8 @@ private fun PaletteOverlay(
     }
     val source = remember { MutableInteractionSource() }
     val look = hzLook(source)
-    val trayShape = RoundedCornerShape(HzDesktopTokens.Radius.tray)
-    val key = RoundedCornerShape(HzDesktopTokens.Radius.key)
+    val trayShape = RoundedCornerShape(HzTheme.radius.tray)
+    val key = RoundedCornerShape(HzTheme.radius.key)
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
@@ -390,11 +391,11 @@ private fun PaletteOverlay(
                 .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false).consume() } }
                 .semantics { dialog(); paneTitle = "Command palette" }
                 .focusGroup()
-                .padding(8.dp),
+                .padding(HzTheme.trayPad),
         ) {
             Row(
                 Modifier.fillMaxWidth().height(48.dp)
-                    .hzFieldLook(look, HzValidation.None, true, RoundedCornerShape(HzDesktopTokens.Radius.card))
+                    .hzFieldLook(look, HzValidation.None, true, RoundedCornerShape(HzTheme.radius.card))
                     .padding(start = 16.dp, end = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -485,4 +486,5 @@ private fun PaletteOverlay(
 }
 
 /** The palette row text: 14.5px on the `md` line. */
-private val PaletteText = HzTextStep(14.5.sp, HzType.md.lineHeight)
+private val PaletteText: HzTextStep
+    @Composable @ReadOnlyComposable get() = HzTextStep(14.5.sp, HzType.md.lineHeight)

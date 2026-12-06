@@ -93,6 +93,7 @@ public enum HzSettingsTree {
 ///   header); a 56 footer under a hairline with Cancel (ghost), Apply (secondary, enabled while modified) and OK
 ///   (primary), 8 apart at the trailing end, 24 in.
 public struct HzSettingsLayout<Content: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let tree: [HzSettingsNode]
     let externalSelected: Binding<String>?
     let externalSearch: Binding<String>?
@@ -142,14 +143,14 @@ public struct HzSettingsLayout<Content: View>: View {
     static var asideWidth: CGFloat { 240 }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.card)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card)
         HStack(spacing: 0) {
             aside
             page
         }
         .clipShape(shape)
         .hzBoxShadow(theme.shadows.elevation1, fill: .color(theme.colors.surface), in: shape)
-        .hzAuditTag("settings", radius: T.Radius.card)
+        .hzAuditTag("settings", radius: hz.radius.card)
         .onChange(of: HzSettingsTree.groupIDs(tree)) { _, groups in
             // Groups that appear when `tree` changes start open; ones the user closed stay closed.
             let fresh = Set(groups).subtracting(known)
@@ -172,7 +173,7 @@ public struct HzSettingsLayout<Content: View>: View {
                     return .handled
                 }
                 .hzAuditTag("settings.search.field")
-                .padding(T.Space.s10)
+                .padding(hz(T.Space.s10))
                 .hzAuditTag("settings.search")
             HzScrollArea {
                 if !nodes.isEmpty {
@@ -183,14 +184,14 @@ public struct HzSettingsLayout<Content: View>: View {
                            isFocused: $treeFocused)
                 } else if !query.isEmpty {
                     Text("No settings match \u{201C}\(query)\u{201D}")
-                        .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                        .hzFont(HzDesktopTextStyle(hz.type.sm))
                         .foregroundStyle(theme.colors.fgSubtle)
-                        .padding(.horizontal, T.Space.s16)
-                        .padding(.vertical, T.Space.s12)
+                        .padding(.horizontal, hz(T.Space.s16))
+                        .padding(.vertical, hz(T.Space.s12))
                 }
             }
         }
-        .frame(width: Self.asideWidth)
+        .frame(width: hz(Self.asideWidth))
         .frame(maxHeight: .infinity, alignment: .top)
         .background(theme.colors.panel)
         .hzAuditTag("settings.aside")
@@ -212,9 +213,9 @@ public struct HzSettingsLayout<Content: View>: View {
                 content(selectedBinding.wrappedValue)
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                     .hzAuditTag("settings.content.body")
-                    .padding(.horizontal, T.Space.s24)
-                    .padding(.top, T.Space.s8)
-                    .padding(.bottom, T.Space.s24)
+                    .padding(.horizontal, hz(T.Space.s24))
+                    .padding(.top, hz(T.Space.s8))
+                    .padding(.bottom, hz(T.Space.s24))
             }
             .hzAuditTag("settings.content")
             footer
@@ -224,9 +225,9 @@ public struct HzSettingsLayout<Content: View>: View {
 
     private var header: some View {
         let path = HzSettingsTree.path(to: selectedBinding.wrappedValue, in: tree) ?? []
-        return HStack(spacing: T.Space.s10) {
+        return HStack(spacing: hz(T.Space.s10)) {
             title(path)
-                .hzFont(HzDesktopTextStyle(T.Typography.lg, weight: T.Typography.Weight.semibold))
+                .hzFont(HzDesktopTextStyle(hz.type.lg, weight: T.Typography.Weight.semibold))
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityLabel(path.joined(separator: ", "))
@@ -236,9 +237,9 @@ public struct HzSettingsLayout<Content: View>: View {
             }
         }
         .hzAuditTag("settings.header.content")
-        .padding(.horizontal, T.Space.s24)
+        .padding(.horizontal, hz(T.Space.s24))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 48) // web: h-12
+        .frame(height: hz(48)) // web: h-12
         .hzAuditTag("settings.header")
     }
 
@@ -252,15 +253,15 @@ public struct HzSettingsLayout<Content: View>: View {
     }
 
     private var footer: some View {
-        HStack(spacing: T.Space.s8) {
+        HStack(spacing: hz(T.Space.s8)) {
             HzButton("Cancel", variant: .ghost, action: onCancel)
             HzButton("Apply", variant: .secondary, action: onApply).disabled(!isModified)
             HzButton("OK", variant: .primary, action: onOK)
         }
         .hzAuditTag("settings.footer.content")
-        .padding(.horizontal, T.Space.s24)
+        .padding(.horizontal, hz(T.Space.s24))
         .frame(maxWidth: .infinity, alignment: .trailing)
-        .frame(height: 56) // web: h-14
+        .frame(height: hz(56)) // web: h-14
         .overlay(alignment: .top) { theme.colors.line.frame(height: 1) }
         .hzAuditTag("settings.footer")
     }

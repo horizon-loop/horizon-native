@@ -66,6 +66,114 @@ public struct HzTypeStyle: Sendable {
     public let tracking: CGFloat; public let uppercase: Bool
 }
 
+/// One UI scale's spacing (regular: `HzTokens.Space`).
+public struct HzSpaceSet: Sendable {
+    public let xxs: CGFloat
+    public let xs: CGFloat
+    public let sm: CGFloat
+    public let md: CGFloat
+    public let lg: CGFloat
+    public let xl: CGFloat
+    public let xxl: CGFloat
+    public let xxxl: CGFloat
+    public let screenMargin: CGFloat
+    public let sheetMargin: CGFloat
+    public let sectionGap: CGFloat
+    public let labelTop: CGFloat
+    public let labelBottom: CGFloat
+}
+
+/// One UI scale's sizes (regular: `HzTokens.Size`).
+public struct HzSizeSet: Sendable {
+    public let minTarget: CGFloat
+    public let button: CGFloat
+    public let buttonSmall: CGFloat
+    public let iconButton: CGFloat
+    public let row: CGFloat
+    public let rowLead: CGFloat
+    public let field: CGFloat
+    public let fieldPill: CGFloat
+    public let segmented: CGFloat
+    public let chip: CGFloat
+    public let tag: CGFloat
+    public let tabBar: CGFloat
+    public let tabBarInset: CGFloat
+    public let tabBarPadding: CGFloat
+    public let tabBarGap: CGFloat
+    public let segmentedPadding: CGFloat
+    public let segmentedGap: CGFloat
+    public let composer: CGFloat
+    public let composerPadding: CGFloat
+    public let actionBar: CGFloat
+    public let actionBarPadding: CGFloat
+    public let toast: CGFloat
+    public let badge: CGFloat
+    public let dot: CGFloat
+    public let leadLarge: CGFloat
+    public let switchWidth: CGFloat
+    public let switchHeight: CGFloat
+    public let switchPadding: CGFloat
+    public let switchKnob: CGFloat
+    public let switchKnobWidth: CGFloat
+    public let grabWidth: CGFloat
+    public let grabHeight: CGFloat
+    public let icon: CGFloat
+    public let iconSmall: CGFloat
+    public let iconXSmall: CGFloat
+    public let strokeWidth: CGFloat
+    public let navBar: CGFloat
+    public let contentBottomInset: CGFloat
+}
+
+/// One UI scale's corner radii (regular: `HzTokens.Radius`).
+public struct HzRadiusSet: Sendable {
+    public let rowLead: CGFloat
+    public let field: CGFloat
+    public let card: CGFloat
+    public let sheet: CGFloat
+    public let switchTrack: CGFloat
+    public let switchKnob: CGFloat
+    public let bubble: CGFloat
+    public let bubbleTail: CGFloat
+    public let code: CGFloat
+    public let pill: CGFloat
+    public let leadLarge: CGFloat
+}
+
+/// One UI scale's type styles (regular: `HzTokens.Type`).
+public struct HzTypeSet: Sendable {
+    public let largeTitle: HzTypeStyle
+    public let title: HzTypeStyle
+    public let navTitle: HzTypeStyle
+    public let headline: HzTypeStyle
+    public let body: HzTypeStyle
+    public let bodyStrong: HzTypeStyle
+    public let subhead: HzTypeStyle
+    public let footnote: HzTypeStyle
+    public let chip: HzTypeStyle
+    public let caption: HzTypeStyle
+    public let tab: HzTypeStyle
+    public let sectionLabel: HzTypeStyle
+    public let code: HzTypeStyle
+    public let codeLarge: HzTypeStyle
+    public let buttonSmall: HzTypeStyle
+    public let badge: HzTypeStyle
+    public let navTitleStacked: HzTypeStyle
+    public let navSubtitle: HzTypeStyle
+    public let subheadStrong: HzTypeStyle
+}
+
+/// One UI scale (web `HorizonProvider scale`): `unit` is the web's spacing unit over regular's; space and sizes
+/// scale by it (touch targets never below `minTarget`), radii follow the web's radius tiers, small and large change
+/// the type steps the web changes. Colours, depth and motion are the same at every scale.
+public struct HzScaleTokens: Sendable {
+    public let unit: CGFloat
+    public let space: HzSpaceSet
+    public let size: HzSizeSet
+    public let radius: HzRadiusSet
+    public let type: HzTypeSet
+}
+
 public enum HzTokens {
     public static let darkColors = HzColors(
         bg: Color(.sRGB, red: 0.0451, green: 0.0478, blue: 0.0529, opacity: 1.000),
@@ -344,4 +452,86 @@ public enum HzTokens {
     }
     public static let fontSans = "Geist"
     public static let fontMono = "Geist Mono"
+
+    /// The UI scales (web `HorizonProvider scale`): small, regular (the values above) and large.
+    public enum Scale {
+        public static let small = HzScaleTokens(
+            unit: 0.875,
+            space: HzSpaceSet(xxs: 2, xs: 4, sm: 7, md: 11, lg: 14, xl: 18, xxl: 21, xxxl: 28, screenMargin: 14, sheetMargin: 18, sectionGap: 21, labelTop: 21, labelBottom: 7),
+            size: HzSizeSet(minTarget: 44, button: 46, buttonSmall: 32, iconButton: 44, row: 49, rowLead: 28, field: 46, fieldPill: 44, segmented: 44, chip: 32, tag: 21, tabBar: 56, tabBarInset: 14, tabBarPadding: 5, tabBarGap: 4, segmentedPadding: 3, segmentedGap: 2, composer: 53, composerPadding: 7, actionBar: 60, actionBarPadding: 7, toast: 46, badge: 16, dot: 5, leadLarge: 39, switchWidth: 33, switchHeight: 19, switchPadding: 3, switchKnob: 14, switchKnobWidth: 18, grabWidth: 32, grabHeight: 4, icon: 19, iconSmall: 16, iconXSmall: 14, strokeWidth: 1.75, navBar: 44, contentBottomInset: 84),
+            radius: HzRadiusSet(rowLead: 8, field: 11, card: 12, sheet: 18, switchTrack: 9.5, switchKnob: 7, bubble: 15, bubbleTail: 5, code: 11, pill: 999, leadLarge: 11),
+            type: HzTypeSet(
+                largeTitle: HzTypeStyle(family: .sans, size: 32, lineHeight: 38, weight: 700, tracking: -0.64, uppercase: false),
+                title: HzTypeStyle(family: .sans, size: 22, lineHeight: 28, weight: 700, tracking: -0.22, uppercase: false),
+                navTitle: HzTypeStyle(family: .sans, size: 17, lineHeight: 22, weight: 600, tracking: 0, uppercase: false),
+                headline: HzTypeStyle(family: .sans, size: 16, lineHeight: 22, weight: 600, tracking: 0, uppercase: false),
+                body: HzTypeStyle(family: .sans, size: 16, lineHeight: 22, weight: 400, tracking: 0, uppercase: false),
+                bodyStrong: HzTypeStyle(family: .sans, size: 16, lineHeight: 22, weight: 500, tracking: 0, uppercase: false),
+                subhead: HzTypeStyle(family: .sans, size: 15, lineHeight: 20, weight: 400, tracking: 0, uppercase: false),
+                footnote: HzTypeStyle(family: .sans, size: 13, lineHeight: 18, weight: 400, tracking: 0, uppercase: false),
+                chip: HzTypeStyle(family: .sans, size: 13, lineHeight: 14, weight: 500, tracking: 0, uppercase: false),
+                caption: HzTypeStyle(family: .sans, size: 12, lineHeight: 16, weight: 500, tracking: 0, uppercase: false),
+                tab: HzTypeStyle(family: .sans, size: 11, lineHeight: 13, weight: 500, tracking: 0, uppercase: false),
+                sectionLabel: HzTypeStyle(family: .mono, size: 12, lineHeight: 16, weight: 500, tracking: 0.72, uppercase: true),
+                code: HzTypeStyle(family: .mono, size: 13, lineHeight: 20, weight: 400, tracking: 0, uppercase: false),
+                codeLarge: HzTypeStyle(family: .mono, size: 15, lineHeight: 22, weight: 500, tracking: 0, uppercase: false),
+                buttonSmall: HzTypeStyle(family: .sans, size: 13, lineHeight: 18, weight: 600, tracking: 0, uppercase: false),
+                badge: HzTypeStyle(family: .sans, size: 11, lineHeight: 18, weight: 600, tracking: 0, uppercase: false),
+                navTitleStacked: HzTypeStyle(family: .sans, size: 16, lineHeight: 20, weight: 600, tracking: 0, uppercase: false),
+                navSubtitle: HzTypeStyle(family: .sans, size: 12, lineHeight: 16, weight: 400, tracking: 0, uppercase: false),
+                subheadStrong: HzTypeStyle(family: .sans, size: 15, lineHeight: 20, weight: 500, tracking: 0, uppercase: false)
+            ))
+        public static let regular = HzScaleTokens(
+            unit: 1,
+            space: HzSpaceSet(xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, screenMargin: 16, sheetMargin: 20, sectionGap: 24, labelTop: 24, labelBottom: 8),
+            size: HzSizeSet(minTarget: 44, button: 52, buttonSmall: 36, iconButton: 44, row: 56, rowLead: 32, field: 52, fieldPill: 44, segmented: 44, chip: 36, tag: 24, tabBar: 64, tabBarInset: 16, tabBarPadding: 6, tabBarGap: 4, segmentedPadding: 3, segmentedGap: 2, composer: 60, composerPadding: 8, actionBar: 68, actionBarPadding: 8, toast: 52, badge: 18, dot: 6, leadLarge: 44, switchWidth: 38, switchHeight: 22, switchPadding: 3, switchKnob: 16, switchKnobWidth: 20, grabWidth: 36, grabHeight: 5, icon: 22, iconSmall: 18, iconXSmall: 16, strokeWidth: 1.75, navBar: 44, contentBottomInset: 96),
+            radius: HzRadiusSet(rowLead: 10, field: 14, card: 16, sheet: 28, switchTrack: 11, switchKnob: 8, bubble: 20, bubbleTail: 6, code: 14, pill: 999, leadLarge: 14),
+            type: HzTypeSet(
+                largeTitle: HzTypeStyle(family: .sans, size: 32, lineHeight: 38, weight: 700, tracking: -0.64, uppercase: false),
+                title: HzTypeStyle(family: .sans, size: 22, lineHeight: 28, weight: 700, tracking: -0.22, uppercase: false),
+                navTitle: HzTypeStyle(family: .sans, size: 17, lineHeight: 22, weight: 600, tracking: 0, uppercase: false),
+                headline: HzTypeStyle(family: .sans, size: 16, lineHeight: 22, weight: 600, tracking: 0, uppercase: false),
+                body: HzTypeStyle(family: .sans, size: 16, lineHeight: 22, weight: 400, tracking: 0, uppercase: false),
+                bodyStrong: HzTypeStyle(family: .sans, size: 16, lineHeight: 22, weight: 500, tracking: 0, uppercase: false),
+                subhead: HzTypeStyle(family: .sans, size: 15, lineHeight: 20, weight: 400, tracking: 0, uppercase: false),
+                footnote: HzTypeStyle(family: .sans, size: 14, lineHeight: 20, weight: 400, tracking: 0, uppercase: false),
+                chip: HzTypeStyle(family: .sans, size: 14, lineHeight: 16, weight: 500, tracking: 0, uppercase: false),
+                caption: HzTypeStyle(family: .sans, size: 12, lineHeight: 16, weight: 500, tracking: 0, uppercase: false),
+                tab: HzTypeStyle(family: .sans, size: 11, lineHeight: 13, weight: 500, tracking: 0, uppercase: false),
+                sectionLabel: HzTypeStyle(family: .mono, size: 12, lineHeight: 16, weight: 500, tracking: 0.72, uppercase: true),
+                code: HzTypeStyle(family: .mono, size: 13, lineHeight: 20, weight: 400, tracking: 0, uppercase: false),
+                codeLarge: HzTypeStyle(family: .mono, size: 15, lineHeight: 22, weight: 500, tracking: 0, uppercase: false),
+                buttonSmall: HzTypeStyle(family: .sans, size: 14, lineHeight: 20, weight: 600, tracking: 0, uppercase: false),
+                badge: HzTypeStyle(family: .sans, size: 11, lineHeight: 18, weight: 600, tracking: 0, uppercase: false),
+                navTitleStacked: HzTypeStyle(family: .sans, size: 16, lineHeight: 20, weight: 600, tracking: 0, uppercase: false),
+                navSubtitle: HzTypeStyle(family: .sans, size: 12, lineHeight: 16, weight: 400, tracking: 0, uppercase: false),
+                subheadStrong: HzTypeStyle(family: .sans, size: 15, lineHeight: 20, weight: 500, tracking: 0, uppercase: false)
+            ))
+        public static let large = HzScaleTokens(
+            unit: 1.125,
+            space: HzSpaceSet(xxs: 2, xs: 5, sm: 9, md: 14, lg: 18, xl: 23, xxl: 27, xxxl: 36, screenMargin: 18, sheetMargin: 23, sectionGap: 27, labelTop: 27, labelBottom: 9),
+            size: HzSizeSet(minTarget: 50, button: 59, buttonSmall: 41, iconButton: 50, row: 63, rowLead: 36, field: 59, fieldPill: 50, segmented: 50, chip: 41, tag: 27, tabBar: 72, tabBarInset: 18, tabBarPadding: 7, tabBarGap: 5, segmentedPadding: 3, segmentedGap: 2, composer: 68, composerPadding: 9, actionBar: 77, actionBarPadding: 9, toast: 59, badge: 20, dot: 7, leadLarge: 50, switchWidth: 43, switchHeight: 25, switchPadding: 3, switchKnob: 18, switchKnobWidth: 23, grabWidth: 41, grabHeight: 6, icon: 25, iconSmall: 20, iconXSmall: 18, strokeWidth: 1.75, navBar: 50, contentBottomInset: 108),
+            radius: HzRadiusSet(rowLead: 13, field: 18, card: 19, sheet: 32, switchTrack: 12.5, switchKnob: 9, bubble: 23, bubbleTail: 7, code: 16, pill: 999, leadLarge: 16),
+            type: HzTypeSet(
+                largeTitle: HzTypeStyle(family: .sans, size: 32, lineHeight: 38, weight: 700, tracking: -0.64, uppercase: false),
+                title: HzTypeStyle(family: .sans, size: 22, lineHeight: 28, weight: 700, tracking: -0.22, uppercase: false),
+                navTitle: HzTypeStyle(family: .sans, size: 17, lineHeight: 22, weight: 600, tracking: 0, uppercase: false),
+                headline: HzTypeStyle(family: .sans, size: 16, lineHeight: 22, weight: 600, tracking: 0, uppercase: false),
+                body: HzTypeStyle(family: .sans, size: 16, lineHeight: 22, weight: 400, tracking: 0, uppercase: false),
+                bodyStrong: HzTypeStyle(family: .sans, size: 16, lineHeight: 22, weight: 500, tracking: 0, uppercase: false),
+                subhead: HzTypeStyle(family: .sans, size: 15, lineHeight: 20, weight: 400, tracking: 0, uppercase: false),
+                footnote: HzTypeStyle(family: .sans, size: 15, lineHeight: 22, weight: 400, tracking: 0, uppercase: false),
+                chip: HzTypeStyle(family: .sans, size: 15, lineHeight: 18, weight: 500, tracking: 0, uppercase: false),
+                caption: HzTypeStyle(family: .sans, size: 13, lineHeight: 18, weight: 500, tracking: 0, uppercase: false),
+                tab: HzTypeStyle(family: .sans, size: 12, lineHeight: 15, weight: 500, tracking: 0, uppercase: false),
+                sectionLabel: HzTypeStyle(family: .mono, size: 13, lineHeight: 18, weight: 500, tracking: 0.78, uppercase: true),
+                code: HzTypeStyle(family: .mono, size: 14, lineHeight: 22, weight: 400, tracking: 0, uppercase: false),
+                codeLarge: HzTypeStyle(family: .mono, size: 15, lineHeight: 22, weight: 500, tracking: 0, uppercase: false),
+                buttonSmall: HzTypeStyle(family: .sans, size: 15, lineHeight: 22, weight: 600, tracking: 0, uppercase: false),
+                badge: HzTypeStyle(family: .sans, size: 12, lineHeight: 20, weight: 600, tracking: 0, uppercase: false),
+                navTitleStacked: HzTypeStyle(family: .sans, size: 16, lineHeight: 20, weight: 600, tracking: 0, uppercase: false),
+                navSubtitle: HzTypeStyle(family: .sans, size: 13, lineHeight: 18, weight: 400, tracking: 0, uppercase: false),
+                subheadStrong: HzTypeStyle(family: .sans, size: 15, lineHeight: 20, weight: 500, tracking: 0, uppercase: false)
+            ))
+    }
 }

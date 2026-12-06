@@ -116,7 +116,7 @@ private fun icon(vararg paths: String): Lazy<ImageVector> = lazy {
 fun HzIcon(
     icon: ImageVector,
     modifier: Modifier = Modifier,
-    size: Dp = HzTokens.Size.icon,
+    size: Dp = HzTheme.size.icon,
     tint: Color = LocalHzContentColor.current,
     contentDescription: String? = null,
 ) {

@@ -119,7 +119,7 @@ private fun HzDockButton(item: HzStripeItem, on: Boolean, side: HzDockSide, rovi
     val c = HzTheme.colors
     val source = remember { MutableInteractionSource() }
     val look = hzLook(source, enabled = item.enabled)
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.field)
+    val shape = RoundedCornerShape(HzTheme.radius.field)
     val fg = if (on || look.hovered) c.fg else c.fgMuted
     val paint = Modifier.hzDepth(
         if (on) HzTheme.shadows.key else emptyList(),
@@ -185,7 +185,7 @@ fun HzDockPanel(
 ) {
     val frame = LocalHzFramePanel.current
     val c = HzTheme.colors
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     var ownTab by remember { mutableStateOf(defaultActiveTab ?: tabs.firstOrNull()?.id.orEmpty()) }
     val tab = activeTab ?: ownTab
     Column(

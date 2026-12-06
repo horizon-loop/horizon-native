@@ -161,6 +161,7 @@ public struct HzProblemsListLogic: Sendable {
 /// Enter or Space opens a problem (toggles a file); Right on a problem with a fix focuses its lightbulb (Escape or
 /// Left comes back, Enter applies it).
 public struct HzProblemsList: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let problems: [HzProblem]
     let groupByFile: Bool
     let onOpen: (HzProblem) -> Void
@@ -191,9 +192,9 @@ public struct HzProblemsList: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(logic.summary)
-                .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                .hzFont(HzDesktopTextStyle(hz.type.sm))
                 .foregroundStyle(theme.colors.fgMuted)
-                .padding(.horizontal, T.Space.s12)
+                .padding(.horizontal, hz(T.Space.s12))
                 .frame(maxWidth: .infinity, minHeight: sizes.row, maxHeight: sizes.row, alignment: .leading)
                 .overlay(alignment: .bottom) { theme.colors.line.frame(height: 1) }
                 .hzAuditTag("problems.summary")
@@ -212,13 +213,13 @@ public struct HzProblemsList: View {
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(problems.filter { $0.file == file }) { problemRow($0, showsFile: false) }
                         }
-                        .padding(.bottom, T.Space.s4)
+                        .padding(.bottom, hz(T.Space.s4))
                     }
                 }
             }
             if !groupByFile { ForEach(problems) { problemRow($0, showsFile: true) } }
         }
-        .padding(T.Space.s6)
+        .padding(hz(T.Space.s6))
         .hzAuditTag("problems.tree")
         .focusable(interactions: .edit)
         .focused($focused)
@@ -270,7 +271,7 @@ public struct HzProblemsList: View {
     }
 
     private func row<Content: View>(_ node: HzProblemsNode, @ViewBuilder content: () -> Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.chip)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.chip)
         return content()
             .frame(height: sizes.row)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -294,24 +295,24 @@ public struct HzProblemsList: View {
         let node = HzProblemsNode.file(file)
         let open = !closed.contains(file)
         return row(node) {
-            HStack(spacing: T.Space.s6) {
+            HStack(spacing: hz(T.Space.s6)) {
                 HzIconView(.chevronRight, size: 12)
                     .foregroundStyle(theme.colors.fgSubtle)
                     .rotationEffect(.degrees(open ? 90 : 0))
-                    .frame(width: 16, height: 16)
-                HzFileIcon(HzFileKind.from(name: file), size: 14)
+                    .frame(width: hz(16), height: hz(16))
+                HzFileIcon(HzFileKind.from(name: file), size: hz(14))
                 Text(verbatim: file)
-                    .hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
+                    .hzFont(HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.medium))
                     .foregroundStyle(theme.colors.fg)
                     .lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 HzCountBubble(problems.filter { $0.file == file }.count)
             }
             .hzAuditTag("problems.file.content")
-            .padding(.leading, T.Space.s6)
-            .padding(.trailing, T.Space.s8)
+            .padding(.leading, hz(T.Space.s6))
+            .padding(.trailing, hz(T.Space.s8))
         }
-        .hzAuditTag("problems.file", radius: T.Radius.chip)
+        .hzAuditTag("problems.file", radius: hz.radius.chip)
         .onTapGesture {
             keyboard = false
             current = node
@@ -327,25 +328,25 @@ public struct HzProblemsList: View {
         let node = HzProblemsNode.problem(problem.id)
         let showsFix = problem.quickFix != nil && (hovered == node || isFocused(node))
         return row(node) {
-            HStack(spacing: T.Space.s8) {
+            HStack(spacing: hz(T.Space.s8)) {
                 HzIconView(problem.severity.icon, size: 14)
                     .foregroundStyle(problem.severity.tone.glyph(theme.colors))
                 Text(verbatim: problem.message)
-                    .hzFont(HzDesktopTextStyle(T.Typography.base))
+                    .hzFont(HzDesktopTextStyle(hz.type.base))
                     .foregroundStyle(theme.colors.fg)
                     .lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: T.Space.s8) {
+                HStack(spacing: hz(T.Space.s8)) {
                     if showsFile {
-                        HzLabel(problem.file, HzDesktopTextStyle(T.Typography.sm))
+                        HzLabel(problem.file, HzDesktopTextStyle(hz.type.sm))
                     }
                     if let source = problem.source {
-                        HzLabel(source, HzDesktopTextStyle(T.Typography.xs))
+                        HzLabel(source, HzDesktopTextStyle(hz.type.xs))
                     }
-                    HzTabularText("\(problem.line):\(problem.column ?? 1)", HzDesktopTextStyle(T.Typography.sm))
+                    HzTabularText("\(problem.line):\(problem.column ?? 1)", HzDesktopTextStyle(hz.type.sm))
                 }
                 .foregroundStyle(theme.colors.fgMuted)
-                .padding(.leading, T.Space.s8)
+                .padding(.leading, hz(T.Space.s8))
                 ZStack {
                     if let fix = problem.quickFix {
                         HzIconButton(.lightbulb, label: "Quick fix: \(fix)", size: .sm,
@@ -356,9 +357,9 @@ public struct HzProblemsList: View {
                 .frame(width: sizes.controlSm)
             }
             .hzAuditTag("problems.row.content")
-            .padding(.leading, showsFile ? T.Space.s12 : T.Space.s24)
+            .padding(.leading, showsFile ? hz(T.Space.s12) : hz(T.Space.s24))
         }
-        .hzAuditTag("problems.row", radius: T.Radius.chip)
+        .hzAuditTag("problems.row", radius: hz.radius.chip)
         .onTapGesture {
             keyboard = false
             current = node

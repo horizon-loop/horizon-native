@@ -38,10 +38,10 @@ import androidx.compose.ui.Modifier.Node as ModifierNode
 @Composable
 fun HzCard(
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(HzTokens.Space.lg),
+    contentPadding: PaddingValues = PaddingValues(HzTheme.space.lg),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(HzTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     Column(modifier.hzDepth(HzTheme.depths.card, shape).clip(shape).padding(contentPadding), content = content)
 }
 
@@ -51,8 +51,9 @@ fun HzCard(
  */
 @Composable
 fun HzListGroup(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(HzTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     val hair = HzTheme.colors.hair
+    val defaultInset = HzTheme.space.lg
     val tops = remember { SeparatorLines() }
     Layout(
         content = content,
@@ -77,7 +78,7 @@ fun HzListGroup(modifier: Modifier = Modifier, content: @Composable () -> Unit) 
             var y = 0
             val lines = ArrayList<Pair<Float, Dp>>()
             placeables.forEachIndexed { i, p ->
-                if (i > 0) lines += y.toFloat() to ((measurables[i].parentData as? SeparatorInset)?.inset ?: HzTokens.Space.lg)
+                if (i > 0) lines += y.toFloat() to ((measurables[i].parentData as? SeparatorInset)?.inset ?: defaultInset)
                 p.place(0, y)
                 y += p.height
             }
@@ -122,13 +123,13 @@ fun HzRowLead(icon: ImageVector, modifier: Modifier = Modifier, tint: HzLeadTint
         HzLeadTint.Accent -> c.accentTint to c.accentText
         HzLeadTint.Ai -> c.aiTint to c.ai2
     }
-    val side = if (large) HzTokens.Size.leadLarge else HzTokens.Size.rowLead
-    val radius = if (large) HzTokens.Radius.leadLarge else HzTokens.Radius.rowLead
+    val side = if (large) HzTheme.size.leadLarge else HzTheme.size.rowLead
+    val radius = if (large) HzTheme.radius.leadLarge else HzTheme.radius.rowLead
     Box(
         modifier.size(side).background(bg, RoundedCornerShape(radius)),
         contentAlignment = Alignment.Center,
     ) {
-        HzIcon(icon, size = if (large) HzTokens.Size.icon else HzTokens.Size.iconSmall, tint = fg)
+        HzIcon(icon, size = if (large) HzTheme.size.icon else HzTheme.size.iconSmall, tint = fg)
     }
 }
 
@@ -153,7 +154,7 @@ fun HzRow(
 ) {
     HzRowLayout(
         modifier = modifier
-            .hzSeparatorInset(if (lead != null) HzTokens.Space.lg + HzTokens.Size.rowLead + HzTokens.Space.md else HzTokens.Space.lg)
+            .hzSeparatorInset(if (lead != null) HzTheme.space.lg + HzTheme.size.rowLead + HzTheme.space.md else HzTheme.space.lg)
             .then(if (onClick != null) Modifier.hzClickable(null, onClick = onClick) else Modifier),
         lead = lead,
         chevron = chevron,
@@ -178,7 +179,7 @@ fun HzSwitchRow(
 ) {
     HzRowLayout(
         modifier = modifier
-            .hzSeparatorInset(if (lead != null) HzTokens.Space.lg + HzTokens.Size.rowLead + HzTokens.Space.md else HzTokens.Space.lg)
+            .hzSeparatorInset(if (lead != null) HzTheme.space.lg + HzTheme.size.rowLead + HzTheme.space.md else HzTheme.space.lg)
             .hzToggleable(checked, null) { hzSelectionHaptic(); onCheckedChange(it) },
         lead = lead,
         chevron = false,
@@ -202,18 +203,18 @@ fun HzRowLayout(
         modifier = modifier
             .fillMaxWidth()
             .testTag(HzTags.Tray)
-            .heightIn(min = HzTokens.Size.row)
-            .padding(horizontal = HzTokens.Space.lg, vertical = HzTokens.Space.sm),
-        horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+            .heightIn(min = HzTheme.size.row)
+            .padding(horizontal = HzTheme.space.lg, vertical = HzTheme.space.sm),
+        horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (lead != null) Box(Modifier.testTag(HzTags.Key)) { lead() }
         Column(Modifier.weight(1f).testTag(HzTags.Key), content = text)
         if (trailing != null) Row(
             Modifier.testTag(HzTags.Key),
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
             verticalAlignment = Alignment.CenterVertically,
         ) { trailing() }
-        if (chevron) HzIcon(chevronIcon, Modifier.testTag(HzTags.Key), size = HzTokens.Size.iconSmall, tint = HzTheme.colors.muted)
+        if (chevron) HzIcon(chevronIcon, Modifier.testTag(HzTags.Key), size = HzTheme.size.iconSmall, tint = HzTheme.colors.muted)
     }
 }

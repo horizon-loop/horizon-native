@@ -67,6 +67,7 @@ public enum HzPlanChecklistLogic {
 /// reporting its id (rows tint `hover-2` under the pointer, capsules darken 5 %); the host decides what a toggle
 /// means.
 public struct HzPlanChecklist: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let items: [HzPlanItem]
     let title: String?
     let variant: HzPlanVariant
@@ -82,7 +83,7 @@ public struct HzPlanChecklist: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s10) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s10)) {
             header
             switch variant {
             case .list:
@@ -92,7 +93,7 @@ public struct HzPlanChecklist: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(title ?? "")
             case .capsules:
-                HzChipFlow(spacing: T.Space.s6) {
+                HzChipFlow(spacing: hz(T.Space.s6)) {
                     ForEach(items) { HzPlanCapsule(item: $0, onToggle: onToggle) }
                 }
                 .accessibilityElement(children: .contain)
@@ -104,13 +105,13 @@ public struct HzPlanChecklist: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: T.Space.s6) {
-            HStack(alignment: .firstTextBaseline, spacing: T.Space.s12) {
-                HStack(spacing: T.Space.s6) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s6)) {
+            HStack(alignment: .firstTextBaseline, spacing: hz(T.Space.s12)) {
+                HStack(spacing: hz(T.Space.s6)) {
                     HzIconView(.listChecks, size: 16).foregroundStyle(theme.colors.fgMuted)
                     if let title {
                         Text(verbatim: title)
-                            .hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
+                            .hzFont(HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.medium))
                             .foregroundStyle(theme.colors.fg)
                             .lineLimit(1)
                     }
@@ -121,7 +122,7 @@ public struct HzPlanChecklist: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
-                HzTabularText(HzPlanChecklistLogic.count(items), HzDesktopTextStyle(T.Typography.sm))
+                HzTabularText(HzPlanChecklistLogic.count(items), HzDesktopTextStyle(hz.type.sm))
                     .foregroundStyle(theme.colors.fgMuted)
             }
             HzProgressBar(value: Double(HzPlanChecklistLogic.resolved(items)), total: Double(max(1, items.count)),
@@ -153,6 +154,7 @@ private struct HzPlanLabel: View {
 
 /// One list row and its sub-steps (on a `line-strong` rail).
 private struct HzPlanRow: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let item: HzPlanItem
     let depth: Int
     let onToggle: ((String) -> Void)?
@@ -163,9 +165,9 @@ private struct HzPlanRow: View {
             if let onToggle {
                 HzPressable(action: { onToggle(item.id) }) { interaction in
                     row
-                        .background(RoundedRectangle(cornerRadius: T.Radius.key)
+                        .background(RoundedRectangle(cornerRadius: hz.radius.key)
                             .fill(interaction.isHovered ? theme.colors.hover2 : .clear))
-                        .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: T.Radius.key))
+                        .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: hz.radius.key))
                 }
                 .accessibilityLabel(HzPlanChecklistLogic.spoken(item))
             } else {
@@ -177,31 +179,31 @@ private struct HzPlanRow: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(item.children) { HzPlanRow(item: $0, depth: depth + 1, onToggle: onToggle) }
                 }
-                .padding(.leading, 13) // web: border-l (1) + pl-3
+                .padding(.leading, hz(13)) // web: border-l (1) + pl-3
                 .overlay(alignment: .leading) { theme.colors.lineStrong.frame(width: 1) }
-                .padding(.leading, T.Space.s10) // web: ml-2.5
+                .padding(.leading, hz(T.Space.s10)) // web: ml-2.5
             }
         }
     }
 
     private var row: some View {
-        HStack(alignment: .top, spacing: T.Space.s10) {
+        HStack(alignment: .top, spacing: hz(T.Space.s10)) {
             HzPlanMark(status: item.status, small: false)
                 .padding(.top, 1) // web: mt-px
             VStack(alignment: .leading, spacing: 0) {
-                HzPlanLabel(item: item, style: HzDesktopTextStyle(T.Typography.base),
+                HzPlanLabel(item: item, style: HzDesktopTextStyle(hz.type.base),
                             color: item.status == .pending ? theme.colors.fgMuted : theme.colors.fg)
                     .fixedSize(horizontal: false, vertical: true)
                 if let detail = item.detail {
-                    Text(verbatim: detail).hzFont(HzDesktopTextStyle(T.Typography.sm))
+                    Text(verbatim: detail).hzFont(HzDesktopTextStyle(hz.type.sm))
                         .foregroundStyle(theme.colors.fgMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, T.Space.s4)
-        .padding(.leading, depth > 0 ? T.Space.s4 : 0)
+        .padding(.vertical, hz(T.Space.s4))
+        .padding(.leading, depth > 0 ? hz(T.Space.s4) : 0)
         .contentShape(Rectangle())
         .hzAuditTag("plan.step")
     }
@@ -209,6 +211,7 @@ private struct HzPlanRow: View {
 
 /// One capsule: 28 tall, at most 256 wide, the 16 mark and the `sm` label, tinted by status.
 private struct HzPlanCapsule: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let item: HzPlanItem
     let onToggle: ((String) -> Void)?
     @Environment(\.hzDesktopTheme) private var theme
@@ -240,16 +243,16 @@ private struct HzPlanCapsule: View {
     }
 
     private var pill: some View {
-        HStack(spacing: T.Space.s6) {
+        HStack(spacing: hz(T.Space.s6)) {
             HzPlanMark(status: item.status, small: true).hzAuditTag("plan.capsule.mark")
-            HzPlanLabel(item: item, style: HzDesktopTextStyle(T.Typography.sm), color: colors.fg)
+            HzPlanLabel(item: item, style: HzDesktopTextStyle(hz.type.sm), color: colors.fg)
                 .hzAuditTag("plan.capsule.label")
                 .lineLimit(1).truncationMode(.tail)
         }
-        .padding(.leading, T.Space.s8)
-        .padding(.trailing, T.Space.s12)
-        .frame(height: 28)
-        .frame(maxWidth: 256, alignment: .leading)
+        .padding(.leading, hz(T.Space.s8))
+        .padding(.trailing, hz(T.Space.s12))
+        .frame(height: hz(28))
+        .frame(maxWidth: hz(256), alignment: .leading)
         .fixedSize(horizontal: true, vertical: false)
         .background(Capsule().fill(colors.fill))
         .hzAuditTag("plan.capsule", radius: 14)
@@ -260,6 +263,7 @@ private struct HzPlanCapsule: View {
 /// `on-fill` check, active a 16 (14) AI spinner, failed the `error` glyph in `danger-fg`, skipped a `line-strong`
 /// ring around a `minus`, pending an empty ring.
 struct HzPlanMark: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let status: HzPlanStatus
     let small: Bool
     @Environment(\.hzDesktopTheme) private var theme
@@ -272,9 +276,9 @@ struct HzPlanMark: View {
             case .done:
                 HzPlanCheck()
                     .stroke(theme.colors.onFill,
-                            style: StrokeStyle(lineWidth: 3.5 * glyph / 24, lineCap: .round, lineJoin: .round))
-                    .frame(width: glyph, height: glyph)
-                    .frame(width: box, height: box)
+                            style: StrokeStyle(lineWidth: 3.5 * hz(glyph) / 24, lineCap: .round, lineJoin: .round))
+                    .frame(width: hz(glyph), height: hz(glyph))
+                    .frame(width: hz(box), height: hz(box))
                     .background(Circle().fill(theme.colors.success))
             case .active:
                 HzSpinner(size: small ? 14 : 16, tone: .ai)
@@ -282,13 +286,13 @@ struct HzPlanMark: View {
                 HzIconView(.error, size: box).foregroundStyle(HzTone.danger.foreground(theme.colors))
             case .skipped:
                 HzIconView(.minus, size: glyph).foregroundStyle(theme.colors.fgSubtle)
-                    .frame(width: box, height: box)
+                    .frame(width: hz(box), height: hz(box))
                     .overlay(Circle().strokeBorder(theme.colors.lineStrong, lineWidth: 1))
             case .pending:
                 Circle().strokeBorder(theme.colors.lineStrong, lineWidth: 1)
             }
         }
-        .frame(width: box, height: box)
+        .frame(width: hz(box), height: hz(box))
         .accessibilityHidden(true)
     }
 }

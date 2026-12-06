@@ -181,10 +181,12 @@ enum MobileFormat {
 /// A HorizonUI icon name at the kit's stroke: the kit's own `HzIcon` when it has the glyph, else the Lucide outline
 /// from `icons.json`.
 struct MobileNamedIcon: View {
+    @Environment(\.hzMetrics) private var hz
     let name: String
-    var size: CGFloat = HzTokens.Size.iconSmall
+    var size: CGFloat?
 
     var body: some View {
+        let size = self.size ?? hz.size.iconSmall
         if let icon = Self.kit[name] ?? Self.kit[name.prefix(1).uppercased() + name.dropFirst()] {
             HzIconView(icon, size: size)
         } else {
@@ -208,6 +210,7 @@ struct MobileNamedIcon: View {
 
 /// `HzRowLead` with a HorizonUI icon name: the 32pt tinted tile (r10, 18pt icon), or the 44pt header tile (r14).
 struct MobileLead: View {
+    @Environment(\.hzMetrics) private var hz
     let icon: String
     var tone: HzTone = .neutral
     var large = false
@@ -215,22 +218,24 @@ struct MobileLead: View {
 
     var body: some View {
         let (tint, fg) = theme.tone(tone)
-        let side = large ? HzTokens.Size.leadLarge : HzTokens.Size.rowLead
-        MobileNamedIcon(name: icon, size: large ? HzTokens.Size.icon : HzTokens.Size.iconSmall)
+        let side = large ? hz.size.leadLarge : hz.size.rowLead
+        MobileNamedIcon(name: icon, size: large ? hz.size.icon : hz.size.iconSmall)
             .foregroundStyle(fg)
             .frame(width: side, height: side)
-            .background(RoundedRectangle(cornerRadius: large ? HzTokens.Radius.leadLarge : HzTokens.Radius.rowLead,
+            .background(RoundedRectangle(cornerRadius: large ? hz.radius.leadLarge : hz.radius.rowLead,
                                          style: .circular).fill(tint))
     }
 }
 
 /// The kit's busy mark: the `run` arc, turning unless the view is a static snapshot.
 struct MobileSpinner: View {
-    var size: CGFloat = HzTokens.Size.iconXSmall
+    @Environment(\.hzMetrics) private var hz
+    var size: CGFloat?
     @Environment(\.hzStaticRendering) private var isStatic
     @State private var turning = false
 
     var body: some View {
+        let size = self.size ?? hz.size.iconXSmall
         HzIconView(.run, size: size)
             .rotationEffect(.degrees(turning ? 360 : 0))
             .onAppear {
@@ -243,11 +248,13 @@ struct MobileSpinner: View {
 
 /// A step / item status as a mark: done check circle, active spinner, error cross, skipped dash, pending ring.
 struct MobileStatusMark: View {
+    @Environment(\.hzMetrics) private var hz
     let status: String?
-    var size: CGFloat = HzTokens.Size.iconSmall
+    var size: CGFloat?
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
+        let size = self.size ?? hz.size.iconSmall
         switch status {
         case "done", "success", "ok", "accepted":
             HzIconView(.checkCircle, size: size).foregroundStyle(theme.colors.okFg)
@@ -269,6 +276,7 @@ struct MobileStatusMark: View {
 /// A tinted status pill (`HzTag` metrics: 24 tall, caption type) with an optional HorizonUI icon or dot; `solid` and
 /// `outline` variants for `Badge`.
 struct MobilePill: View {
+    @Environment(\.hzMetrics) private var hz
     let text: String
     var tone: HzTone = .neutral
     var variant = "soft"
@@ -280,14 +288,14 @@ struct MobilePill: View {
     var body: some View {
         let (tint, fg) = theme.tone(tone)
         let solid = variant == "solid"
-        HStack(spacing: 6) {
-            if let dot { Circle().fill(dot).frame(width: HzTokens.Size.dot, height: HzTokens.Size.dot) }
-            if let icon { MobileNamedIcon(name: icon, size: 12) }
-            Text(text).hzFont(mono ? .mono(12, line: 16, weight: 500) : HzTokens.Typography.caption).lineLimit(1)
+        HStack(spacing: hz(6)) {
+            if let dot { Circle().fill(dot).frame(width: hz.size.dot, height: hz.size.dot) }
+            if let icon { MobileNamedIcon(name: icon, size: hz(12)) }
+            Text(text).hzFont(mono ? .mono(12, line: 16, weight: 500) : hz.type.caption).lineLimit(1)
         }
         .foregroundStyle(solid ? (tone == .neutral ? theme.colors.onInk : theme.colors.accentFg) : fg)
-        .padding(.horizontal, 10)
-        .frame(height: HzTokens.Size.tag)
+        .padding(.horizontal, hz(10))
+        .frame(height: hz.size.tag)
         .background {
             if solid {
                 Capsule().fill(tone == .neutral ? theme.colors.fg : MobileTone.solid(tone, theme))
@@ -303,22 +311,24 @@ struct MobilePill: View {
 
 /// A sunken rounded well (the `HzField` recipe: r14, or a 44pt pill) around custom field content.
 struct MobileWell<Content: View>: View {
+    @Environment(\.hzMetrics) private var hz
     var pill = false
-    var minHeight: CGFloat = HzTokens.Size.field
+    var minHeight: CGFloat?
     var padding = EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
     @ViewBuilder let content: Content
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
+        let minHeight = self.minHeight ?? hz.size.field
         content
             .padding(padding)
-            .frame(maxWidth: .infinity, minHeight: pill ? HzTokens.Size.fieldPill : minHeight, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: pill ? hz.size.fieldPill : minHeight, alignment: .leading)
             .background {
                 if pill {
                     HzDepthPaint(depth: theme.depths.sunken, shape: Capsule())
                 } else {
                     HzDepthPaint(depth: theme.depths.sunken,
-                                 shape: RoundedRectangle(cornerRadius: HzTokens.Radius.field, style: .circular))
+                                 shape: RoundedRectangle(cornerRadius: hz.radius.field, style: .circular))
                 }
             }
     }
@@ -409,6 +419,7 @@ struct MobileProgressTrack: View {
 /// lead tile). Inside a `Card` the rows bleed to the card's edges between hairlines instead of drawing a second
 /// card.
 struct MobileRowGroup<Content: View>: View {
+    @Environment(\.hzMetrics) private var hz
     var separatorInset: CGFloat = 16
     var edges = true
     @ViewBuilder let content: Content
@@ -416,7 +427,7 @@ struct MobileRowGroup<Content: View>: View {
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: HzTokens.Radius.card, style: .circular)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card, style: .circular)
         if let cardInset {
             VStack(spacing: 0) {
                 if edges { hairline(leading: separatorInset == 0 ? 0 : cardInset) }
@@ -487,12 +498,14 @@ struct MobileCardIfNeeded<Content: View>: View {
 
 /// Muted footnote / caption helpers.
 struct MobileCaption: View {
+    @Environment(\.hzMetrics) private var hz
     let text: String
-    var style: HzTypeStyle = HzTokens.Typography.footnote
+    var style: HzTypeStyle?
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
-        Text(A2UIMarkdownBlock.inline(text, style: style)).hzFont(style).foregroundStyle(theme.colors.muted)
+        let style = self.style ?? hz.type.footnote
+        Text(A2UIMarkdownBlock.inline(text, style: style, metrics: hz)).hzFont(style).foregroundStyle(theme.colors.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

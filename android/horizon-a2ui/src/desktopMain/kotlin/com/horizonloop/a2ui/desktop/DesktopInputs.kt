@@ -357,7 +357,7 @@ private fun A2uiComponentScope.LinkView(p: HzProps, m: Modifier) {
     }
     Row(
         m
-            .hzFocusRing(look.focused, RoundedCornerShape(T.Radius.chip), c.focusRing)
+            .hzFocusRing(look.focused, RoundedCornerShape(HzTheme.radius.chip), c.focusRing)
             .clickable(source, null, enabled = href != null, role = Role.Button) {
                 if (href != null) (session.openUrl ?: uri::openUri)(href)
             }
@@ -506,7 +506,7 @@ private fun StepChevron(icon: HzIcon, label: String, enabled: Boolean, onClick: 
         Modifier
             .size(20.dp, 14.dp)
             .hzOpacity(if (enabled) 1f else 0.45f)
-            .background(if (hovered && enabled) c.hover else Color.Transparent, RoundedCornerShape(T.Radius.chip))
+            .background(if (hovered && enabled) c.hover else Color.Transparent, RoundedCornerShape(HzTheme.radius.chip))
             .semantics { contentDescription = label }
             .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -694,7 +694,8 @@ private fun A2uiComponentScope.FileDropView(p: HzProps, m: Modifier) {
         "error" -> Triple(c.dangerTint, c.danger, c.dangerFg)
         else -> Triple(Color.Transparent, c.lineStrong, c.fgSubtle)
     }
-    val shape = RoundedCornerShape(T.Radius.card)
+    val cardRadius = HzTheme.radius.card
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     val title = p.string("title")?.takeIf { it.isNotEmpty() }
     Box(
         m
@@ -705,7 +706,7 @@ private fun A2uiComponentScope.FileDropView(p: HzProps, m: Modifier) {
             .drawBehind {
                 val w = 1.dp.toPx()
                 drawRoundRect(
-                    border, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius(T.Radius.card.toPx()),
+                    border, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius(cardRadius.toPx()),
                     style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
                 )
             }
@@ -854,7 +855,7 @@ private fun A2uiComponentScope.ResourceChipView(p: HzProps, m: Modifier) {
     val source = remember { MutableInteractionSource() }
     val look = if (clickable) hzLook(source, enabled = enabled) else REST
     val image by rememberA2uiImage(imageUrl(p.string("avatarUrl")))
-    val tile = RoundedCornerShape(T.Radius.chip)
+    val tile = RoundedCornerShape(HzTheme.radius.chip)
     Row(
         m
             .height(24.dp)

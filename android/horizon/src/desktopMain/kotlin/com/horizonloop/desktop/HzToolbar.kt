@@ -89,7 +89,7 @@ fun HzKey(
     val on = pressed == true
     // Static `state="pressed"` is the web's data-pressed: the press look, not toggled on.
     val down = l.pressed
-    val outline = if (keyShape == HzKeyShape.Round) CircleShape else RoundedCornerShape(HzDesktopTokens.Radius.key)
+    val outline = if (keyShape == HzKeyShape.Round) CircleShape else RoundedCornerShape(HzTheme.radius.key)
     val keyPaint: Triple<List<HzShadowLayer>, androidx.compose.ui.graphics.Brush?, Color?>
     var sink = 0.dp
     if (keyLook == HzKeyLook.Raised) {

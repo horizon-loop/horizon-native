@@ -26,6 +26,7 @@ public enum HzChatThreadLogic {
 /// The default empty state (web `DefaultEmpty`): a 40 sparkles tile, "Ask Apollo", a line of help and the suggested
 /// prompts as small buttons.
 public struct HzChatEmptyState: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let assistantName: String
     let suggestions: [String]
     let onSuggestion: ((String) -> Void)?
@@ -39,32 +40,32 @@ public struct HzChatEmptyState: View {
     }
 
     public var body: some View {
-        VStack(spacing: T.Space.s12) {
+        VStack(spacing: hz(T.Space.s12)) {
             HzIconView(.sparkles, size: 20)
                 .foregroundStyle(theme.colors.fgMuted)
-                .frame(width: 40, height: 40)
-                .background(theme.colors.hover2, in: RoundedRectangle(cornerRadius: T.Radius.card))
+                .frame(width: hz(40), height: hz(40))
+                .background(theme.colors.hover2, in: RoundedRectangle(cornerRadius: hz.radius.card))
                 .accessibilityHidden(true)
             Text("Ask \(assistantName)")
-                .hzFont(HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.semibold))
+                .hzFont(HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.semibold))
                 .foregroundStyle(theme.colors.fg)
             Text("Describe a change, ask a question, or hand over a task.")
-                .hzFont(HzDesktopTextStyle(T.Typography.base))
+                .hzFont(HzDesktopTextStyle(hz.type.base))
                 .foregroundStyle(theme.colors.fgMuted)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: 320)
+                .frame(maxWidth: hz(320))
             if !suggestions.isEmpty {
-                HzChipFlow(spacing: T.Space.s8) {
+                HzChipFlow(spacing: hz(T.Space.s8)) {
                     ForEach(suggestions, id: \.self) { prompt in
                         HzButton(prompt, size: .sm) { onSuggestion?(prompt) }
                     }
                 }
-                .frame(maxWidth: 576)
-                .padding(.top, T.Space.s8)
+                .frame(maxWidth: hz(576))
+                .padding(.top, hz(T.Space.s8))
             }
         }
-        .padding(.horizontal, T.Space.s24)
-        .padding(.vertical, T.Space.s48)
+        .padding(.horizontal, hz(T.Space.s24))
+        .padding(.vertical, hz(T.Space.s48))
         .frame(maxWidth: .infinity)
     }
 }
@@ -75,6 +76,7 @@ public struct HzChatEmptyState: View {
 /// up, a "Jump to latest" button brings them back. Still renders show the end of the thread with `autoScroll`, the
 /// start without it.
 public struct HzChatThread<Footer: View, Empty: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let messages: [HzChatMessageData]
     let typing: Bool
     let autoScroll: Bool
@@ -128,7 +130,7 @@ public struct HzChatThread<Footer: View, Empty: View>: View {
             }
             if away {
                 HzButton("Jump to latest", size: .sm, leading: .arrowDown) { jump() }
-                    .padding(.bottom, T.Space.s12)
+                    .padding(.bottom, hz(T.Space.s12))
                     .transition(.opacity)
             }
         }
@@ -189,8 +191,8 @@ public struct HzChatThread<Footer: View, Empty: View>: View {
 
     private var column: some View {
         let rows = HzChatThreadLogic.rows(messages, typing: typing)
-        return VStack(alignment: .leading, spacing: T.Space.s24) {
-            VStack(alignment: .leading, spacing: T.Space.s24) {
+        return VStack(alignment: .leading, spacing: hz(T.Space.s24)) {
+            VStack(alignment: .leading, spacing: hz(T.Space.s24)) {
                 if rows.isEmpty { emptyState }
                 ForEach(rows) { message in
                     HzChatMessage(message, assistantName: assistantName, onCopy: onCopy,
@@ -202,9 +204,9 @@ public struct HzChatThread<Footer: View, Empty: View>: View {
             .accessibilityLabel("Messages")
             footer
         }
-        .padding(.horizontal, T.Space.s16)
-        .padding(.vertical, T.Space.s24)
-        .frame(maxWidth: 768) // web: max-w-3xl
+        .padding(.horizontal, hz(T.Space.s16))
+        .padding(.vertical, hz(T.Space.s24))
+        .frame(maxWidth: hz(768)) // web: max-w-3xl
         .frame(maxWidth: .infinity)
     }
 }

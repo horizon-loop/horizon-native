@@ -23,21 +23,22 @@ enum MobileToneIcon {
 
 /// `Banner`: a full-width tinted strip (r16): tone icon, title and message, the action, and a 44pt close key.
 struct MobileBanner: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let toneName = node.string(for: "tone") ?? "info"
         let (tint, fg) = theme.tone(MobileTone.of(toneName, default: .accent))
-        HStack(alignment: .center, spacing: HzTokens.Space.md) {
+        HStack(alignment: .center, spacing: hz.space.md) {
             MobileNamedIcon(name: MobileToneIcon.of(toneName)).foregroundStyle(fg)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: hz(2)) {
                 if let title = node.string(for: "title") {
-                    Text(title).hzFont(HzTokens.Typography.subheadStrong).foregroundStyle(theme.colors.fg)
+                    Text(title).hzFont(hz.type.subheadStrong).foregroundStyle(theme.colors.fg)
                 }
                 if let text = node.string(for: "text") {
-                    Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.footnote))
-                        .hzFont(HzTokens.Typography.footnote)
+                    Text(A2UIMarkdownBlock.inline(text, style: hz.type.footnote, metrics: hz))
+                        .hzFont(hz.type.footnote)
                         .foregroundStyle(node.string(for: "title") == nil ? theme.colors.fg : theme.colors.muted)
                 }
             }
@@ -46,56 +47,58 @@ struct MobileBanner: View {
             if let action = node.child(for: "action") { ComponentNodeView(node: action) }
             if node.a2uiHasAction("onDismiss") {
                 Button { node.a2uiPerform("onDismiss") } label: {
-                    HzIconView(.x, size: HzTokens.Size.iconSmall).foregroundStyle(theme.colors.muted)
-                        .frame(width: HzTokens.Size.minTarget, height: HzTokens.Size.minTarget)
+                    HzIconView(.x, size: hz.size.iconSmall).foregroundStyle(theme.colors.muted)
+                        .frame(width: hz.size.minTarget, height: hz.size.minTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(HzPressStyle(shape: Circle()))
-                .padding(.trailing, -10)
+                .padding(.trailing, hz(-10))
                 .accessibilityLabel("Dismiss")
             }
         }
-        .padding(.leading, HzTokens.Space.lg)
-        .padding(.trailing, HzTokens.Space.md)
-        .padding(.vertical, HzTokens.Space.sm)
-        .frame(minHeight: HzTokens.Size.row)
-        .background(RoundedRectangle(cornerRadius: HzTokens.Radius.card, style: .circular).fill(tint))
+        .padding(.leading, hz.space.lg)
+        .padding(.trailing, hz.space.md)
+        .padding(.vertical, hz.space.sm)
+        .frame(minHeight: hz.size.row)
+        .background(RoundedRectangle(cornerRadius: hz.radius.card, style: .circular).fill(tint))
         .accessibilityElement(children: .contain)
     }
 }
 
 /// `InlineAlert`: a tinted callout (r14, 16 padding) with the tone icon, title and text.
 struct MobileInlineAlert: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let toneName = node.string(for: "tone") ?? "info"
         let (tint, fg) = theme.tone(MobileTone.of(toneName, default: .accent))
-        HStack(alignment: .top, spacing: HzTokens.Space.md) {
+        HStack(alignment: .top, spacing: hz.space.md) {
             MobileNamedIcon(name: node.string(for: "icon") ?? MobileToneIcon.of(toneName)).foregroundStyle(fg)
-                .padding(.top, 2)
-            VStack(alignment: .leading, spacing: 2) {
+                .padding(.top, hz(2))
+            VStack(alignment: .leading, spacing: hz(2)) {
                 if let title = node.string(for: "title") {
-                    Text(title).hzFont(HzTokens.Typography.subheadStrong).foregroundStyle(theme.colors.fg)
+                    Text(title).hzFont(hz.type.subheadStrong).foregroundStyle(theme.colors.fg)
                 }
                 if let text = node.string(for: "text") {
-                    Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.footnote))
-                        .hzFont(HzTokens.Typography.footnote)
+                    Text(A2UIMarkdownBlock.inline(text, style: hz.type.footnote, metrics: hz))
+                        .hzFont(hz.type.footnote)
                         .foregroundStyle(node.string(for: "title") == nil ? theme.colors.fg : theme.colors.muted)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(HzTokens.Space.lg)
-        .background(RoundedRectangle(cornerRadius: HzTokens.Radius.field, style: .circular).fill(tint))
+        .padding(hz.space.lg)
+        .background(RoundedRectangle(cornerRadius: hz.radius.field, style: .circular).fill(tint))
         .accessibilityElement(children: .combine)
     }
 }
 
 /// `ProgressBar`: label and value over a sunken track filled in the tone (indeterminate: a sweeping segment).
 struct MobileProgressBar: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
@@ -110,16 +113,16 @@ struct MobileProgressBar: View {
         case "md": 8
         default: 6
         }
-        VStack(alignment: .leading, spacing: HzTokens.Space.sm) {
+        VStack(alignment: .leading, spacing: hz.space.sm) {
             let label = node.string(for: "label")
             if label != nil || node.bool(for: "showValue") == true {
                 HStack {
                     if let label {
-                        Text(label).hzFont(HzTokens.Typography.footnote).foregroundStyle(theme.colors.muted)
+                        Text(label).hzFont(hz.type.footnote).foregroundStyle(theme.colors.muted)
                     }
-                    Spacer(minLength: HzTokens.Space.sm)
+                    Spacer(minLength: hz.space.sm)
                     if node.bool(for: "showValue") == true, !indeterminate {
-                        Text("\(Int((value / max * 100).rounded()))%").hzFont(HzTokens.Typography.code)
+                        Text("\(Int((value / max * 100).rounded()))%").hzFont(hz.type.code)
                             .foregroundStyle(theme.colors.fg)
                     }
                 }
@@ -135,6 +138,7 @@ struct MobileProgressBar: View {
 /// `ProgressSteps`: vertical: status marks on a rail with label and description; horizontal: marks joined by
 /// connectors with the labels under them.
 struct MobileProgressSteps: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
@@ -143,16 +147,16 @@ struct MobileProgressSteps: View {
         if node.string(for: "orientation") == "horizontal" {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                    VStack(spacing: 6) {
-                        HStack(spacing: 4) {
+                    VStack(spacing: hz(6)) {
+                        HStack(spacing: hz(4)) {
                             connector(visible: index > 0, done: isDone(steps[safe: index - 1]))
-                            MobileStatusMark(status: step.a2uiString("status"), size: 20)
+                            MobileStatusMark(status: step.a2uiString("status"), size: hz(20))
                             connector(visible: index < steps.count - 1, done: isDone(step))
                         }
-                        Text(step.a2uiString("label") ?? "").hzFont(HzTokens.Typography.caption)
+                        Text(step.a2uiString("label") ?? "").hzFont(hz.type.caption)
                             .foregroundStyle(step.a2uiString("status") == "pending" ? theme.colors.muted : theme.colors.fg)
                             .multilineTextAlignment(.center)
-                            .padding(.horizontal, 2)
+                            .padding(.horizontal, hz(2))
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .combine)
@@ -161,20 +165,20 @@ struct MobileProgressSteps: View {
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                    HStack(alignment: .top, spacing: HzTokens.Space.md) {
-                        VStack(spacing: 4) {
-                            MobileStatusMark(status: step.a2uiString("status"), size: 20)
+                    HStack(alignment: .top, spacing: hz.space.md) {
+                        VStack(spacing: hz(4)) {
+                            MobileStatusMark(status: step.a2uiString("status"), size: hz(20))
                             if index < steps.count - 1 {
                                 (isDone(step) ? theme.colors.ok : theme.colors.hair).frame(width: 1.5)
                                     .frame(maxHeight: .infinity)
                             }
                         }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(step.a2uiString("label") ?? "").hzFont(HzTokens.Typography.bodyStrong)
+                        VStack(alignment: .leading, spacing: hz(2)) {
+                            Text(step.a2uiString("label") ?? "").hzFont(hz.type.bodyStrong)
                                 .foregroundStyle(step.a2uiString("status") == "pending" ? theme.colors.muted : theme.colors.fg)
                             if let description = step.a2uiString("description") { MobileCaption(text: description) }
                         }
-                        .padding(.bottom, index < steps.count - 1 ? HzTokens.Space.lg : 0)
+                        .padding(.bottom, index < steps.count - 1 ? hz.space.lg : 0)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -192,25 +196,26 @@ struct MobileProgressSteps: View {
 
 /// `EmptyState`: centred large lead tile, title, description and the actions under them.
 struct MobileEmptyState: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let small = node.string(for: "size") == "sm"
-        VStack(spacing: HzTokens.Space.md) {
+        VStack(spacing: hz.space.md) {
             MobileLead(icon: node.string(for: "icon") ?? "Inbox", large: true)
-            VStack(spacing: HzTokens.Space.xs) {
-                Text(node.string(for: "title") ?? "").hzFont(small ? HzTokens.Typography.headline : HzTokens.Typography.title)
+            VStack(spacing: hz.space.xs) {
+                Text(node.string(for: "title") ?? "").hzFont(small ? hz.type.headline : hz.type.title)
                     .foregroundStyle(theme.colors.fg)
                 if let description = node.string(for: "description") { MobileCaption(text: description) }
             }
             .multilineTextAlignment(.center)
             if let actions = node.child(for: "actions") {
-                ComponentNodeView(node: actions).padding(.top, HzTokens.Space.sm)
+                ComponentNodeView(node: actions).padding(.top, hz.space.sm)
             }
         }
-        .padding(.vertical, small ? HzTokens.Space.xxl : HzTokens.Space.xxxl + HzTokens.Space.sm)
-        .padding(.horizontal, HzTokens.Space.xxl)
+        .padding(.vertical, small ? hz.space.xxl : hz.space.xxxl + hz.space.sm)
+        .padding(.horizontal, hz.space.xxl)
         .frame(maxWidth: .infinity)
     }
 }
@@ -218,6 +223,7 @@ struct MobileEmptyState: View {
 /// `ErrorCard`: a card with the risk tile, title and message, a disclosure row for the stack trace (mono, in a
 /// sunken well), and Retry / Report / Copy.
 struct MobileErrorCard: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @State private var showsStack = false
     @Environment(\.hzTheme) private var theme
@@ -225,37 +231,37 @@ struct MobileErrorCard: View {
     var body: some View {
         let stack = node.string(for: "stack")
         MobileCardIfNeeded {
-            VStack(alignment: .leading, spacing: HzTokens.Space.md) {
-                HStack(alignment: .top, spacing: HzTokens.Space.md) {
+            VStack(alignment: .leading, spacing: hz.space.md) {
+                HStack(alignment: .top, spacing: hz.space.md) {
                     MobileLead(icon: "Error", tone: .risk)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: hz(2)) {
                         Text(node.string(for: "title") ?? "Something went wrong")
-                            .hzFont(HzTokens.Typography.headline).foregroundStyle(theme.colors.fg)
+                            .hzFont(hz.type.headline).foregroundStyle(theme.colors.fg)
                         if let message = node.string(for: "message") { MobileCaption(text: message) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if let stack, !stack.isEmpty {
                     Button { showsStack.toggle() } label: {
-                        HStack(spacing: 6) {
-                            HzIconView(showsStack ? .chevronDown : .chevronRight, size: HzTokens.Size.iconXSmall)
-                            Text(showsStack ? "Hide details" : "Show details").hzFont(HzTokens.Typography.subheadStrong)
+                        HStack(spacing: hz(6)) {
+                            HzIconView(showsStack ? .chevronDown : .chevronRight, size: hz.size.iconXSmall)
+                            Text(showsStack ? "Hide details" : "Show details").hzFont(hz.type.subheadStrong)
                         }
                         .foregroundStyle(theme.colors.muted)
-                        .frame(minHeight: HzTokens.Size.minTarget)
+                        .frame(minHeight: hz.size.minTarget)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     if showsStack {
-                        Text(verbatim: stack).hzFont(HzTokens.Typography.code).foregroundStyle(theme.colors.fg)
+                        Text(verbatim: stack).hzFont(hz.type.code).foregroundStyle(theme.colors.fg)
                             .lineLimit(12)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(HzTokens.Space.md)
+                            .padding(hz.space.md)
                             .hzDepth(theme.depths.sunken,
-                                     in: RoundedRectangle(cornerRadius: HzTokens.Radius.code, style: .circular))
+                                     in: RoundedRectangle(cornerRadius: hz.radius.code, style: .circular))
                     }
                 }
-                HStack(spacing: HzTokens.Space.sm) {
+                HStack(spacing: hz.space.sm) {
                     if node.a2uiHasAction("onRetry") {
                         HzButton("Retry", variant: .secondary, size: .small, icon: .retry) { node.a2uiPerform("onRetry") }
                     }
@@ -277,6 +283,7 @@ struct MobileErrorCard: View {
 /// `Accordion`: rows with a chevron that open their content below (card: a row group; plain: hairlines only);
 /// `single` keeps one open. Open sections write back to a bound `value`.
 struct MobileAccordion: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @State private var open: [String]?
     @Environment(\.hzTheme) private var theme
@@ -299,22 +306,22 @@ struct MobileAccordion: View {
             let isOpen = current.contains(value)
             VStack(alignment: .leading, spacing: 0) {
                 HzRow(chevron: isOpen ? .chevronDown : .chevronRight, action: { toggle(value, current: current) }) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: hz(12)) {
                         if let icon = item.a2uiString("icon") { MobileLead(icon: icon) }
                         HzRowText(item.a2uiString("title") ?? "")
                     }
                 } trailing: {
                     if let meta = item.a2uiString("meta") {
-                        Text(meta).hzFont(HzTokens.Typography.footnote).foregroundStyle(theme.colors.muted)
+                        Text(meta).hzFont(hz.type.footnote).foregroundStyle(theme.colors.muted)
                     }
                 }
                 .padding(.horizontal, node.string(for: "variant") == "plain" ? -16 : 0)
                 .accessibilityValue(isOpen ? "expanded" : "collapsed")
                 if isOpen, let content = node.a2uiItemNode("items", field: "content", index: index) {
                     ComponentNodeView(node: content)
-                        .padding(.horizontal, node.string(for: "variant") == "plain" ? 0 : HzTokens.Space.lg)
-                        .padding(.bottom, HzTokens.Space.lg)
-                        .environment(\.mobileCardInset, node.string(for: "variant") == "plain" ? nil : HzTokens.Space.lg)
+                        .padding(.horizontal, node.string(for: "variant") == "plain" ? 0 : hz.space.lg)
+                        .padding(.bottom, hz.space.lg)
+                        .environment(\.mobileCardInset, node.string(for: "variant") == "plain" ? nil : hz.space.lg)
                 }
             }
         }
@@ -335,6 +342,7 @@ struct MobileAccordion: View {
 /// `Stepper`: numbered step dots joined by connectors, the current step's title and child, then Back and Next
 /// (Finish on the last step, firing `onFinish`). The current index writes back to a bound `current`.
 struct MobileStepper: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @State private var fallback: Int?
     @Environment(\.a2uiCatalogs) private var catalogs
@@ -346,8 +354,8 @@ struct MobileStepper: View {
         let current = min(max(fallback ?? node.int(for: "current") ?? node.double(for: "current").map(Int.init) ?? 0, 0),
                           max(steps.count - 1, 0))
         let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
-        VStack(alignment: .leading, spacing: HzTokens.Space.lg) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: hz.space.lg) {
+            HStack(spacing: hz(6)) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, _ in
                     if index > 0 {
                         (index <= current ? theme.colors.fg : theme.colors.hair).frame(height: 1.5)
@@ -357,15 +365,15 @@ struct MobileStepper: View {
                 }
             }
             if let step = steps[safe: current] {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Step \(current + 1) of \(steps.count)").hzFont(HzTokens.Typography.sectionLabel)
+                VStack(alignment: .leading, spacing: hz(2)) {
+                    Text("Step \(current + 1) of \(steps.count)").hzFont(hz.type.sectionLabel)
                         .foregroundStyle(theme.colors.muted)
-                    Text(step.a2uiString("label") ?? "").hzFont(HzTokens.Typography.title).foregroundStyle(theme.colors.fg)
+                    Text(step.a2uiString("label") ?? "").hzFont(hz.type.title).foregroundStyle(theme.colors.fg)
                     if let description = step.a2uiString("description") { MobileCaption(text: description) }
                 }
             }
             if let child = children[safe: current] { ComponentNodeView(node: child) }
-            HStack(spacing: HzTokens.Space.sm) {
+            HStack(spacing: hz.space.sm) {
                 HzButton("Back", variant: .secondary, fullWidth: true) { move(to: current - 1) }
                     .disabled(current == 0)
                     .opacity(current == 0 ? 0.5 : 1)
@@ -383,13 +391,13 @@ struct MobileStepper: View {
         let on = index == current
         return ZStack {
             if done {
-                HzIconView(.check, size: 14).foregroundStyle(theme.colors.onInk)
+                HzIconView(.check, size: hz(14)).foregroundStyle(theme.colors.onInk)
             } else {
                 Text("\(index + 1)").hzFont(.mono(12, line: 16, weight: 600))
                     .foregroundStyle(on ? theme.colors.onInk : theme.colors.muted)
             }
         }
-        .frame(width: 28, height: 28)
+        .frame(width: hz(28), height: hz(28))
         .background { HzDepthPaint(depth: done || on ? theme.depths.ink : theme.depths.sunken, shape: Circle()) }
         .accessibilityLabel("Step \(index + 1)\(done ? ", done" : on ? ", current" : "")")
     }
@@ -452,13 +460,14 @@ enum MobileMarkdownBlock {
 /// `Markdown`: headings, paragraphs and lists in the phone type, code fences as code cards, tables as key/value
 /// rows. `streaming` fades the last block.
 struct MobileMarkdown: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let source = node.string(for: "source") ?? ""
         let blocks = MobileMarkdownBlock.parse(source)
-        VStack(alignment: .leading, spacing: HzTokens.Space.md) {
+        VStack(alignment: .leading, spacing: hz.space.md) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
                 self.block(block)
                     .opacity(node.bool(for: "streaming") == true && index == blocks.count - 1 ? 0.55 : 1)
@@ -479,22 +488,22 @@ struct MobileMarkdown: View {
         case .table(let header, let rows):
             MobileRowGroup {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(A2UIMarkdownBlock.inline(row.first ?? "", style: HzTokens.Typography.bodyStrong))
-                            .hzFont(HzTokens.Typography.bodyStrong)
+                    VStack(alignment: .leading, spacing: hz(2)) {
+                        Text(A2UIMarkdownBlock.inline(row.first ?? "", style: hz.type.bodyStrong, metrics: hz))
+                            .hzFont(hz.type.bodyStrong)
                             .foregroundStyle(theme.colors.fg)
                         ForEach(Array(zip(header.dropFirst(), row.dropFirst()).enumerated()), id: \.offset) { _, pair in
                             HStack(alignment: .firstTextBaseline) {
                                 Text(pair.0).foregroundStyle(theme.colors.muted)
-                                Spacer(minLength: HzTokens.Space.sm)
-                                Text(A2UIMarkdownBlock.inline(pair.1, style: HzTokens.Typography.footnote))
+                                Spacer(minLength: hz.space.sm)
+                                Text(A2UIMarkdownBlock.inline(pair.1, style: hz.type.footnote, metrics: hz))
                                     .foregroundStyle(theme.colors.fg)
                             }
-                            .hzFont(HzTokens.Typography.footnote)
+                            .hzFont(hz.type.footnote)
                         }
                     }
-                    .padding(.horizontal, HzTokens.Space.lg)
-                    .padding(.vertical, HzTokens.Space.md)
+                    .padding(.horizontal, hz.space.lg)
+                    .padding(.vertical, hz.space.md)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -504,14 +513,14 @@ struct MobileMarkdown: View {
     @ViewBuilder private func prose(_ block: A2UIMarkdownBlock) -> some View {
         switch block {
         case .heading(let level, let text):
-            let style = level <= 1 ? HzTokens.Typography.title : level == 2 ? HzTokens.Typography.navTitle
-                : HzTokens.Typography.headline
-            Text(A2UIMarkdownBlock.inline(text, style: style))
+            let style = level <= 1 ? hz.type.title : level == 2 ? hz.type.navTitle
+                : hz.type.headline
+            Text(A2UIMarkdownBlock.inline(text, style: style, metrics: hz))
                 .hzFont(style)
                 .foregroundStyle(theme.colors.fg)
                 .accessibilityAddTraits(.isHeader)
         case .paragraph(let text):
-            Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.body)).hzFont(HzTokens.Typography.body)
+            Text(A2UIMarkdownBlock.inline(text, style: hz.type.body, metrics: hz)).hzFont(hz.type.body)
                 .foregroundStyle(theme.colors.fg)
         case .bullet(let text): item("•", text)
         case .numbered(let number, let text): item("\(number).", text)
@@ -519,16 +528,17 @@ struct MobileMarkdown: View {
     }
 
     private func item(_ marker: String, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: HzTokens.Space.sm) {
+        HStack(alignment: .firstTextBaseline, spacing: hz.space.sm) {
             Text(marker).foregroundStyle(theme.colors.muted)
-            Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.body)).foregroundStyle(theme.colors.fg)
+            Text(A2UIMarkdownBlock.inline(text, style: hz.type.body, metrics: hz)).foregroundStyle(theme.colors.fg)
         }
-        .hzFont(HzTokens.Typography.body)
+        .hzFont(hz.type.body)
     }
 }
 
 /// One code line (mono 13/20, 16 side padding) with an optional line number, like `HzDiffLine` without the sign.
 struct MobileCodeLine: View {
+    @Environment(\.hzMetrics) private var hz
     let text: String
     var number: Int? = nil
     var wraps = false
@@ -538,13 +548,13 @@ struct MobileCodeLine: View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             if let number {
                 Text(verbatim: "\(number)").foregroundStyle(theme.colors.muted)
-                    .frame(width: 24, alignment: .trailing).padding(.trailing, 12)
+                    .frame(width: hz(24), alignment: .trailing).padding(.trailing, hz(12))
             }
             Text(verbatim: text.isEmpty ? " " : text).foregroundStyle(theme.colors.fg)
                 .lineLimit(wraps ? nil : 1).truncationMode(.tail)
         }
-        .hzFont(HzTokens.Typography.code)
-        .padding(.horizontal, 16)
+        .hzFont(hz.type.code)
+        .padding(.horizontal, hz(16))
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -552,6 +562,7 @@ struct MobileCodeLine: View {
 /// `CodeBlock`: `HzCodeBlock` (file header with the language tag) over the lines (diff lines for `diff`), with
 /// Copy, Insert and Apply (or the Applied tag) under it.
 struct MobileCodeBlockView: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
@@ -562,7 +573,7 @@ struct MobileCodeBlockView: View {
         let numbers = node.bool(for: "showLineNumbers") == true
         let lines = code.components(separatedBy: "\n")
         let maxLines = node.double(for: "maxHeight").map { max(Int($0 / 20), 1) }
-        VStack(alignment: .leading, spacing: HzTokens.Space.sm) {
+        VStack(alignment: .leading, spacing: hz.space.sm) {
             HzCodeBlock(node.string(for: "filename") ?? language ?? "code", icon: .file,
                         badge: node.string(for: "filename") == nil ? nil : language) {
                 ForEach(Array(lines.prefix(maxLines ?? lines.count).enumerated()), id: \.offset) { index, line in
@@ -573,12 +584,12 @@ struct MobileCodeBlockView: View {
                     }
                 }
                 if let maxLines, lines.count > maxLines {
-                    Text("\(lines.count - maxLines) more lines").hzFont(HzTokens.Typography.caption)
-                        .foregroundStyle(theme.colors.muted).padding(.horizontal, 16).padding(.top, 4)
+                    Text("\(lines.count - maxLines) more lines").hzFont(hz.type.caption)
+                        .foregroundStyle(theme.colors.muted).padding(.horizontal, hz(16)).padding(.top, hz(4))
                 }
             }
             .accessibilityLabel(node.string(for: "label") ?? node.string(for: "filename") ?? "Code")
-            HStack(spacing: HzTokens.Space.sm) {
+            HStack(spacing: hz.space.sm) {
                 HzButton("Copy", variant: .ghost, size: .small) { UIPasteboard.general.string = code }
                 Spacer(minLength: 0)
                 if node.a2uiHasAction("onInsert") {

@@ -20,13 +20,13 @@ enum DesktopViews {
         "AudioPlayer": { node in AnyView(DesktopMediaFrame { A2UIAudioPlayer(node: node) }) },
         "Row": { node in
             DesktopStack.handles(node, axis: .horizontal) ? AnyView(DesktopStack(node: node, axis: .horizontal))
-                : AnyView(A2UIStack(node: node, axis: .horizontal, spacing: DesktopStack.gap(node)))
+                : AnyView(DesktopGapStack(node: node, axis: .horizontal))
         },
         "Column": { node in
             DesktopStack.handles(node, axis: .vertical) ? AnyView(DesktopStack(node: node, axis: .vertical))
-                : AnyView(A2UIStack(node: node, axis: .vertical, spacing: DesktopStack.gap(node)))
+                : AnyView(DesktopGapStack(node: node, axis: .vertical))
         },
-        "List": { AnyView(A2UIListView(node: $0, spacing: T.Space.s8)) },
+        "List": { AnyView(DesktopList(node: $0)) },
         "Card": { AnyView(DesktopCard(node: $0)) },
         "Tabs": { AnyView(DesktopTabs(node: $0)) },
         "Modal": { AnyView(DesktopModal(node: $0)) },
@@ -50,6 +50,7 @@ enum DesktopViews {
 }
 
 struct DesktopText: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -58,7 +59,7 @@ struct DesktopText: View {
         Group {
             switch node.string(for: "variant") ?? "body" {
             case "caption":
-                Text(A2UIMarkdownBlock.inline(text)).hzFont(HzDesktopTextStyle(T.Typography.sm))
+                Text(A2UIMarkdownBlock.inline(text)).hzFont(HzDesktopTextStyle(hz.type.sm))
                     .foregroundStyle(theme.colors.fgMuted)
             case let variant where variant.count == 2 && variant.hasPrefix("h"):
                 // A2UI 0.9 heading variants; 1.0 writes `#` markers, which HzMarkdown draws.
@@ -74,13 +75,14 @@ struct DesktopText: View {
 }
 
 struct DesktopImage: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
         let variant = node.string(for: "variant") ?? "mediumFeature"
         let size = A2UIImageSize(variant: variant)
-        let shape = RoundedRectangle(cornerRadius: variant == "avatar" ? size.height / 2 : size.radius(card: T.Radius.card))
+        let shape = RoundedRectangle(cornerRadius: variant == "avatar" ? size.height / 2 : size.radius(card: hz.radius.card))
         AsyncImage(url: URL(string: node.string(for: "url") ?? "")) { phase in
             if let image = phase.image {
                 A2UIImageFit(image: image, fit: node.string(for: "fit"))
@@ -96,11 +98,12 @@ struct DesktopImage: View {
 }
 
 struct DesktopIcon: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        A2UIIconView(source: A2UIIconSource(node: node), size: 16, strokeWidth: 1.6)
+        A2UIIconView(source: A2UIIconSource(node: node), size: hz(16), strokeWidth: 1.6)
             .foregroundStyle(theme.colors.fg)
             .accessibilityHidden(node.explicitAccessibilityAttributes?.label == nil)
     }
@@ -117,6 +120,7 @@ struct DesktopMediaFrame<Content: View>: View {
 /// `Card`: HzCard with the HorizonUI props: `title` / `description` and the `actions` component in the title row,
 /// the `footer` component under a hairline, `padding`, `elevation`, `interactive` cards that fire `onClick`.
 struct DesktopCard: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -148,7 +152,7 @@ struct DesktopCard: View {
     }
 
     private func content(_ padding: HzCardPadding) -> some View {
-        VStack(alignment: .leading, spacing: T.Space.s12) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
             if let child = node.child(for: "child") { ComponentNodeView(node: child) }
             if let footer = node.child(for: "footer") { footerView(footer, padding: padding) }
         }
@@ -158,13 +162,30 @@ struct DesktopCard: View {
     private func footerView(_ footer: Node, padding: HzCardPadding) -> some View {
         ComponentNodeView(node: footer)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, padding == .lg ? T.Space.s16 : T.Space.s12)
-            .padding(.bottom, padding == .none ? T.Space.s16 : 0)
-            .padding(.horizontal, padding == .none ? T.Space.s16 : padding.inset)
+            .padding(.top, padding == .lg ? hz(T.Space.s16) : hz(T.Space.s12))
+            .padding(.bottom, padding == .none ? hz(T.Space.s16) : 0)
+            .padding(.horizontal, padding == .none ? hz(T.Space.s16) : hz(padding.inset))
             .overlay(alignment: .top) { theme.colors.line.frame(height: 1) }
-            .padding(.horizontal, -padding.inset)
-            .padding(.top, T.Space.s4)
+            .padding(.horizontal, -hz(padding.inset))
+            .padding(.top, hz(T.Space.s4))
     }
+}
+
+/// `A2UIListView` 8 apart at the UI scale.
+struct DesktopList: View {
+    let node: Node
+    @Environment(\.hzDesktopMetrics) private var hz
+
+    var body: some View { A2UIListView(node: node, spacing: hz(T.Space.s8)) }
+}
+
+/// `A2UIStack` with its gap at the UI scale.
+struct DesktopGapStack: View {
+    let node: Node
+    let axis: Axis
+    @Environment(\.hzDesktopMetrics) private var hz
+
+    var body: some View { A2UIStack(node: node, axis: axis, spacing: hz(DesktopStack.gap(node))) }
 }
 
 private extension HzCardPadding {
@@ -218,6 +239,7 @@ struct DesktopModal: View {
 
 /// `Divider`: a 1pt hairline; `label` splits it around caps text; `dashed` draws a dashed line-strong rule.
 struct DesktopDivider: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -225,10 +247,10 @@ struct DesktopDivider: View {
         if node.string(for: "axis") == "vertical" {
             theme.colors.line.frame(width: 1).frame(maxHeight: .infinity)
         } else if let label = node.string(for: "label"), !label.isEmpty {
-            HStack(spacing: T.Space.s12) {
+            HStack(spacing: hz(T.Space.s12)) {
                 theme.colors.line.frame(height: 1)
                 Text(label)
-                    .hzFont(HzDesktopTextStyle(T.Typography.xs, tracking: T.Typography.Tracking.wide, uppercase: true))
+                    .hzFont(HzDesktopTextStyle(hz.type.xs, tracking: T.Typography.Tracking.wide, uppercase: true))
                     .foregroundStyle(theme.colors.fgSubtle)
                     .fixedSize()
                 theme.colors.line.frame(height: 1)
@@ -256,6 +278,8 @@ struct DesktopDivider: View {
 /// `Button`: HzButton titled by `label` or a Text child, with the HorizonUI `variant`, `size`, `loading`, `leading`
 /// icon, `fullWidth` and `disabled`. Any other child (an Icon, a Row) is drawn inside the same control shape.
 struct DesktopButton: View {
+    @Environment(\.hzDesktopSizes) private var sizes
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @Environment(\.a2uiModalOpen) private var modalOpen
     @Environment(\.hzDesktopTheme) private var theme
@@ -284,7 +308,7 @@ struct DesktopButton: View {
         let leading = node.string(for: "leading")
         if let leading, DesktopProps.icon(leading) == nil {
             return HzButton(title, variant: variant(node), size: size, isLoading: loading, fullWidth: fullWidth,
-                            action: action, leading: { A2UIIconView(source: .named(leading), size: 14, strokeWidth: 1.6) },
+                            action: action, leading: { DesktopGlyph(name: leading, size: 14) },
                             trailing: { EmptyView() })
         }
         return HzButton(title, variant: variant(node), size: size, isLoading: loading, fullWidth: fullWidth,
@@ -303,10 +327,10 @@ struct DesktopButton: View {
                 Button(action: press) {
                     Group { if let child { ComponentNodeView(node: child) } }
                         .foregroundStyle(variant == .primary ? theme.colors.onInk : theme.colors.fg)
-                        .padding(.horizontal, child?.type == "Icon" ? 7 : 12)
-                        .frame(minWidth: T.Size.controlMd, minHeight: T.Size.controlMd)
+                        .padding(.horizontal, hz(child?.type == "Icon" ? 7 : 12))
+                        .frame(minWidth: sizes.controlMd, minHeight: sizes.controlMd)
                         .background {
-                            let shape = RoundedRectangle(cornerRadius: T.Radius.control)
+                            let shape = RoundedRectangle(cornerRadius: hz.radius.control)
                             if variant == .primary {
                                 shape.fill(theme.colors.ink)
                             } else if variant == .secondary {
@@ -331,6 +355,7 @@ struct DesktopButton: View {
 /// `TextField`: HzTextField / HzTextArea with the HorizonUI `size`, `mono`, `clearable`, `leading` icon and
 /// `disabled`. Inside a HorizonUI `FormField` (no label, no failing check) it takes the field's validation.
 struct DesktopTextField: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @State private var local: String?
     @Environment(\.hzStaticRendering) private var isStatic
@@ -373,7 +398,7 @@ struct DesktopTextField: View {
                         SecureField(placeholder, text: text).textFieldStyle(.plain)
                     }
                 }
-                .hzFont(HzDesktopTextStyle(T.Typography.md))
+                .hzFont(HzDesktopTextStyle(hz.type.md))
             }
         default:
             HzTextField(placeholder, text: text, size: size, validation: validation,
@@ -401,6 +426,7 @@ struct DesktopCheckBox: View {
 /// `ChoicePicker`: small HzToggleButtons for chips, else HzRadioGroup (one of many) or an HzCheckbox list (many); a
 /// filter field above when `filterable`.
 struct DesktopChoicePicker: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @State private var fallback: [String] = []
     @State private var filter = ""
@@ -410,12 +436,12 @@ struct DesktopChoicePicker: View {
         let options = node.a2uiOptions.filter { filter.isEmpty || $0.label.localizedCaseInsensitiveContains(filter) }
         let error = node.a2uiErrorMessage
         HzFormField(node.string(for: "label"), message: error, validation: error == nil ? .none : .error) {
-            VStack(alignment: .leading, spacing: T.Space.s8) {
+            VStack(alignment: .leading, spacing: hz(T.Space.s8)) {
                 if node.bool(for: "filterable") == true {
                     HzTextField("Filter", text: $filter, size: .sm, leading: .search, clearable: true)
                 }
                 if node.string(for: "displayStyle") == "chips" {
-                    A2UIFlowLayout(spacing: T.Space.s8) {
+                    A2UIFlowLayout(spacing: hz(T.Space.s8)) {
                         ForEach(options) { option in
                             HzToggleButton(option.label, isOn: Binding(get: { selection.isSelected(option.value) },
                                                                        set: { _ in selection.toggle(option.value) }),
@@ -462,6 +488,7 @@ struct DesktopSlider: View {
 
 /// An HzFieldWell showing the value and a calendar glyph; clicking it opens the graphical picker in a popover.
 struct DesktopDateTimeInput: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @State private var fallback = Date()
     @State private var isPresented = false
@@ -479,16 +506,16 @@ struct DesktopDateTimeInput: View {
             Button { isPresented = true } label: {
                 HzFieldWell(interaction: HzInteraction(isFocused: isPresented),
                             validation: error == nil ? .none : .error) {
-                    HStack(spacing: T.Space.s8) {
+                    HStack(spacing: hz(T.Space.s8)) {
                         Text(value.map { A2UIDateValue.display($0, enableDate: enableDate || !enableTime,
                                                                enableTime: enableTime) } ?? "Select")
                             .foregroundStyle(value == nil ? theme.colors.fgSubtle : theme.colors.fg)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         A2UIIconView(source: .named(enableDate || !enableTime ? "calendarToday" : "event"),
-                                     size: 14, strokeWidth: 1.6)
+                                     size: hz(14), strokeWidth: 1.6)
                             .foregroundStyle(theme.colors.fgMuted)
                     }
-                    .hzFont(HzDesktopTextStyle(T.Typography.md))
+                    .hzFont(HzDesktopTextStyle(hz.type.md))
                 }
             }
             .buttonStyle(.plain)
@@ -499,7 +526,7 @@ struct DesktopDateTimeInput: View {
                     .labelsHidden()
                     .datePickerStyle(.graphical)
                     .tint(theme.colors.accent)
-                    .padding(T.Space.s12)
+                    .padding(hz(T.Space.s12))
             }
         }
     }

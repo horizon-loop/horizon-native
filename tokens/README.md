@@ -18,6 +18,19 @@ Source: `tokens/horizon-mobile.tokens.json` (this repo). Outputs:
 | `android/horizon/src/mobileMain/kotlin/com/horizonloop/mobile/tokens/HorizonTokens.kt` | `com.horizonloop.mobile.tokens.HzTokens` |
 | `ios/Sources/HorizonMobile/Tokens/HorizonTokens.swift` | `HorizonMobile`, `HzTokens` |
 
+### UI scales (small, regular, large)
+
+`HzTokens.Scale.small` / `.regular` / `.large` (`HzScaleTokens`: `unit` and the `HzSpaceSet`, `HzSizeSet`,
+`HzRadiusSet`, `HzTypeSet` tables; regular is the values above). The phone tokens are not the web's desktop scale, so
+small and large apply the web's ratios, read from `../horizon-ui/src/tokens/tokens.json`:
+
+- space and size: times the web's spacing unit over 4px (0.875 / 1.125), rounded to whole points; the touch targets
+  (`minTarget`, buttons, rows, fields, segmented, bars) never drop below `minTarget` (44); `strokeWidth` stays;
+- radius: times the matching web tier's ratio (`MOBILE_RADIUS_TIER`: row leads control, fields field, cards,
+  bubbles and code card, sheets tray); the switch radii stay half their scaled heights; `pill` stays;
+- type: a step whose size is one the web scale changes (small: 14 → 13; large: 11–14 one up) takes the web's new
+  size and line-height change, tracking in proportion.
+
 ## Desktop scale (web density)
 
 The web library's tokens, exactly as it ships them. Sources, read from the sibling checkout `../horizon-ui`:
@@ -25,7 +38,7 @@ The web library's tokens, exactly as it ships them. Sources, read from the sibli
 | Source | What is read |
 | --- | --- |
 | `src/tokens/tokens.json` | token names, colours (light, dark), radius, text, font stacks, spacing (control heights), durations, easings |
-| `src/styles/tokens.css` | shadow and gradient values per theme (tokens.json lists only their names), compact density heights |
+| `src/styles/tokens.css` | shadow and gradient values per theme (tokens.json lists only their names), compact density heights, the `[data-hz-scale]` blocks (checked against tokens.json's `scale`) |
 | `src/styles/base.css` | root `font-feature-settings` |
 | `src/styles/tactile.css` | `hz-caps` letter spacing and weight |
 
@@ -49,6 +62,7 @@ Structure (Swift names `Typography` for `Type`, which is reserved there):
 | `Size`, `SizeCompact` | control and row heights, comfortable (the web default: controls 26 / 30 / 36) and compact |
 | `Type` | steps `xs` … `xxl` (size, line height), `Weight`, `Tracking` (em), families `Inter` / `JetBrains Mono`, CSS stacks, font features |
 | `Motion` | durations `press`, `d1` … `d3` (Kotlin ms, Swift seconds); easings `out`, `inOut`, `spring` (cubic Béziers) |
+| `Scale.small` / `.regular` / `.large` | the UI scales (web `HorizonProvider scale`, tokens.json `scale` and `inset`): `unit` (spacing unit over regular's: 0.875 / 1 / 1.125), `trayPad` (4 / 8 / 8), complete `radius`, `type`, `size` and `sizeCompact` tables (`HzDesktopRadii`, `HzDesktopTypeSteps`, `HzDesktopHeights`; Kotlin `/ k` divides every length) |
 
 Every colour, shadow and gradient set, and the scalar groups, also expose `all`: `(css name, value)` pairs in source
 order, for galleries and audits.

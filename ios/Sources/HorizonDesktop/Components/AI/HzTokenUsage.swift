@@ -36,6 +36,7 @@ public enum HzTokenFormat {
 /// subtle tabular), 6 apart; input / output / cached in three columns 8 apart (caps label, md medium tabular, 2
 /// apart); a fluid 36 tall neutral trend of `history` when it has two or more days. Missing values show "—".
 public struct HzTokenUsage: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let input: Double?
     let output: Double?
     let cached: Double?
@@ -73,13 +74,13 @@ public struct HzTokenUsage: View {
     }
 
     public var body: some View {
-        let caps = HzDesktopTextStyle.caps()
-        let costStyle = HzDesktopTextStyle(T.Typography.xxl, weight: T.Typography.Weight.semibold)
-        let figure = HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.medium)
+        let caps = HzDesktopTextStyle.caps(hz.type.xs)
+        let costStyle = HzDesktopTextStyle(hz.type.xxl, weight: T.Typography.Weight.semibold)
+        let figure = HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.medium)
         let ratio = Self.budgetRatio(cost: cost, budget: budget)
         HzCard(title: "Token usage", description: period) {
-            VStack(alignment: .leading, spacing: T.Space.s12) {
-                VStack(alignment: .leading, spacing: T.Space.s4) {
+            VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
+                VStack(alignment: .leading, spacing: hz(T.Space.s4)) {
                     Text("Cost").hzFont(caps).foregroundStyle(theme.colors.fgSubtle)
                     Text(cost.map { HzTokenFormat.money($0, currency: currency) } ?? "—")
                         .font(costStyle.tabularFont).hzFont(costStyle)
@@ -87,20 +88,20 @@ public struct HzTokenUsage: View {
                 }
                 .accessibilityElement(children: .combine)
                 if let caption = Self.budgetCaption(cost: cost, budget: budget, currency: currency) {
-                    VStack(alignment: .leading, spacing: T.Space.s6) {
-                        HStack(alignment: .firstTextBaseline, spacing: T.Space.s12) {
+                    VStack(alignment: .leading, spacing: hz(T.Space.s6)) {
+                        HStack(alignment: .firstTextBaseline, spacing: hz(T.Space.s12)) {
                             Text(caption.label).foregroundStyle(theme.colors.fgMuted)
                             Spacer(minLength: 0)
                             Text(caption.percent).monospacedDigit().foregroundStyle(theme.colors.fgSubtle)
                         }
-                        .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                        .hzFont(HzDesktopTextStyle(hz.type.sm))
                         HzProgressBar(value: cost ?? 0, total: budget, tone: ratio >= 0.8 ? .warning : .neutral,
                                       label: caption.label)
                     }
                 }
-                HzEqualColumns(columns: 3, spacing: T.Space.s8) {
+                HzEqualColumns(columns: 3, spacing: hz(T.Space.s8)) {
                     ForEach([("Input", input), ("Output", output), ("Cached", cached)], id: \.0) { label, n in
-                        VStack(alignment: .leading, spacing: T.Space.s2) {
+                        VStack(alignment: .leading, spacing: hz(T.Space.s2)) {
                             Text(label).hzFont(caps).foregroundStyle(theme.colors.fgSubtle)
                             Text(n.map(HzTokenFormat.tokens) ?? "—")
                                 .font(figure.tabularFont).hzFont(figure)
@@ -117,7 +118,7 @@ public struct HzTokenUsage: View {
                 }
             }
         }
-        .frame(maxWidth: 384) // web: max-w-sm
+        .frame(maxWidth: hz(384)) // web: max-w-sm
     }
 }
 #endif

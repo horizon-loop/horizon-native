@@ -59,6 +59,7 @@ public enum HzSparklineWidth: Sendable, Equatable {
 /// Fixed-width lines draw in over 600ms when they appear (`animate`), unless motion is reduced or the render is a
 /// still (the references rest).
 public struct HzSparkline: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let data: [Double]
     let width: HzSparklineWidth
     let height: CGFloat
@@ -132,7 +133,7 @@ public struct HzSparkline: View {
                     line.stroke(color, style: stroke)
                 }
                 Circle().fill(tone == .ai ? c.ai3 : color)
-                    .frame(width: 5, height: 5)
+                    .frame(width: hz(5), height: hz(5))
                     .position(last)
             }
         }

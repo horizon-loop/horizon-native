@@ -5,6 +5,7 @@ import SwiftUI
 /// The tooltip bubble (web `Tooltip` content): tooltip fill, control radius, 10 × 6 padding, text sm in the tooltip
 /// foreground, elevation 3; shortcut keys follow 8 apart, mono at 60 %.
 public struct HzTooltipBubble: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let text: String
     let shortcut: [String]
     @Environment(\.hzDesktopTheme) private var theme
@@ -15,12 +16,12 @@ public struct HzTooltipBubble: View {
     }
 
     public var body: some View {
-        HStack(spacing: T.Space.s8) {
-            Text(text).hzFont(HzDesktopTextStyle(T.Typography.sm))
+        HStack(spacing: hz(T.Space.s8)) {
+            Text(text).hzFont(HzDesktopTextStyle(hz.type.sm))
             if !shortcut.isEmpty {
-                HStack(spacing: T.Space.s2) {
+                HStack(spacing: hz(T.Space.s2)) {
                     ForEach(Array(shortcut.enumerated()), id: \.offset) { _, key in
-                        Text(key).hzFont(HzDesktopTextStyle(T.Typography.sm, family: .mono))
+                        Text(key).hzFont(HzDesktopTextStyle(hz.type.sm, family: .mono))
                     }
                 }
                 .opacity(0.6)
@@ -28,11 +29,11 @@ public struct HzTooltipBubble: View {
         }
         .foregroundStyle(theme.colors.tooltipFg)
         .fixedSize()
-        .padding(.horizontal, T.Space.s10)
-        .padding(.vertical, T.Space.s6)
+        .padding(.horizontal, hz(T.Space.s10))
+        .padding(.vertical, hz(T.Space.s6))
         .hzBoxShadow(theme.shadows.elevation3, fill: .color(theme.colors.tooltip),
-                     in: RoundedRectangle(cornerRadius: T.Radius.control))
-        .hzAuditTag("tooltip", radius: T.Radius.control)
+                     in: RoundedRectangle(cornerRadius: hz.radius.control))
+        .hzAuditTag("tooltip", radius: hz.radius.control)
     }
 }
 

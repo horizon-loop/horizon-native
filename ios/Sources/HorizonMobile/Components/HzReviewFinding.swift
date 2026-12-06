@@ -6,6 +6,7 @@ import UIKit
 /// A finding's severity tag (web `SeverityBadge`): 18 high, 7 sideways, 11 medium, an 11 icon. Blocker: risk fill;
 /// major: warning tint; minor: accent tint; nit: press, muted.
 struct HzSeverityBadge: View {
+    @Environment(\.hzMetrics) private var hz
     let severity: HzFindingSeverity
     @Environment(\.hzTheme) private var theme
 
@@ -19,13 +20,13 @@ struct HzSeverityBadge: View {
             case .nit: return (c.press, c.muted, .minus)
             }
         }()
-        HStack(spacing: 4) {
-            HzIconView(icon, size: 11)
+        HStack(spacing: hz(4)) {
+            HzIconView(icon, size: hz(11))
             Text(severity.label).hzFont(HzAgentType.xs.weighted(500)).fixedSize()
         }
         .foregroundStyle(fg)
-        .padding(.horizontal, 7)
-        .frame(height: 18)
+        .padding(.horizontal, hz(7))
+        .frame(height: hz(18))
         .background(Capsule().fill(fill))
         .fixedSize()
         .accessibilityElement(children: .combine)
@@ -35,22 +36,23 @@ struct HzSeverityBadge: View {
 /// A code block of the card: bg fill, hairline ring, 12 radius; a 32 header (12 in, 6 at the end, 8 apart) over a
 /// hairline; then mono 11/18 rows, 6 above and below, fading out at the right edge (they scroll sideways).
 private struct HzFindingCodeBlock<Header: View, Rows: View>: View {
+    @Environment(\.hzMetrics) private var hz
     @ViewBuilder let header: Header
     @ViewBuilder let rows: Rows
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12)
+        let shape = RoundedRectangle(cornerRadius: hz(12))
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) { header }
-                .padding(.leading, 12)
-                .padding(.trailing, 6)
-                .frame(maxWidth: .infinity, minHeight: 32, maxHeight: 32, alignment: .leading)
+            HStack(spacing: hz(8)) { header }
+                .padding(.leading, hz(12))
+                .padding(.trailing, hz(6))
+                .frame(maxWidth: .infinity, minHeight: hz(32), maxHeight: hz(32), alignment: .leading)
                 .overlay(alignment: .bottom) { theme.colors.hair.frame(height: 1) }
             HzScroll(.horizontal) {
                 VStack(alignment: .leading, spacing: 0) { rows }
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, hz(6))
             .mask(LinearGradient(stops: [.init(color: .black, location: 0.85), .init(color: .clear, location: 1)],
                                  startPoint: .leading, endPoint: .trailing))
         }
@@ -69,6 +71,7 @@ private struct HzFindingCodeBlock<Header: View, Rows: View>: View {
 /// The user's Apply fix, Dismiss and Reopen show at once and hold until the finding's `status` changes; a reply shows
 /// at once and stays until its `replies` change. `active` is controlled when bound.
 public struct HzReviewFinding: View {
+    @Environment(\.hzMetrics) private var hz
     let findings: [HzFinding]
     let externalActive: Binding<String>?
     let disabled: Bool
@@ -123,7 +126,7 @@ public struct HzReviewFinding: View {
     public var body: some View {
         if let finding = current {
             let others = findings.filter { $0.id != finding.id }
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: hz(12)) {
                 if status(finding).isSettled { settledCard(finding) } else { card(finding) }
                 if !others.isEmpty { othersCard(others) }
             }
@@ -137,10 +140,10 @@ public struct HzReviewFinding: View {
         let state = status(f)
         let found = HzReviewFindingLogic.found(f)
         let replies = HzThreadEcho.shown(f.replies, echo: echo[f.id])
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 10) {
+        return VStack(alignment: .leading, spacing: hz(12)) {
+            HStack(alignment: .top, spacing: hz(10)) {
                 HzSeverityBadge(severity: f.severity).padding(.top, 1)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: hz(2)) {
                     Text(verbatim: f.title).hzFont(HzAgentType.md.weighted(600)).foregroundStyle(theme.colors.fg)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
@@ -168,7 +171,7 @@ public struct HzReviewFinding: View {
             }
         }
         .hzAuditTag("finding.content")
-        .padding(14)
+        .padding(hz(14))
         .frame(maxWidth: .infinity, alignment: .leading)
         .hzAgentCard()
         .hzAuditTag("finding", radius: 12)
@@ -178,21 +181,21 @@ public struct HzReviewFinding: View {
 
     /// web `Location`: 22 high, 8 sideways, 6 radius, press fill, mono 12 accent text after a 12 file icon.
     private func location(_ f: HzFinding) -> some View {
-        HStack(spacing: 5) {
-            HzIconView(.fileCode, size: 12)
+        HStack(spacing: hz(5)) {
+            HzIconView(.fileCode, size: hz(12))
             Text(verbatim: "\(f.file):\(HzReviewFindingLogic.span(f))").hzFont(.mono(12, line: 16)).lineLimit(1)
         }
         .foregroundStyle(theme.colors.accentText)
-        .padding(.horizontal, 8)
-        .frame(height: 22)
-        .background(RoundedRectangle(cornerRadius: 6).fill(theme.colors.press))
+        .padding(.horizontal, hz(8))
+        .frame(height: hz(22))
+        .background(RoundedRectangle(cornerRadius: hz(6)).fill(theme.colors.press))
     }
 
     private func number(_ value: Int?) -> some View {
         Text(verbatim: value.map(String.init) ?? "").hzFont(.mono(11, line: 18)).monospacedDigit()
             .foregroundStyle(theme.colors.subtle)
-            .padding(.trailing, 8)
-            .frame(width: 30, alignment: .trailing)
+            .padding(.trailing, hz(8))
+            .frame(width: hz(30), alignment: .trailing)
             .accessibilityHidden(true)
     }
 
@@ -209,7 +212,7 @@ public struct HzReviewFinding: View {
         let (start, lines) = HzReviewFindingLogic.excerpt(f)
         let name = HzReviewFindingLogic.baseName(f.file)
         return HzFindingCodeBlock {
-            HzIconView(.fileCode, size: 14).foregroundStyle(theme.colors.muted)
+            HzIconView(.fileCode, size: hz(14)).foregroundStyle(theme.colors.muted)
             Text(verbatim: name).hzFont(HzAgentType.sm.weighted(500)).foregroundStyle(theme.colors.fg).lineLimit(1)
             if let tag = HzReviewFindingLogic.languageTag(f.file) {
                 Text(verbatim: tag).hzFont(HzAgentType.caps).foregroundStyle(theme.colors.subtle)
@@ -223,9 +226,9 @@ public struct HzReviewFinding: View {
                 HStack(spacing: 0) {
                     number(start + index)
                     Text(verbatim: line.isEmpty ? " " : line).hzFont(.mono(11, line: 18))
-                        .foregroundStyle(theme.colors.fg).fixedSize().padding(.trailing, 12)
+                        .foregroundStyle(theme.colors.fg).fixedSize().padding(.trailing, hz(12))
                 }
-                .frame(minWidth: 330, minHeight: 18, alignment: .leading)
+                .frame(minWidth: hz(330), minHeight: hz(18), alignment: .leading)
                 .background(flagged ? flagTint(f.severity) : .clear)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel((flagged ? "Flagged: " : "") + line)
@@ -238,15 +241,15 @@ public struct HzReviewFinding: View {
         let rows = HzReviewFindingLogic.fixRows(f)
         let added = rows.filter { $0.sign == .add }.count, removed = rows.filter { $0.sign == .remove }.count
         return HzFindingCodeBlock {
-            HzIconView(.wand, size: 14).foregroundStyle(theme.colors.ai2)
+            HzIconView(.wand, size: hz(14)).foregroundStyle(theme.colors.ai2)
             Text("Suggested fix").hzFont(HzAgentType.sm.weighted(500)).foregroundStyle(theme.colors.fg)
-            HStack(spacing: 6) {
+            HStack(spacing: hz(6)) {
                 Text(verbatim: "+\(added)").foregroundStyle(theme.colors.okFg)
                 Text(verbatim: "−\(removed)").foregroundStyle(theme.colors.riskFg)
             }
             .hzFont(.mono(11, line: 14, weight: 500))
             Spacer(minLength: 0)
-            HzAgentIconButton(icon: copied ? .check : .copy, label: copied ? "Copied" : "Copy fix", size: 26,
+            HzAgentIconButton(icon: copied ? .check : .copy, label: copied ? "Copied" : "Copy fix", size: hz(26),
                               color: copied ? theme.colors.okFg : theme.colors.muted) {
                 UIPasteboard.general.string = HzReviewFindingLogic.fixedText(rows)
                 copied = true
@@ -260,11 +263,11 @@ public struct HzReviewFinding: View {
                     number(row.newNumber)
                     Text(row.sign == .add ? "+" : row.sign == .remove ? "−" : "").hzFont(.mono(11, line: 18))
                         .foregroundStyle(row.sign == .add ? theme.colors.okFg : theme.colors.riskFg)
-                        .frame(width: 16)
+                        .frame(width: hz(16))
                         .accessibilityHidden(true)
-                    fixText(row).padding(.trailing, 12)
+                    fixText(row).padding(.trailing, hz(12))
                 }
-                .frame(minWidth: 330, minHeight: 18, alignment: .leading)
+                .frame(minWidth: hz(330), minHeight: hz(18), alignment: .leading)
                 .background(row.sign == .add ? theme.colors.okTint : row.sign == .remove ? theme.colors.riskTint : .clear)
                 .accessibilityLabel((row.sign == .add ? "Added: " : row.sign == .remove ? "Removed: " : "") + row.text)
             }
@@ -285,7 +288,7 @@ public struct HzReviewFinding: View {
 
     private func actions(_ f: HzFinding, state: HzFindingStatus) -> some View {
         let busy = disabled || state == .applying
-        return HStack(spacing: 8) {
+        return HStack(spacing: hz(8)) {
             if !f.fix.isEmpty {
                 HzAgentButton(state == .applying ? "Applying…" : "Apply fix", variant: .primary,
                               icon: state == .applying ? nil : .check, busy: state == .applying, fullWidth: true) {
@@ -307,14 +310,14 @@ public struct HzReviewFinding: View {
     }
 
     private func settledCard(_ f: HzFinding) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: hz(10)) {
             HzSeverityBadge(severity: f.severity)
             settledRow(f, status: status(f))
         }
-        .padding(.vertical, 8)
-        .padding(.leading, 14)
-        .padding(.trailing, 12)
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .padding(.vertical, hz(8))
+        .padding(.leading, hz(14))
+        .padding(.trailing, hz(12))
+        .frame(maxWidth: .infinity, minHeight: hz(48), alignment: .leading)
         .hzAgentCard()
     }
 
@@ -322,7 +325,7 @@ public struct HzReviewFinding: View {
     /// (11 subtle), Reopen.
     @ViewBuilder private func settledRow(_ f: HzFinding, status: HzFindingStatus) -> some View {
         let note = HzReviewFindingLogic.settledNote(f, status: status)
-        HzIconView(status == .dismissed ? .ban : .checkCircle, size: 16)
+        HzIconView(status == .dismissed ? .ban : .checkCircle, size: hz(16))
             .foregroundStyle(status == .dismissed ? theme.colors.subtle : theme.colors.ok)
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: f.title).hzFont(HzAgentType.sm).strikethrough(true, color: theme.colors.subtle)
@@ -337,7 +340,7 @@ public struct HzReviewFinding: View {
             onReopen?(f.id)
         } label: {
             Text("Reopen").hzFont(HzAgentType.sm.weighted(500)).foregroundStyle(theme.colors.fg)
-                .padding(.horizontal, 12).frame(height: 36).contentShape(Capsule())
+                .padding(.horizontal, hz(12)).frame(height: hz(36)).contentShape(Capsule())
         }
         .buttonStyle(HzPressStyle(shape: Capsule()))
         .disabled(disabled)
@@ -347,7 +350,7 @@ public struct HzReviewFinding: View {
     private func othersCard(_ others: [HzFinding]) -> some View {
         let closed = others.filter { status($0).isSettled }.count
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
+            HStack(spacing: hz(8)) {
                 Text(verbatim: HzReviewFindingLogic.othersTitle(others)).hzFont(HzAgentType.sm.weighted(600))
                     .foregroundStyle(theme.colors.fg).lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -355,34 +358,34 @@ public struct HzReviewFinding: View {
                     Text("\(closed) resolved").hzFont(HzAgentType.xs).foregroundStyle(theme.colors.subtle)
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
+            .padding(.horizontal, hz(14))
+            .padding(.vertical, hz(8))
             ForEach(others) { other in
                 otherRow(other).hzHairlineTop()
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, hz(4))
         .hzAgentCard()
     }
 
     @ViewBuilder private func otherRow(_ x: HzFinding) -> some View {
         let state = status(x)
         if state.isSettled {
-            HStack(spacing: 10) { settledRow(x, status: state) }
-                .padding(.leading, 14)
-                .padding(.trailing, 12)
-                .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
+            HStack(spacing: hz(10)) { settledRow(x, status: state) }
+                .padding(.leading, hz(14))
+                .padding(.trailing, hz(12))
+                .frame(maxWidth: .infinity, minHeight: hz(40), alignment: .leading)
         } else {
             Button { open(x.id) } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: hz(10)) {
                     HzSeverityBadge(severity: x.severity)
                     Text(verbatim: x.title).hzFont(HzAgentType.sm).foregroundStyle(theme.colors.fg).lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    HzIconView(.chevronDown, size: 14).foregroundStyle(theme.colors.subtle)
+                    HzIconView(.chevronDown, size: hz(14)).foregroundStyle(theme.colors.subtle)
                 }
-                .padding(.leading, 14)
-                .padding(.trailing, 12)
-                .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
+                .padding(.leading, hz(14))
+                .padding(.trailing, hz(12))
+                .frame(maxWidth: .infinity, minHeight: hz(40), alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(HzPressStyle(shape: Rectangle(), scales: false))

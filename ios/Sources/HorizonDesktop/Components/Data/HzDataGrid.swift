@@ -78,6 +78,7 @@ public struct HzDataGridColumn<Row>: Identifiable {
 /// Keyboard: the rows are one Tab stop; Up/Down, Home/End, Page Up/Page Down move the focused row (clamped), Space
 /// toggles its selection, Return activates it. A click activates the row (`onRowActivate`).
 public struct HzDataGrid<Row: Identifiable>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let columns: [HzDataGridColumn<Row>]
     let rows: [Row]
     let externalSort: Binding<HzSortState?>?
@@ -202,7 +203,7 @@ public struct HzDataGrid<Row: Identifiable>: View {
                 rowsRegion(sorted)
             }
         }
-        let shape = RoundedRectangle(cornerRadius: T.Radius.card)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card)
         return Group {
             if overflows {
                 ScrollView(.horizontal) { content.frame(width: minTotal) }
@@ -211,12 +212,12 @@ public struct HzDataGrid<Row: Identifiable>: View {
                 content
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: T.Radius.card - 1))
+        .clipShape(RoundedRectangle(cornerRadius: hz.radius.card - 1))
         .padding(1)
         .background(theme.colors.surface, in: shape)
         .overlay { shape.strokeBorder(theme.colors.line, lineWidth: 1) }
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }, action: { availableWidth = $0 })
-        .hzAuditTag("datagrid", radius: T.Radius.card)
+        .hzAuditTag("datagrid", radius: hz.radius.card)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label ?? "")
         .accessibilityValue(loading ? "loading" : "\(rows.count) rows")
@@ -242,7 +243,7 @@ public struct HzDataGrid<Row: Identifiable>: View {
                 headerCell(column, width: widths[index])
             }
         }
-        .frame(height: Self.headerHeight)
+        .frame(height: hz(Self.headerHeight))
         .background { Rectangle().fill(theme.colors.panel.opacity(0.9)) }
         .overlay(alignment: .bottom) { theme.colors.line.frame(height: 1) }
         .hzAuditTag("datagrid.header")
@@ -256,18 +257,18 @@ public struct HzDataGrid<Row: Identifiable>: View {
                     HzDataGridSortLabel(title: column.header, active: active, descending: active && sort?.direction == .desc,
                                         interaction: interaction)
                 }
-                .padding(.horizontal, -T.Space.s6) // web: -mx-1.5 (the button's padding hangs outside the cell's)
+                .padding(.horizontal, -hz(T.Space.s6)) // web: -mx-1.5 (the button's padding hangs outside the cell's)
                 .accessibilityLabel(column.header)
                 .accessibilityValue(active ? (sort?.direction == .asc ? "sorted ascending" : "sorted descending") : "")
             } else {
                 Text(column.header)
-                    .hzFont(.caps(T.Typography.xs))
+                    .hzFont(.caps(hz.type.xs))
                     .foregroundStyle(theme.colors.fgSubtle)
                     .lineLimit(1)
             }
         }
         .hzAuditTag("datagrid.header.\(column.key).label")
-        .padding(.horizontal, T.Space.s12)
+        .padding(.horizontal, hz(T.Space.s12))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: column.align.frame)
         .overlay(alignment: .trailing) {
             if resizableColumns {
@@ -282,8 +283,8 @@ public struct HzDataGrid<Row: Identifiable>: View {
     // MARK: Rows
 
     private func rowsRegion(_ sorted: [Row]) -> some View {
-        let total = CGFloat(sorted.count) * rowHeight + (stickyHeader ? 0 : Self.headerHeight)
-        let cap = maxHeight.map { $0 - 2 - (stickyHeader ? Self.headerHeight : 0) } ?? .infinity
+        let total = CGFloat(sorted.count) * rowHeight + (stickyHeader ? 0 : hz(Self.headerHeight))
+        let cap = maxHeight.map { $0 - 2 - (stickyHeader ? hz(Self.headerHeight) : 0) } ?? .infinity
         let height = max(0, min(total, cap))
         let ids = sorted.map(\.id)
         let stop = HzListNavigation.tabStop(focused: cursor, selected: nil, in: ids)
@@ -378,8 +379,8 @@ public struct HzDataGrid<Row: Identifiable>: View {
         emptyState
             .frame(maxWidth: .infinity)
             .hzAuditTag("datagrid.empty.content")
-            .padding(.horizontal, T.Space.s12)
-            .padding(.vertical, T.Space.s24)
+            .padding(.horizontal, hz(T.Space.s12))
+            .padding(.vertical, hz(T.Space.s24))
             .frame(maxWidth: .infinity, minHeight: HzDesktopSizes.comfortable.listRow)
             .hzAuditTag("datagrid.empty")
     }
@@ -392,7 +393,7 @@ public struct HzDataGrid<Row: Identifiable>: View {
                     if selectable { Color.clear }
                     ForEach(Array(columns.enumerated()), id: \.element.key) { j, column in
                         HzSkeletonBar(fraction: fractions[(i + j) % fractions.count])
-                            .padding(.horizontal, T.Space.s12)
+                            .padding(.horizontal, hz(T.Space.s12))
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
@@ -440,6 +441,7 @@ struct HzDataGridRowLayout: Layout {
 /// A sortable header's button face: caps label and the 12 arrow 4 after it, 6 × 2 padding, chip radius; the
 /// active column and hover show the label in the foreground; the arrow points up ascending, down descending.
 private struct HzDataGridSortLabel: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let title: String
     let active: Bool
     let descending: Bool
@@ -447,16 +449,16 @@ private struct HzDataGridSortLabel: View {
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        HStack(spacing: T.Space.s4) {
-            Text(title).hzFont(.caps(T.Typography.xs)).lineLimit(1)
+        HStack(spacing: hz(T.Space.s4)) {
+            Text(title).hzFont(.caps(hz.type.xs)).lineLimit(1)
             HzIconView(.arrowUp, size: 12)
                 .opacity(active ? 1 : interaction.isHovered ? 0.6 : 0)
                 .rotationEffect(.degrees(descending ? 180 : 0))
         }
         .foregroundStyle(active || interaction.isHovered ? theme.colors.fg : theme.colors.fgSubtle)
-        .padding(.horizontal, T.Space.s6)
-        .padding(.vertical, T.Space.s2)
-        .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: T.Radius.chip))
+        .padding(.horizontal, hz(T.Space.s6))
+        .padding(.vertical, hz(T.Space.s2))
+        .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: hz.radius.chip))
         .animation(.easeOut(duration: T.Motion.d1), value: interaction)
         .animation(.easeOut(duration: T.Motion.d2), value: descending)
     }
@@ -465,6 +467,7 @@ private struct HzDataGridSortLabel: View {
 /// A column's resize handle (web `role="separator"`): 8 wide on the header's right edge, 4 in from top and bottom,
 /// a strong hairline down its middle, the hover tint under the pointer. Drag resizes; focused, Left/Right step 8.
 private struct HzDataGridResizeHandle: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let title: String
     let width: CGFloat
     let minWidth: CGFloat?
@@ -476,12 +479,12 @@ private struct HzDataGridResizeHandle: View {
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.chip)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.chip)
         ZStack {
             shape.fill(hovered || start != nil ? theme.colors.hover : .clear)
             theme.colors.lineStrong.frame(width: 1)
         }
-        .frame(width: T.Space.s8)
+        .frame(width: hz(T.Space.s8))
         .contentShape(Rectangle())
         .onHover { hovered = $0 }
         .hzCursor(.resizeLeftRight)
@@ -510,13 +513,14 @@ private struct HzDataGridResizeHandle: View {
             let step = direction == .increment ? HzDataGridLayout.keyStep : -HzDataGridLayout.keyStep
             onResize(HzDataGridLayout.resized(width, by: step, minWidth: minWidth))
         }
-        .padding(.vertical, T.Space.s4) // web: inset-y-1
+        .padding(.vertical, hz(T.Space.s4)) // web: inset-y-1
     }
 }
 
 /// One data row: the checkbox cell (a click toggles the row, it is not a Tab stop) and the column cells, the
 /// hover tint or the selected fill, a hairline below, the focus ring when it holds keyboard focus.
 private struct HzDataGridRowView<Row: Identifiable>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let columns: [HzDataGridColumn<Row>]
     let specs: [HzDataGridLayout.Spec]
     let selectable: Bool
@@ -565,13 +569,13 @@ private struct HzDataGridRowView<Row: Identifiable>: View {
     private func cell(_ column: HzDataGridColumn<Row>) -> some View {
         Group {
             if let cell = column.cell {
-                cell(row).font(HzDesktopTextStyle(T.Typography.base).font)
+                cell(row).font(HzDesktopTextStyle(hz.type.base).font)
             } else if column.mono {
                 Text(column.cellText(row))
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm, family: .mono))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm, family: .mono))
                     .lineLimit(1)
             } else if column.align == .right {
-                let style = HzDesktopTextStyle(T.Typography.base)
+                let style = HzDesktopTextStyle(hz.type.base)
                 Text(column.cellText(row))
                     // web: hz-tabular (the Text's own font wins over the style's)
                     .font(HzFontRegistry.font(postScriptName: style.postScriptName, size: style.size, features: ["tnum"]))
@@ -579,12 +583,12 @@ private struct HzDataGridRowView<Row: Identifiable>: View {
                     .lineLimit(1)
             } else {
                 Text(column.cellText(row))
-                    .hzFont(HzDesktopTextStyle(T.Typography.base))
+                    .hzFont(HzDesktopTextStyle(hz.type.base))
                     .lineLimit(1)
             }
         }
         .hzAuditTag("datagrid.cell.\(column.key).content")
-        .padding(.horizontal, T.Space.s12)
+        .padding(.horizontal, hz(T.Space.s12))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: column.align.frame)
         .hzAuditTag("datagrid.cell.\(column.key)")
     }
@@ -592,13 +596,14 @@ private struct HzDataGridRowView<Row: Identifiable>: View {
 
 /// A text empty state (web `emptyState` string): sm, muted, centred.
 struct HzDataGridEmptyText: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let text: String
     @Environment(\.hzDesktopTheme) private var theme
 
     init(_ text: String) { self.text = text }
 
     var body: some View {
-        Text(text).hzFont(HzDesktopTextStyle(T.Typography.sm))
+        Text(text).hzFont(HzDesktopTextStyle(hz.type.sm))
             .foregroundStyle(theme.colors.fgMuted)
             .multilineTextAlignment(.center)
     }
@@ -607,27 +612,29 @@ struct HzDataGridEmptyText: View {
 /// The default empty state (web `EmptyState size="sm"` with the search icon, "No results"): a 40 hover-2 tile with
 /// the 20 icon, the title (md semibold) 8 below, 16 × 24 padding.
 struct HzDataGridNoResults: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        VStack(spacing: T.Space.s8) {
+        VStack(spacing: hz(T.Space.s8)) {
             HzIconView(.search, size: 20)
                 .foregroundStyle(theme.colors.fgMuted)
-                .frame(width: 40, height: 40)
-                .background(theme.colors.hover2, in: RoundedRectangle(cornerRadius: T.Radius.card))
+                .frame(width: hz(40), height: hz(40))
+                .background(theme.colors.hover2, in: RoundedRectangle(cornerRadius: hz.radius.card))
                 .accessibilityHidden(true)
             Text("No results")
-                .hzFont(HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.semibold))
+                .hzFont(HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.semibold))
                 .foregroundStyle(theme.colors.fg)
         }
-        .padding(.horizontal, T.Space.s16)
-        .padding(.vertical, T.Space.s24)
+        .padding(.horizontal, hz(T.Space.s16))
+        .padding(.vertical, hz(T.Space.s24))
     }
 }
 
 /// A loading placeholder bar (web `Skeleton`, 10 tall, chip radius): `fraction` of the width, a hover-2 → pressed
 /// sweep that loops (at rest in stills and with Reduce Motion).
 struct HzSkeletonBar: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let fraction: CGFloat
     @State private var phase: CGFloat = 0
     @Environment(\.hzDesktopTheme) private var theme
@@ -643,9 +650,9 @@ struct HzSkeletonBar: View {
                 .frame(width: width * 2)
                 .offset(x: -width * phase)
                 .frame(width: width, alignment: .leading)
-                .clipShape(RoundedRectangle(cornerRadius: T.Radius.chip))
+                .clipShape(RoundedRectangle(cornerRadius: hz.radius.chip))
         }
-        .frame(height: 10)
+        .frame(height: hz(10))
         .onAppear {
             guard !isStatic && !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { phase = 1 }

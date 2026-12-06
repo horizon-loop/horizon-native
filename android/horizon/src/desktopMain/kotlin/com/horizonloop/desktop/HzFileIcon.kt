@@ -85,7 +85,7 @@ internal fun HzFileIcon(kind: HzFileKind, modifier: Modifier, size: Dp, strike: 
         HzIcon(glyph, modifier, size, cat)
         return
     }
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.chip)
+    val shape = RoundedCornerShape(HzTheme.radius.chip)
     Box(
         modifier.size(15.dp).hzDepth(HzTheme.shadows.hi, shape, cat),
         contentAlignment = Alignment.Center,

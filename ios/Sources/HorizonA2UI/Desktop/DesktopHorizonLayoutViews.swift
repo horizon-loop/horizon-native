@@ -19,6 +19,7 @@ struct DesktopStack: View {
     let axis: Axis
     @Environment(\.a2uiCatalogs) private var catalogs
     @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
+    @Environment(\.hzDesktopMetrics) private var hz
 
     /// Whether this view draws the node's `justify` (else `A2UIStack` does).
     static func handles(_ node: Node, axis: Axis) -> Bool {
@@ -30,7 +31,7 @@ struct DesktopStack: View {
 
     var body: some View {
         let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
-        let gap = Self.gap(node)
+        let gap = hz(Self.gap(node))
         Group {
             if axis == .vertical {
                 vertical(children, gap: gap)
@@ -117,6 +118,7 @@ struct DesktopIconButton: View {
 /// `ButtonGroup`: HzButtonGroup when every child is a Button or IconButton (attached groups share edges), else
 /// the children in a row.
 struct DesktopButtonGroup: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
 
     var body: some View {
@@ -134,7 +136,7 @@ struct DesktopButtonGroup: View {
                     for button in buttons { button }
                 }
             } else {
-                HStack(spacing: T.Space.s8) { ForEach(children) { ComponentNodeView(node: $0) } }
+                HStack(spacing: hz(T.Space.s8)) { ForEach(children) { ComponentNodeView(node: $0) } }
             }
         }
         .a2uiAccessibilityElement(for: node, children: .contain)
@@ -161,6 +163,7 @@ struct DesktopSegmentedControl: View {
 
 /// `Link`: accent (or muted) text opening `href`, with the external-link glyph when `external`.
 struct DesktopLink: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.openURL) private var openURL
@@ -171,11 +174,11 @@ struct DesktopLink: View {
         Button {
             if let url = URL(string: node.string(for: "href") ?? "") { openURL(url) }
         } label: {
-            HStack(spacing: T.Space.s4) {
+            HStack(spacing: hz(T.Space.s4)) {
                 Text(node.string(for: "label") ?? "").underline(hovered)
                 if node.bool(for: "external") == true { HzIconView(.externalLink, size: 14) }
             }
-            .hzFont(HzDesktopTextStyle(T.Typography.md))
+            .hzFont(HzDesktopTextStyle(hz.type.md))
             .foregroundStyle(muted ? (hovered ? theme.colors.fg : theme.colors.fgMuted) : theme.colors.accentFg)
             .contentShape(Rectangle())
         }

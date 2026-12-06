@@ -85,6 +85,7 @@ public struct HzParameterDrafts: Sendable, Equatable {
 /// switches (sm) 10 apart under a hairline, 14 below it. Values follow `fields` and `options`; edits show at once and
 /// are reported through `onChange`; Reset drops them and calls `onReset`.
 public struct HzParameterPanel: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let title: String?
     let fields: [HzParameterField]
     let options: [HzParameterOption]
@@ -109,14 +110,14 @@ public struct HzParameterPanel: View {
 
     public var body: some View {
         HzCard {
-            VStack(alignment: .leading, spacing: T.Space.s16) {
+            VStack(alignment: .leading, spacing: hz(T.Space.s16)) {
                 ForEach(fields) { field($0) }
                 if !options.isEmpty {
-                    VStack(alignment: .leading, spacing: T.Space.s10) {
+                    VStack(alignment: .leading, spacing: hz(T.Space.s10)) {
                         ForEach(options) { option($0) }
                     }
                     .hzAuditTag("parameter.options.content")
-                    .padding(.top, 14) // web: pt-3.5
+                    .padding(.top, hz(14)) // web: pt-3.5
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .overlay(alignment: .top) { theme.colors.line.frame(height: 1) }
                     .hzAuditTag("parameter.options")
@@ -125,18 +126,18 @@ public struct HzParameterPanel: View {
         } header: {
             titleRow
         }
-        .hzAuditTag("parameter", radius: T.Radius.card)
+        .hzAuditTag("parameter", radius: hz.radius.card)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title ?? "Parameters")
     }
 
     private var titleRow: some View {
-        HStack(alignment: .top, spacing: T.Space.s12) {
-            HStack(spacing: T.Space.s6) {
+        HStack(alignment: .top, spacing: hz(T.Space.s12)) {
+            HStack(spacing: hz(T.Space.s6)) {
                 HzIconView(.sliders, size: 16).foregroundStyle(theme.colors.fgMuted)
                 if let title {
                     Text(title).lineLimit(1)
-                        .hzFont(HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.semibold))
+                        .hzFont(HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.semibold))
                         .foregroundStyle(theme.colors.fg)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -151,16 +152,16 @@ public struct HzParameterPanel: View {
     }
 
     private func field(_ f: HzParameterField) -> some View {
-        VStack(alignment: .leading, spacing: T.Space.s6) {
-            HStack(alignment: .firstTextBaseline, spacing: T.Space.s12) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s6)) {
+            HStack(alignment: .firstTextBaseline, spacing: hz(T.Space.s12)) {
                 Text(f.label).lineLimit(1)
-                    .hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
+                    .hzFont(HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.medium))
                     .foregroundStyle(theme.colors.fg)
                     .layoutPriority(1)
                 Spacer(minLength: 0)
                 if let hint = f.hint {
                     Text(hint).lineLimit(1).truncationMode(.tail)
-                        .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                        .hzFont(HzDesktopTextStyle(hz.type.sm))
                         .foregroundStyle(theme.colors.fgMuted)
                 }
             }

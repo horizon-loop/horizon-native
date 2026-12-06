@@ -272,6 +272,121 @@ import androidx.compose.ui.graphics.Color as ComposeColor
         )
 }
 
+/** One UI scale's corner radii (web `--radius-hz-*`). */
+@Immutable data class HzDesktopRadii(
+    val chip: Dp,
+    val control: Dp,
+    val field: Dp,
+    val key: Dp,
+    val card: Dp,
+    val tray: Dp,
+    val window: Dp,
+) {
+    /** Every token with its CSS name, in source order. */
+    val all: List<Pair<String, Dp>>
+        get() = listOf(
+            "chip" to this.chip,
+            "control" to this.control,
+            "field" to this.field,
+            "key" to this.key,
+            "card" to this.card,
+            "tray" to this.tray,
+            "window" to this.window,
+        )
+
+    /** Every length over [k]: the same window size in a layout whose dp is [k] window dp (`HzScaledDensity`). */
+    operator fun div(k: Float) = HzDesktopRadii(
+        chip / k,
+        control / k,
+        field / k,
+        key / k,
+        card / k,
+        tray / k,
+        window / k,
+    )
+}
+
+/** One UI scale's type steps (web `--text-hz-*`). */
+@Immutable data class HzDesktopTypeSteps(
+    val xs: HzTextStep,
+    val sm: HzTextStep,
+    val base: HzTextStep,
+    val md: HzTextStep,
+    val lg: HzTextStep,
+    val xl: HzTextStep,
+    val xxl: HzTextStep,
+) {
+    /** Every token with its CSS name, in source order. */
+    val all: List<Pair<String, HzTextStep>>
+        get() = listOf(
+            "xs" to this.xs,
+            "sm" to this.sm,
+            "base" to this.base,
+            "md" to this.md,
+            "lg" to this.lg,
+            "xl" to this.xl,
+            "2xl" to this.xxl,
+        )
+}
+
+/** One UI scale's control and row heights at one density (web `--spacing-hz-*`). */
+@Immutable data class HzDesktopHeights(
+    val controlSm: Dp,
+    val controlMd: Dp,
+    val controlLg: Dp,
+    val field: Dp,
+    val fieldLg: Dp,
+    val keySm: Dp,
+    val key: Dp,
+    val row: Dp,
+    val listRow: Dp,
+    val paletteRow: Dp,
+) {
+    /** Every token with its CSS name, in source order. */
+    val all: List<Pair<String, Dp>>
+        get() = listOf(
+            "control-sm" to this.controlSm,
+            "control-md" to this.controlMd,
+            "control-lg" to this.controlLg,
+            "field" to this.field,
+            "field-lg" to this.fieldLg,
+            "key-sm" to this.keySm,
+            "key" to this.key,
+            "row" to this.row,
+            "list-row" to this.listRow,
+            "palette-row" to this.paletteRow,
+        )
+
+    /** Every length over [k]: the same window size in a layout whose dp is [k] window dp (`HzScaledDensity`). */
+    operator fun div(k: Float) = HzDesktopHeights(
+        controlSm / k,
+        controlMd / k,
+        controlLg / k,
+        field / k,
+        fieldLg / k,
+        keySm / k,
+        key / k,
+        row / k,
+        listRow / k,
+        paletteRow / k,
+    )
+}
+
+/**
+ * One UI scale (web `HorizonProvider scale`, `[data-hz-scale]`): [unit] is its spacing unit over regular's
+ * (every padding, gap, margin and icon box scales by it), [trayPad] the tray and menu padding (web
+ * `--spacing-hz-tray-pad`), then its radii, type steps and control heights per density. Colours, shadows,
+ * gradients and motion are the same at every scale.
+ */
+@Immutable data class HzDesktopScaleTokens(
+    val unit: Float,
+    val trayPad: Dp,
+    val radius: HzDesktopRadii,
+    val type: HzDesktopTypeSteps,
+    val size: HzDesktopHeights,
+    val sizeCompact: HzDesktopHeights,
+)
+
 /** HorizonUI 1.1 at web density: the desktop scale. */
 object HzDesktopTokens {
     /** Colours per theme. */
@@ -721,7 +836,7 @@ object HzDesktopTokens {
         val fieldLg: Dp = 36.dp
         val keySm: Dp = 26.dp
         val key: Dp = 34.dp
-        val row: Dp = 22.dp
+        val row: Dp = 24.dp
         val listRow: Dp = 30.dp
         val paletteRow: Dp = 34.dp
         val all: List<Pair<String, Dp>> = listOf("controlSm" to controlSm, "controlMd" to controlMd, "controlLg" to controlLg, "field" to field, "fieldLg" to fieldLg, "keySm" to keySm, "key" to key, "row" to row, "listRow" to listRow, "paletteRow" to paletteRow)
@@ -773,5 +888,34 @@ object HzDesktopTokens {
         val out = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
         val inOut = CubicBezierEasing(0.77f, 0f, 0.175f, 1f)
         val spring = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
+    }
+
+    /** The UI scales, web `[data-hz-scale]`: small (spacing unit 3.5px), regular (4px; the values above) and
+     *  large (4.5px). */
+    object Scale {
+        val small = HzDesktopScaleTokens(
+            unit = 0.875f,
+            trayPad = 4.dp,
+            radius = HzDesktopRadii(chip = 4.dp, control = 6.dp, field = 6.dp, key = 6.dp, card = 9.dp, tray = 10.dp, window = 10.dp),
+            type = HzDesktopTypeSteps(xs = HzTextStep(11.sp, 14.sp), sm = HzTextStep(12.sp, 16.sp), base = HzTextStep(13.sp, 18.sp), md = HzTextStep(13.sp, 18.sp), lg = HzTextStep(16.sp, 22.sp), xl = HzTextStep(20.sp, 26.sp), xxl = HzTextStep(26.sp, 32.sp)),
+            size = HzDesktopHeights(controlSm = 24.dp, controlMd = 26.dp, controlLg = 30.dp, field = 28.dp, fieldLg = 32.dp, keySm = 26.dp, key = 32.dp, row = 24.dp, listRow = 28.dp, paletteRow = 32.dp),
+            sizeCompact = HzDesktopHeights(controlSm = 24.dp, controlMd = 24.dp, controlLg = 28.dp, field = 24.dp, fieldLg = 28.dp, keySm = 24.dp, key = 28.dp, row = 24.dp, listRow = 24.dp, paletteRow = 28.dp),
+        )
+        val regular = HzDesktopScaleTokens(
+            unit = 1f,
+            trayPad = 8.dp,
+            radius = HzDesktopRadii(chip = 6.dp, control = 8.dp, field = 8.dp, key = 8.dp, card = 12.dp, tray = 16.dp, window = 16.dp),
+            type = HzDesktopTypeSteps(xs = HzTextStep(11.sp, 14.sp), sm = HzTextStep(12.sp, 16.sp), base = HzTextStep(13.sp, 18.sp), md = HzTextStep(14.sp, 20.sp), lg = HzTextStep(16.sp, 22.sp), xl = HzTextStep(20.sp, 26.sp), xxl = HzTextStep(26.sp, 32.sp)),
+            size = HzDesktopHeights(controlSm = 26.dp, controlMd = 30.dp, controlLg = 36.dp, field = 34.dp, fieldLg = 40.dp, keySm = 30.dp, key = 40.dp, row = 26.dp, listRow = 36.dp, paletteRow = 40.dp),
+            sizeCompact = HzDesktopHeights(controlSm = 24.dp, controlMd = 26.dp, controlLg = 32.dp, field = 30.dp, fieldLg = 36.dp, keySm = 26.dp, key = 34.dp, row = 24.dp, listRow = 30.dp, paletteRow = 34.dp),
+        )
+        val large = HzDesktopScaleTokens(
+            unit = 1.125f,
+            trayPad = 8.dp,
+            radius = HzDesktopRadii(chip = 7.dp, control = 10.dp, field = 10.dp, key = 10.dp, card = 14.dp, tray = 18.dp, window = 18.dp),
+            type = HzDesktopTypeSteps(xs = HzTextStep(12.sp, 16.sp), sm = HzTextStep(13.sp, 18.sp), base = HzTextStep(14.sp, 20.sp), md = HzTextStep(15.sp, 22.sp), lg = HzTextStep(16.sp, 22.sp), xl = HzTextStep(20.sp, 26.sp), xxl = HzTextStep(26.sp, 32.sp)),
+            size = HzDesktopHeights(controlSm = 30.dp, controlMd = 34.dp, controlLg = 40.dp, field = 38.dp, fieldLg = 44.dp, keySm = 34.dp, key = 44.dp, row = 30.dp, listRow = 40.dp, paletteRow = 44.dp),
+            sizeCompact = HzDesktopHeights(controlSm = 26.dp, controlMd = 30.dp, controlLg = 36.dp, field = 34.dp, fieldLg = 40.dp, keySm = 30.dp, key = 40.dp, row = 26.dp, listRow = 34.dp, paletteRow = 40.dp),
+        )
     }
 }

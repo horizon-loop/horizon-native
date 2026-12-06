@@ -113,7 +113,7 @@ private fun SheetOverlay(
         withFrameNanos { }
         runCatching { focus.requestFocus() }
     }
-    val r = HzDesktopTokens.Radius.window
+    val r = HzTheme.radius.window
     val shape = RoundedCornerShape(topStart = r, bottomStart = r)
     BoxWithConstraints(
         Modifier

@@ -57,12 +57,12 @@ import kotlinx.coroutines.launch
 @Composable
 fun HzSheetSurface(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(topStart = HzTokens.Radius.sheet, topEnd = HzTokens.Radius.sheet),
+    shape: Shape = RoundedCornerShape(topStart = HzTheme.radius.sheet, topEnd = HzTheme.radius.sheet),
     contentPadding: PaddingValues = PaddingValues(
-        start = HzTokens.Space.sheetMargin,
-        top = HzTokens.Space.sm,
-        end = HzTokens.Space.sheetMargin,
-        bottom = HzTokens.Space.xl,
+        start = HzTheme.space.sheetMargin,
+        top = HzTheme.space.sm,
+        end = HzTheme.space.sheetMargin,
+        bottom = HzTheme.space.xl,
     ),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -75,8 +75,8 @@ fun HzSheetSurface(
         Box(
             Modifier
                 .align(Alignment.CenterHorizontally)
-                .padding(bottom = HzTokens.Space.lg)
-                .size(HzTokens.Size.grabWidth, HzTokens.Size.grabHeight)
+                .padding(bottom = HzTheme.space.lg)
+                .size(HzTheme.size.grabWidth, HzTheme.size.grabHeight)
                 .background(HzTheme.colors.grab, CircleShape),
         )
         content()
@@ -148,10 +148,10 @@ fun HzSheet(
                     },
                 ),
             contentPadding = PaddingValues(
-                start = HzTokens.Space.sheetMargin,
-                top = HzTokens.Space.sm,
-                end = HzTokens.Space.sheetMargin,
-                bottom = insets.calculateBottomPadding() + HzTokens.Space.lg,
+                start = HzTheme.space.sheetMargin,
+                top = HzTheme.space.sm,
+                end = HzTheme.space.sheetMargin,
+                bottom = insets.calculateBottomPadding() + HzTheme.space.lg,
             ),
             content = content,
         )

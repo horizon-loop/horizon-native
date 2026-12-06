@@ -104,7 +104,7 @@ fun HzPermissionPrompt(
     val decision = decided ?: local?.first
     val receiptNote = if (decided != null) decidedNote else local?.second
     val pending = decision == null
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
 
     fun decide(d: HzPermissionDecision, n: String? = null) {
         refocus = inside
@@ -182,7 +182,7 @@ fun HzPermissionPrompt(
             if (action.command != null) {
                 Row(
                     Modifier.testTag(HzPermissionTags.Command).fillMaxWidth()
-                        .hzWell(RoundedCornerShape(HzDesktopTokens.Radius.field))
+                        .hzWell(RoundedCornerShape(HzTheme.radius.field))
                         .horizontalScroll(rememberScrollState())
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -198,7 +198,7 @@ fun HzPermissionPrompt(
                 ) {
                     for (f in action.files) {
                         Box(
-                            Modifier.height(22.dp).background(c.hover2, RoundedCornerShape(HzDesktopTokens.Radius.chip)).padding(horizontal = 8.dp),
+                            Modifier.height(22.dp).background(c.hover2, RoundedCornerShape(HzTheme.radius.chip)).padding(horizontal = 8.dp),
                             contentAlignment = Alignment.Center,
                         ) { HzText(f, step = HzType.xs, color = c.fgMuted, mono = true, maxLines = 1) }
                     }

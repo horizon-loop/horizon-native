@@ -58,6 +58,7 @@ public enum HzChatMessageLogic {
 /// trace, tool-run group, streamed Markdown answer, error alert, and a Copy / Retry / rating row that shows while
 /// the pointer is over the message), a centred system pill, or a tool turn indented under the avatar.
 public struct HzChatMessage: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let message: HzChatMessageData
     let assistantName: String
     let onCopy: ((String) -> Void)?
@@ -81,6 +82,7 @@ public struct HzChatMessage: View {
     }
 
     static let body = HzDesktopTextStyle(T.Typography.md)
+    private var bodyStyle: HzDesktopTextStyle { hz(Self.body) }
 
     public var body: some View {
         switch message.role {
@@ -95,19 +97,19 @@ public struct HzChatMessage: View {
 
     private var system: some View {
         Text(message.content ?? "")
-            .hzFont(HzDesktopTextStyle(T.Typography.sm))
+            .hzFont(HzDesktopTextStyle(hz.type.sm))
             .foregroundStyle(theme.colors.fgMuted)
-            .padding(.horizontal, T.Space.s12)
-            .padding(.vertical, T.Space.s4)
+            .padding(.horizontal, hz(T.Space.s12))
+            .padding(.vertical, hz(T.Space.s4))
             .background(Capsule().fill(theme.colors.hover2))
             .frame(maxWidth: .infinity)
     }
 
     private var user: some View {
-        VStack(alignment: .trailing, spacing: T.Space.s6) {
+        VStack(alignment: .trailing, spacing: hz(T.Space.s6)) {
             if !message.attachments.isEmpty {
                 HzFractionWidth(fraction: 0.85) {
-                    HzChipFlow(spacing: T.Space.s6) {
+                    HzChipFlow(spacing: hz(T.Space.s6)) {
                         ForEach(message.attachments) { HzAttachmentChip($0) }
                     }
                     .accessibilityElement(children: .contain)
@@ -118,57 +120,57 @@ public struct HzChatMessage: View {
                 HzFractionWidth(fraction: 0.85) {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(content.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
-                            HzInlineText(spans: [.text(line)], style: Self.body)
+                            HzInlineText(spans: [.text(line)], style: bodyStyle)
                         }
                     }
                     .hzAuditTag("chat.bubble.text")
-                    .padding(.horizontal, 14) // web: px-3.5
-                    .padding(.vertical, T.Space.s10)
-                    .background(UnevenRoundedRectangle(topLeadingRadius: T.Radius.card,
-                                                       bottomLeadingRadius: T.Radius.card,
-                                                       bottomTrailingRadius: T.Radius.chip,
-                                                       topTrailingRadius: T.Radius.card)
+                    .padding(.horizontal, hz(14)) // web: px-3.5
+                    .padding(.vertical, hz(T.Space.s10))
+                    .background(UnevenRoundedRectangle(topLeadingRadius: hz.radius.card,
+                                                       bottomLeadingRadius: hz.radius.card,
+                                                       bottomTrailingRadius: hz.radius.chip,
+                                                       topTrailingRadius: hz.radius.card)
                         .fill(theme.colors.hover2))
-                    .hzAuditTag("chat.bubble", radius: T.Radius.card)
+                    .hzAuditTag("chat.bubble", radius: hz.radius.card)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("You: \(content)")
             }
             if let createdAt = message.createdAt {
-                Text(createdAt).hzFont(HzDesktopTextStyle(T.Typography.xs)).foregroundStyle(theme.colors.fgSubtle)
+                Text(createdAt).hzFont(HzDesktopTextStyle(hz.type.xs)).foregroundStyle(theme.colors.fgSubtle)
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     private var tool: some View {
-        VStack(alignment: .leading, spacing: T.Space.s6) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s6)) {
             if !message.toolCalls.isEmpty { HzToolRunGroup(message.toolCalls) }
             if let content = message.content, !content.isEmpty {
                 HzScrollArea {
                     Text(content)
-                        .hzFont(HzDesktopTextStyle(T.Typography.sm, family: .mono))
+                        .hzFont(HzDesktopTextStyle(hz.type.sm, family: .mono))
                         .foregroundStyle(theme.colors.fgMuted)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, T.Space.s12)
-                        .padding(.vertical, T.Space.s8)
+                        .padding(.horizontal, hz(T.Space.s12))
+                        .padding(.vertical, hz(T.Space.s8))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxHeight: 160) // web: max-h-40
-                .background(theme.colors.inset, in: RoundedRectangle(cornerRadius: T.Radius.key))
+                .frame(maxHeight: hz(160)) // web: max-h-40
+                .background(theme.colors.inset, in: RoundedRectangle(cornerRadius: hz.radius.key))
             }
         }
-        .padding(.leading, 36) // web: pl-9, under the assistant's text column
+        .padding(.leading, hz(36)) // web: pl-9, under the assistant's text column
     }
 
     // MARK: Assistant
 
     private var assistant: some View {
-        HStack(alignment: .top, spacing: T.Space.s12) {
-            HzAvatar(assistantName, size: 24, bot: true)
-                .padding(.top, T.Space.s2)
+        HStack(alignment: .top, spacing: hz(T.Space.s12)) {
+            HzAvatar(assistantName, size: hz(24), bot: true)
+                .padding(.top, hz(T.Space.s2))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: T.Space.s8) {
+            VStack(alignment: .leading, spacing: hz(T.Space.s8)) {
                 header
                 if let thinking = message.thinking { HzThoughtTrace(thinking) }
                 if !message.toolCalls.isEmpty { HzToolRunGroup(message.toolCalls) }
@@ -191,43 +193,43 @@ public struct HzChatMessage: View {
     }
 
     private var header: some View {
-        HStack(spacing: T.Space.s8) {
+        HStack(spacing: hz(T.Space.s8)) {
             Text(assistantName)
-                .hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
+                .hzFont(HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.medium))
                 .hzAuditTag("chat.header.name")
             if let model = message.model {
-                Text(model).hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono))
+                Text(model).hzFont(HzDesktopTextStyle(hz.type.xs, family: .mono))
                     .foregroundStyle(theme.colors.fgMuted)
             }
             if let createdAt = message.createdAt {
-                Text(createdAt).hzFont(HzDesktopTextStyle(T.Typography.xs)).foregroundStyle(theme.colors.fgSubtle)
+                Text(createdAt).hzFont(HzDesktopTextStyle(hz.type.xs)).foregroundStyle(theme.colors.fgSubtle)
             }
         }
         .lineLimit(1)
-        .frame(height: 24)
+        .frame(height: hz(24))
         .hzAuditTag("chat.header")
     }
 
     /// web `InlineAlert tone="danger"`: the danger tint and ring, card radius, 12 padding, the error glyph 10
     /// before a semibold title over the message and a Retry button.
     private func errorAlert(_ error: String) -> some View {
-        HStack(alignment: .top, spacing: T.Space.s10) {
-            HzIconView(.error, size: 16).padding(.top, T.Space.s2).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: T.Space.s2) {
+        HStack(alignment: .top, spacing: hz(T.Space.s10)) {
+            HzIconView(.error, size: 16).padding(.top, hz(T.Space.s2)).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: hz(T.Space.s2)) {
                 Text("\(assistantName) could not finish")
-                    .hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.semibold))
-                HzChipFlow(spacing: T.Space.s8) {
-                    HzInlineText(spans: [.text(error)], style: HzDesktopTextStyle(T.Typography.base), color: nil)
+                    .hzFont(HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.semibold))
+                HzChipFlow(spacing: hz(T.Space.s8)) {
+                    HzInlineText(spans: [.text(error)], style: HzDesktopTextStyle(hz.type.base), color: nil)
                     if let onRetry { HzButton("Retry", size: .sm, leading: .refresh, action: onRetry) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .foregroundStyle(theme.colors.dangerFg)
-        .padding(T.Space.s12)
-        .background(theme.colors.dangerTint, in: RoundedRectangle(cornerRadius: T.Radius.card))
+        .padding(hz(T.Space.s12))
+        .background(theme.colors.dangerTint, in: RoundedRectangle(cornerRadius: hz.radius.card))
         .overlay {
-            RoundedRectangle(cornerRadius: T.Radius.card).inset(by: 0.5).stroke(theme.colors.danger.opacity(0.25))
+            RoundedRectangle(cornerRadius: hz.radius.card).inset(by: 0.5).stroke(theme.colors.danger.opacity(0.25))
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isStaticText)
@@ -236,7 +238,7 @@ public struct HzChatMessage: View {
     /// web: `-ml-1 gap-0.5`, transparent until the pointer is over the message or a key in it has keyboard focus
     /// (`group-hover`, `focus-within`); it keeps its space either way.
     private var actions: some View {
-        HStack(spacing: T.Space.s2) {
+        HStack(spacing: hz(T.Space.s2)) {
             HzIconButton(.copy, label: "Copy", size: .sm) { onCopy?(message.content ?? "") }
             if let onRetry { HzIconButton(.refresh, label: "Retry", size: .sm, action: onRetry) }
             HzIconButton(.thumbsUp, label: "Good response", size: .sm, isSelected: feedback == .up) { choose(.up) }
@@ -245,7 +247,7 @@ public struct HzChatMessage: View {
             }
         }
         .focusedValue(\.hzChatActions, actionsID)
-        .padding(.leading, -T.Space.s4)
+        .padding(.leading, -hz(T.Space.s4))
         .opacity(hovered || focusedActions == actionsID ? 1 : 0)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Message actions")

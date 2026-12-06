@@ -75,6 +75,7 @@ public enum HzModelPickerLogic {
 /// choose it (and close), Escape closes; focus returns to the trigger. `isPresented` controls the list from outside
 /// (mocks pin it open); `avoidCollisions: false` keeps its side.
 public struct HzModelPicker: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let models: [HzModelOption]
     @Binding var selection: String
     let external: Binding<Bool>?
@@ -116,7 +117,7 @@ public struct HzModelPicker: View {
         .accessibilityValue(current?.name ?? "")
         .accessibilityHint("Opens the model list")
         .hzPopover(isPresented: isOpen, side: compact ? .top : .bottom, align: .start, width: 300,
-                   padding: T.Space.s6, avoidCollisions: avoidCollisions, accessibilityLabel: "Model") {
+                   padding: hz(T.Space.s6), avoidCollisions: avoidCollisions, accessibilityLabel: "Model") {
             HzModelList(models: models, selection: current?.id ?? "", showsFocusRing: byKeyboard,
                         focusOnAppear: hasAppeared) { id in
                 selection = id
@@ -129,6 +130,7 @@ public struct HzModelPicker: View {
 
 /// The open list: a focusable listbox of model rows.
 struct HzModelList: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let models: [HzModelOption]
     let selection: String
     let showsFocusRing: Bool
@@ -139,10 +141,10 @@ struct HzModelList: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s2) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s2)) {
             ForEach(Array(models.enumerated()), id: \.element.id) { index, model in
                 HzModelRow(model: model, index: index, isSelected: model.id == selection, isActive: index == active)
-                    .hzAuditTag("model.row.\(index)", radius: T.Radius.key)
+                    .hzAuditTag("model.row.\(index)", radius: hz.radius.key)
                     .contentShape(Rectangle())
                     .onHover { if $0 { active = index } }
                     .onTapGesture { choose(model.id) }
@@ -156,7 +158,7 @@ struct HzModelList: View {
         .focused($focused)
         .hzFocusScopeItem($focused)
         .focusEffectDisabled()
-        .hzFocusRing(focused && showsFocusRing, in: RoundedRectangle(cornerRadius: T.Radius.key))
+        .hzFocusRing(focused && showsFocusRing, in: RoundedRectangle(cornerRadius: hz.radius.key))
         .onAppear {
             active = HzModelPickerLogic.initialActive(models, selection: selection)
             // Once the overlay is in the window (focus set in the same update is dropped).
@@ -183,18 +185,19 @@ struct HzModelList: View {
 
 /// One model row (web `OPTION` with `h-auto flex-col items-stretch gap-1 py-2`).
 struct HzModelRow: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let model: HzModelOption
     let index: Int
     let isSelected: Bool
     let isActive: Bool
     @Environment(\.hzDesktopTheme) private var theme
 
-    private static let xs = HzDesktopTextStyle(T.Typography.xs)
+    private var xs: HzDesktopTextStyle { HzDesktopTextStyle(hz.type.xs) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s4) {
-            HStack(spacing: T.Space.s8) {
-                let nameStyle = HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.medium)
+        VStack(alignment: .leading, spacing: hz(T.Space.s4)) {
+            HStack(spacing: hz(T.Space.s8)) {
+                let nameStyle = HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.medium)
                 let nameWidth = nameStyle.width(of: model.name)
                 // Chrome's fractional advances keep the badge where the web puts it; a long name truncates.
                 if nameWidth <= 180 {
@@ -208,22 +211,22 @@ struct HzModelRow: View {
                     HzIconView(.check, size: 14).foregroundStyle(theme.colors.fg).accessibilityHidden(true)
                 }
             }
-            .frame(height: T.Typography.md.lineHeight)
+            .frame(height: hz.type.md.lineHeight)
             if let description = model.description {
                 Text(description)
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm))
                     .foregroundStyle(theme.colors.fgMuted)
             }
             if model.context != nil || model.speed != nil || model.intelligence != nil {
-                HStack(spacing: T.Space.s12) {
+                HStack(spacing: hz(T.Space.s12)) {
                     if let context = model.context {
                         Text("\(context) context")
                             // hz-tabular
-                            .font(HzFontRegistry.font(postScriptName: Self.xs.postScriptName, size: Self.xs.size,
+                            .font(HzFontRegistry.font(postScriptName: xs.postScriptName, size: xs.size,
                                                       features: ["tnum"]))
-                            .hzFont(Self.xs)
+                            .hzFont(xs)
                             .foregroundStyle(theme.colors.fgSubtle)
-                            .hzExactWidth(hzTabularWidth("\(context) context", style: Self.xs))
+                            .hzExactWidth(hzTabularWidth("\(context) context", style: xs))
                     }
                     if let speed = model.speed { HzModelMeter(label: "Speed", value: speed) }
                     if let depth = model.intelligence { HzModelMeter(label: "Depth", value: depth) }
@@ -231,11 +234,11 @@ struct HzModelRow: View {
             }
         }
         .hzAuditTag("model.row.\(index).content")
-        .padding(.vertical, T.Space.s8)
-        .padding(.horizontal, T.Space.s10)
+        .padding(.vertical, hz(T.Space.s8))
+        .padding(.horizontal, hz(T.Space.s10))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            if isActive { Color.clear.hzRaisedHighlight(in: RoundedRectangle(cornerRadius: T.Radius.key)) }
+            if isActive { Color.clear.hzRaisedHighlight(in: RoundedRectangle(cornerRadius: hz.radius.key)) }
         }
     }
 }
@@ -243,15 +246,16 @@ struct HzModelRow: View {
 /// Three dots, `value` filled (web `Meter`): the label xs subtle, 4 before 6pt dots 2 apart, filled muted ink, the
 /// rest the groove (neutral: the gradient is reserved for AI activity).
 struct HzModelMeter: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let label: String
     let value: Int
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        HStack(spacing: T.Space.s4) {
-            Text(label).hzFont(HzDesktopTextStyle(T.Typography.xs)).foregroundStyle(theme.colors.fgSubtle)
-                .hzExactWidth(HzDesktopTextStyle(T.Typography.xs).width(of: label))
-            HStack(spacing: T.Space.s2) {
+        HStack(spacing: hz(T.Space.s4)) {
+            Text(label).hzFont(HzDesktopTextStyle(hz.type.xs)).foregroundStyle(theme.colors.fgSubtle)
+                .hzExactWidth(HzDesktopTextStyle(hz.type.xs).width(of: label))
+            HStack(spacing: hz(T.Space.s2)) {
                 ForEach(1...3, id: \.self) { i in
                     Group {
                         if i <= value {
@@ -260,7 +264,7 @@ struct HzModelMeter: View {
                             Color.clear.hzBoxShadow([], fill: .gradient(theme.gradients.groove), in: Circle())
                         }
                     }
-                    .frame(width: 6, height: 6)
+                    .frame(width: hz(6), height: hz(6))
                 }
             }
         }

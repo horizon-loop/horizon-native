@@ -250,6 +250,95 @@ public struct HzDesktopGradients: Sendable {
     }
 }
 
+/// One UI scale's corner radii (web `--radius-hz-*`).
+public struct HzDesktopRadii: Sendable, Hashable {
+    public let chip: CGFloat
+    public let control: CGFloat
+    public let field: CGFloat
+    public let key: CGFloat
+    public let card: CGFloat
+    public let tray: CGFloat
+    public let window: CGFloat
+
+    /// Every token with its CSS name, in source order.
+    public var all: [(String, CGFloat)] {
+        [
+            ("chip", chip),
+            ("control", control),
+            ("field", field),
+            ("key", key),
+            ("card", card),
+            ("tray", tray),
+            ("window", window),
+        ]
+    }
+}
+
+/// One UI scale's type steps (web `--text-hz-*`).
+public struct HzDesktopTypeSteps: Sendable, Hashable {
+    public let xs: HzTextStep
+    public let sm: HzTextStep
+    public let base: HzTextStep
+    public let md: HzTextStep
+    public let lg: HzTextStep
+    public let xl: HzTextStep
+    public let xxl: HzTextStep
+
+    /// Every token with its CSS name, in source order.
+    public var all: [(String, HzTextStep)] {
+        [
+            ("xs", xs),
+            ("sm", sm),
+            ("base", base),
+            ("md", md),
+            ("lg", lg),
+            ("xl", xl),
+            ("2xl", xxl),
+        ]
+    }
+}
+
+/// One UI scale's control and row heights at one density (web `--spacing-hz-*`).
+public struct HzDesktopHeights: Sendable, Hashable {
+    public let controlSm: CGFloat
+    public let controlMd: CGFloat
+    public let controlLg: CGFloat
+    public let field: CGFloat
+    public let fieldLg: CGFloat
+    public let keySm: CGFloat
+    public let key: CGFloat
+    public let row: CGFloat
+    public let listRow: CGFloat
+    public let paletteRow: CGFloat
+
+    /// Every token with its CSS name, in source order.
+    public var all: [(String, CGFloat)] {
+        [
+            ("control-sm", controlSm),
+            ("control-md", controlMd),
+            ("control-lg", controlLg),
+            ("field", field),
+            ("field-lg", fieldLg),
+            ("key-sm", keySm),
+            ("key", key),
+            ("row", row),
+            ("list-row", listRow),
+            ("palette-row", paletteRow),
+        ]
+    }
+}
+
+/// One UI scale (web `HorizonProvider scale`, `[data-hz-scale]`): `unit` is its spacing unit over regular's (every
+/// padding, gap, margin and icon box scales by it), `trayPad` the tray and menu padding (web
+/// `--spacing-hz-tray-pad`), then its radii, type steps and control heights per density. Colours, shadows,
+/// gradients and motion are the same at every scale.
+public struct HzDesktopScaleTokens: Sendable, Hashable {
+    public let unit, trayPad: CGFloat
+    public let radius: HzDesktopRadii
+    public let type: HzDesktopTypeSteps
+    public let size, sizeCompact: HzDesktopHeights
+}
+
 /// One step of the type scale: font size and line height in points.
 public struct HzTextStep: Sendable, Hashable {
     public let size, lineHeight: CGFloat
@@ -717,7 +806,7 @@ public enum HzDesktopTokens {
         public static let fieldLg: CGFloat = 36
         public static let keySm: CGFloat = 26
         public static let key: CGFloat = 34
-        public static let row: CGFloat = 22
+        public static let row: CGFloat = 24
         public static let listRow: CGFloat = 30
         public static let paletteRow: CGFloat = 34
         public static let all: [(String, CGFloat)] = [("controlSm", controlSm), ("controlMd", controlMd), ("controlLg", controlLg), ("field", field), ("fieldLg", fieldLg), ("keySm", keySm), ("key", key), ("row", row), ("listRow", listRow), ("paletteRow", paletteRow)]
@@ -771,6 +860,29 @@ public enum HzDesktopTokens {
         public static let out = HzCubicBezier(x1: 0.23, y1: 1, x2: 0.32, y2: 1)
         public static let inOut = HzCubicBezier(x1: 0.77, y1: 0, x2: 0.175, y2: 1)
         public static let spring = HzCubicBezier(x1: 0.34, y1: 1.56, x2: 0.64, y2: 1)
+    }
+
+    /// The UI scales, web `[data-hz-scale]`: small (spacing unit 3.5px), regular (4px; the values above) and
+    /// large (4.5px).
+    public enum Scale {
+        public static let small = HzDesktopScaleTokens(
+            unit: 0.875, trayPad: 4,
+            radius: HzDesktopRadii(chip: 4, control: 6, field: 6, key: 6, card: 9, tray: 10, window: 10),
+            type: HzDesktopTypeSteps(xs: HzTextStep(size: 11, lineHeight: 14), sm: HzTextStep(size: 12, lineHeight: 16), base: HzTextStep(size: 13, lineHeight: 18), md: HzTextStep(size: 13, lineHeight: 18), lg: HzTextStep(size: 16, lineHeight: 22), xl: HzTextStep(size: 20, lineHeight: 26), xxl: HzTextStep(size: 26, lineHeight: 32)),
+            size: HzDesktopHeights(controlSm: 24, controlMd: 26, controlLg: 30, field: 28, fieldLg: 32, keySm: 26, key: 32, row: 24, listRow: 28, paletteRow: 32),
+            sizeCompact: HzDesktopHeights(controlSm: 24, controlMd: 24, controlLg: 28, field: 24, fieldLg: 28, keySm: 24, key: 28, row: 24, listRow: 24, paletteRow: 28))
+        public static let regular = HzDesktopScaleTokens(
+            unit: 1, trayPad: 8,
+            radius: HzDesktopRadii(chip: 6, control: 8, field: 8, key: 8, card: 12, tray: 16, window: 16),
+            type: HzDesktopTypeSteps(xs: HzTextStep(size: 11, lineHeight: 14), sm: HzTextStep(size: 12, lineHeight: 16), base: HzTextStep(size: 13, lineHeight: 18), md: HzTextStep(size: 14, lineHeight: 20), lg: HzTextStep(size: 16, lineHeight: 22), xl: HzTextStep(size: 20, lineHeight: 26), xxl: HzTextStep(size: 26, lineHeight: 32)),
+            size: HzDesktopHeights(controlSm: 26, controlMd: 30, controlLg: 36, field: 34, fieldLg: 40, keySm: 30, key: 40, row: 26, listRow: 36, paletteRow: 40),
+            sizeCompact: HzDesktopHeights(controlSm: 24, controlMd: 26, controlLg: 32, field: 30, fieldLg: 36, keySm: 26, key: 34, row: 24, listRow: 30, paletteRow: 34))
+        public static let large = HzDesktopScaleTokens(
+            unit: 1.125, trayPad: 8,
+            radius: HzDesktopRadii(chip: 7, control: 10, field: 10, key: 10, card: 14, tray: 18, window: 18),
+            type: HzDesktopTypeSteps(xs: HzTextStep(size: 12, lineHeight: 16), sm: HzTextStep(size: 13, lineHeight: 18), base: HzTextStep(size: 14, lineHeight: 20), md: HzTextStep(size: 15, lineHeight: 22), lg: HzTextStep(size: 16, lineHeight: 22), xl: HzTextStep(size: 20, lineHeight: 26), xxl: HzTextStep(size: 26, lineHeight: 32)),
+            size: HzDesktopHeights(controlSm: 30, controlMd: 34, controlLg: 40, field: 38, fieldLg: 44, keySm: 34, key: 44, row: 30, listRow: 40, paletteRow: 44),
+            sizeCompact: HzDesktopHeights(controlSm: 26, controlMd: 30, controlLg: 36, field: 34, fieldLg: 40, keySm: 30, key: 40, row: 26, listRow: 34, paletteRow: 40))
     }
 }
 #endif

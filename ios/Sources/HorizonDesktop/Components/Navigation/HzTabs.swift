@@ -54,6 +54,7 @@ extension EnvironmentValues {
 /// Left/Right move to the previous/next enabled tab and select it, Home/End the first/last (Radix automatic
 /// activation), with the focus ring on the selected tab; Delete or Backspace close a closable tab.
 public struct HzTabs<Panels: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let items: [HzTabItem]
     @Binding var selection: String
     let variant: HzTabsVariant
@@ -84,7 +85,7 @@ public struct HzTabs<Panels: View>: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s12) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
             list
             panels
         }
@@ -93,7 +94,7 @@ public struct HzTabs<Panels: View>: View {
 
     @ViewBuilder private var list: some View {
         let tabs = HStack(alignment: variant == .pill ? .center : .bottom,
-                          spacing: variant == .pill ? T.Space.s2 : T.Space.s4) {
+                          spacing: variant == .pill ? hz(T.Space.s2) : hz(T.Space.s4)) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                 tab(item, index: index)
             }
@@ -102,7 +103,7 @@ public struct HzTabs<Panels: View>: View {
         Group {
             if variant == .pill {
                 tabs
-                    .padding(3) // web: p-[3px], the well around the keycaps
+                    .padding(hz(3)) // web: p-[3px], the well around the keycaps
                     .hzWell(in: Capsule())
                     .hzAuditTag("tabs.list", radius: .infinity)
             } else {
@@ -134,32 +135,32 @@ public struct HzTabs<Panels: View>: View {
 
     private var height: CGFloat {
         switch (variant, size) {
-        case (.pill, .sm): return 24
-        case (.pill, .md): return 28
-        case (.underline, .sm): return 32
-        case (.underline, .md): return 36
+        case (.pill, .sm): return hz(24)
+        case (.pill, .md): return hz(28)
+        case (.underline, .sm): return hz(32)
+        case (.underline, .md): return hz(36)
         }
     }
 
-    private var radius: CGFloat { variant == .pill ? height / 2 : T.Radius.chip }
+    private var radius: CGFloat { variant == .pill ? height / 2 : hz.radius.chip }
 
     @ViewBuilder private func tab(_ item: HzTabItem, index: Int) -> some View {
         let active = item.value == selection
         let shape = RoundedRectangle(cornerRadius: radius)
-        let inset = size == .sm ? T.Space.s10 : T.Space.s12
+        let inset = size == .sm ? hz(T.Space.s10) : hz(T.Space.s12)
         HStack(spacing: 0) {
             HzPressable(focusable: false, action: { select(item) }) { interaction in
-                HStack(spacing: T.Space.s6) {
+                HStack(spacing: hz(T.Space.s6)) {
                     if let icon = item.icon { HzIconView(icon, size: 14) }
                     Text(item.label)
-                        .hzFont(HzDesktopTextStyle(size == .sm ? T.Typography.sm : T.Typography.base,
+                        .hzFont(HzDesktopTextStyle(size == .sm ? hz.type.sm : hz.type.base,
                                                    weight: T.Typography.Weight.medium))
                         .lineLimit(1)
                     if let count = item.count { HzTabCounter(count: count) }
                 }
                 .hzAuditTag("tabs.tab.\(index).content")
                 .padding(.leading, inset)
-                .padding(.trailing, item.isClosable ? T.Space.s6 : inset)
+                .padding(.trailing, item.isClosable ? hz(T.Space.s6) : inset)
                 .frame(height: height)
                 .foregroundStyle(active || interaction.isHovered ? theme.colors.fg : theme.colors.fgMuted)
                 .background(alignment: .bottom) { if active { indicator } }
@@ -181,7 +182,7 @@ public struct HzTabs<Panels: View>: View {
             Color.clear.hzRaisedHighlight(in: Capsule())
                 .matchedGeometryEffect(id: "indicator", in: slide)
         } else {
-            Capsule().fill(theme.colors.fg).frame(height: 2)
+            Capsule().fill(theme.colors.fg).frame(height: hz(2))
                 .matchedGeometryEffect(id: "indicator", in: slide)
         }
     }
@@ -190,11 +191,11 @@ public struct HzTabs<Panels: View>: View {
         HzPressable(focusable: false, action: { onClose?(item.value) }) { interaction in
             HzIconView(.close, size: 12)
                 .foregroundStyle(interaction.isHovered ? theme.colors.fg : theme.colors.fgSubtle)
-                .frame(width: 16, height: 16)
+                .frame(width: hz(16), height: hz(16))
                 .background(Circle().fill(interaction.isHovered ? theme.colors.hover2 : .clear))
         }
-        .padding(.leading, -T.Space.s4) // web: -ml-1, tucked into the tab's 6 trailing padding
-        .padding(.trailing, T.Space.s4)
+        .padding(.leading, -hz(T.Space.s4)) // web: -ml-1, tucked into the tab's 6 trailing padding
+        .padding(.trailing, hz(T.Space.s4))
         .accessibilityLabel("Close \(item.label)")
     }
 
@@ -263,16 +264,25 @@ public struct HzTabPanel<Content: View>: View {
     }
 }
 
-extension HzTabPanel where Content == HzWrappedText {
+extension HzTabPanel where Content == HzTabPanelText {
     /// A panel of text md.
     public init(_ value: String, text: String) {
-        self.init(value) { HzWrappedText(text, style: HzDesktopTextStyle(T.Typography.md)) }
+        self.init(value) { HzTabPanelText(text: text) }
     }
+}
+
+/// A tab panel's text: md, wrapping.
+public struct HzTabPanelText: View {
+    let text: String
+    @Environment(\.hzDesktopMetrics) private var hz
+
+    public var body: some View { HzWrappedText(text, style: HzDesktopTextStyle(hz.type.md)) }
 }
 
 /// The tab count bubble (web `Counter`, neutral): 16 tall, at least 16 wide, 4 sideways, 10pt semibold, muted on
 /// the hover-2 tint, a pill.
 struct HzTabCounter: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let count: Int
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -284,8 +294,8 @@ struct HzTabCounter: View {
             .font(HzFontRegistry.font(postScriptName: style.postScriptName, size: style.size, features: ["tnum"]))
             .hzFont(style)
             .foregroundStyle(theme.colors.fgMuted)
-            .padding(.horizontal, T.Space.s4)
-            .frame(minWidth: 16, minHeight: 16, maxHeight: 16)
+            .padding(.horizontal, hz(T.Space.s4))
+            .frame(minWidth: hz(16), minHeight: hz(16), maxHeight: hz(16))
             .background(Capsule().fill(theme.colors.hover2))
     }
 }

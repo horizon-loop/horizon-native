@@ -245,7 +245,7 @@ fun HzWorkflowGraph(
     val tabId = roving.focusId?.takeIf { it in visual } ?: visual.firstOrNull()
     HzRovingEffect(roving)
     val vertical = direction == HzFlowDirection.Vertical
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     val dash = if (HzTheme.reducedMotion) {
         0f
     } else {
@@ -339,8 +339,8 @@ fun HzWorkflowGraph(
                                 val p = m.measure(cons.copy(minWidth = 0, minHeight = 0))
                                 layout(0, 0) { p.place((at.x.dp.toPx() - p.width / 2f).roundToInt(), (at.y.dp.toPx() - p.height / 2f).roundToInt()) }
                             }
-                            .background(c.surface, RoundedCornerShape(HzDesktopTokens.Radius.chip))
-                            .border(1.dp, c.line, RoundedCornerShape(HzDesktopTokens.Radius.chip))
+                            .background(c.surface, RoundedCornerShape(HzTheme.radius.chip))
+                            .border(1.dp, c.line, RoundedCornerShape(HzTheme.radius.chip))
                             .padding(horizontal = 6.dp),
                     ) { HzText(e.edge.label.orEmpty(), step = HzType.xs, color = c.fgMuted, maxLines = 1) }
                 }
@@ -362,7 +362,7 @@ fun HzWorkflowGraph(
 @Composable
 private fun FlowNodeCard(node: HzFlowNode, modifier: Modifier, tabStop: Boolean, roving: HzRoving, next: List<String>, onClick: () -> Unit) {
     val c = HzTheme.colors
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     val source = remember { MutableInteractionSource() }
     val look = hzLook(source)
     val (chipBg, chipFg) = when (node.kind) {
@@ -396,7 +396,7 @@ private fun FlowNodeCard(node: HzFlowNode, modifier: Modifier, tabStop: Boolean,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(32.dp).background(chipBg, RoundedCornerShape(HzDesktopTokens.Radius.key)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(32.dp).background(chipBg, RoundedCornerShape(HzTheme.radius.key)), contentAlignment = Alignment.Center) {
             HzIcon(node.kind.icon(), size = 16.dp, color = chipFg)
         }
         Column(Modifier.weight(1f)) {

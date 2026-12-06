@@ -12,6 +12,7 @@ public enum HzPopoverArrowPosition: Sendable, Equatable {
 /// a web `className="p-1.5"` makes it 6), `width` wide (nil: its content's width); with `arrow` a 14 × 7 pointer in
 /// the overlay colour on the edge facing the trigger at `arrowPosition`. Use `.hzPopover` to anchor it to a trigger.
 public struct HzPopoverPanel<Content: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let width: CGFloat?
     let padding: CGFloat
     let arrow: HzOverlayPlacement.Side?
@@ -31,12 +32,12 @@ public struct HzPopoverPanel<Content: View>: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.card)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card)
         content
             .hzAuditTag("popover.content")
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(padding)
-            .frame(width: width)
+            .padding(hz(padding))
+            .frame(width: width.map { hz($0) })
             .foregroundStyle(theme.colors.fg)
             .hzBoxShadow(theme.shadows.elevation3, fill: .color(theme.colors.overlay), in: shape)
             .overlay(alignment: arrowAlignment) {
@@ -47,7 +48,7 @@ public struct HzPopoverPanel<Content: View>: View {
                         .offset(arrowShift)
                 }
             }
-            .hzAuditTag("popover", radius: T.Radius.card)
+            .hzAuditTag("popover", radius: hz.radius.card)
     }
 
     /// Where the arrow sits on the panel: the edge facing the trigger; its middle, start or end.

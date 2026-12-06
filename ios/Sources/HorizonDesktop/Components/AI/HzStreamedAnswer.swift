@@ -19,6 +19,7 @@ public struct HzAnswerSource: Identifiable, Sendable, Equatable {
 /// plain text) with the AI caret after it while `streaming` (blinking until the first token), the tail of the text
 /// fading in; once done, numbered source chips and follow-up buttons, 12 apart.
 public struct HzStreamedAnswer: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let content: String
     let streaming: Bool
     let markdown: Bool
@@ -46,22 +47,22 @@ public struct HzStreamedAnswer: View {
 
     public var body: some View {
         let caret = Self.caret(content: content, streaming: streaming)
-        VStack(alignment: .leading, spacing: T.Space.s12) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
             if markdown {
                 HzMarkdown(content, streaming: streaming, caret: caret, onCopyCode: onCopyCode)
             } else {
                 plain(caret: caret)
             }
             if !streaming && !sources.isEmpty {
-                HzChipFlow(spacing: T.Space.s6) {
+                HzChipFlow(spacing: hz(T.Space.s6)) {
                     ForEach(sources) { source in
-                        HzSourceChip(url: source.url, horizontalPadding: T.Space.s8) {
+                        HzSourceChip(url: source.url, horizontalPadding: hz(T.Space.s8)) {
                             Text(source.id)
-                                .hzFont(HzDesktopTextStyle(T.Typography.xs, weight: T.Typography.Weight.medium))
+                                .hzFont(HzDesktopTextStyle(hz.type.xs, weight: T.Typography.Weight.medium))
                                 .foregroundStyle(theme.colors.fgMuted)
-                                .frame(width: 16, height: 16)
+                                .frame(width: hz(16), height: hz(16))
                                 .background(Circle().fill(theme.colors.inset))
-                            Text(source.title).hzFont(HzDesktopTextStyle(T.Typography.sm)).lineLimit(1)
+                            Text(source.title).hzFont(HzDesktopTextStyle(hz.type.sm)).lineLimit(1)
                                 .truncationMode(.tail)
                         }
                     }
@@ -70,7 +71,7 @@ public struct HzStreamedAnswer: View {
                 .accessibilityLabel("Sources")
             }
             if !streaming && !followUps.isEmpty {
-                HzChipFlow(spacing: T.Space.s6) {
+                HzChipFlow(spacing: hz(T.Space.s6)) {
                     ForEach(followUps, id: \.self) { question in
                         HzButton(question, size: .sm) { onFollowUp?(question) }
                     }

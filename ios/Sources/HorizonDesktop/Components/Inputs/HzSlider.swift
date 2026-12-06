@@ -17,6 +17,7 @@ public enum HzSliderTone: String, Sendable, CaseIterable {
 /// 10 steps), Page Up / Down step 10, Home / End jump to the ends; range thumbs never cross. Disabled through
 /// `.disabled(_:)`; `state` shows hover, or the bubble for `focused` / `pressed`.
 public struct HzSlider: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     @Binding var values: [Double]
     let range: ClosedRange<Double>
     let step: Double
@@ -36,6 +37,8 @@ public struct HzSlider: View {
 
     static let thumbSize: CGFloat = 14
     static let height: CGFloat = 16
+    private var thumbSide: CGFloat { hz(Self.thumbSize) }
+    private var trackHeight: CGFloat { hz(Self.height) }
 
     public init(values: Binding<[Double]>, in range: ClosedRange<Double> = 0...2, step: Double = 0.1,
                 showValue: Bool = true, valueMinWidth: CGFloat = 32, format: @escaping (Double) -> String = HzSlider.oneDecimal,
@@ -71,22 +74,22 @@ public struct HzSlider: View {
     }
 
     public var body: some View {
-        HStack(spacing: T.Space.s12) {
+        HStack(spacing: hz(T.Space.s12)) {
             GeometryReader { proxy in
                 track(width: proxy.size.width)
             }
-            .frame(height: Self.height)
+            .frame(height: trackHeight)
             .frame(minWidth: 0, maxWidth: .infinity)
             if showValue {
                 Text(values.map(format).joined(separator: " – "))
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm, family: .mono))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm, family: .mono))
                     .foregroundStyle(theme.colors.fgMuted)
                     .monospacedDigit()
                     .fixedSize()
-                    .frame(minWidth: valueMinWidth, alignment: .trailing)
+                    .frame(minWidth: hz(valueMinWidth), alignment: .trailing)
             }
         }
-        .frame(minWidth: 160) // web: min-w-40
+        .frame(minWidth: hz(160)) // web: min-w-40
         .hzDisabledLook(!enabled)
     }
 
@@ -95,24 +98,24 @@ public struct HzSlider: View {
         let hi = fraction(values.max() ?? 0)
         let rangeFill: HzFill = tone == .ai ? .gradient(theme.aiGradient) : .color(theme.colors.accent)
         return ZStack(alignment: .topLeading) {
-            Color.clear.frame(width: w, height: 4)
+            Color.clear.frame(width: w, height: hz(4))
                 .hzBoxShadow(theme.shadows.well, fill: .color(theme.colors.well), in: Capsule())
-                .offset(y: (Self.height - 4) / 2)
-            Color.clear.frame(width: max(0, (hi - lo) * w), height: 4)
+                .offset(y: (trackHeight - hz(4)) / 2)
+            Color.clear.frame(width: max(0, (hi - lo) * w), height: hz(4))
                 .hzBoxShadow([], fill: rangeFill, in: Capsule())
-                .offset(x: lo * w, y: (Self.height - 4) / 2)
+                .offset(x: lo * w, y: (trackHeight - hz(4)) / 2)
             ForEach(marks, id: \.self) { mark in
-                Circle().fill(theme.colors.lineStrong).frame(width: 4, height: 4)
-                    .offset(x: fraction(mark) * w - 2, y: (Self.height - 4) / 2)
+                Circle().fill(theme.colors.lineStrong).frame(width: hz(4), height: hz(4))
+                    .offset(x: fraction(mark) * w - hz(2), y: (trackHeight - hz(4)) / 2)
             }
             ForEach(values.indices, id: \.self) { i in
                 // Radix keeps the thumb inside the track: its centre runs from half a thumb to width − half a thumb.
                 thumb(i)
-                    .offset(x: Self.thumbSize / 2 + fraction(values[i]) * (w - Self.thumbSize) - Self.thumbSize / 2,
-                            y: (Self.height - Self.thumbSize) / 2)
+                    .offset(x: thumbSide / 2 + fraction(values[i]) * (w - thumbSide) - thumbSide / 2,
+                            y: (trackHeight - thumbSide) / 2)
             }
         }
-        .frame(width: w, height: Self.height, alignment: .topLeading)
+        .frame(width: w, height: trackHeight, alignment: .topLeading)
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 0)
             .onChanged { drag in
@@ -132,20 +135,20 @@ public struct HzSlider: View {
         let keyboard = focusedThumb == i
         let bubble = dragging == i || keyboard || state == .focused || state == .pressed
         return Color.clear
-            .frame(width: Self.thumbSize, height: Self.thumbSize)
+            .frame(width: thumbSide, height: thumbSide)
             .hzBoxShadow(theme.shadows.thumb, fill: .gradient(theme.gradients.thumb), in: Circle())
             .hzFocusRing(keyboard || state == .focused, in: Circle())
             .overlay(alignment: .bottom) {
                 if bubble {
                     Text(format(values[i]))
-                        .hzFont(HzDesktopTextStyle(T.Typography.xs))
+                        .hzFont(HzDesktopTextStyle(hz.type.xs))
                         .foregroundStyle(theme.colors.onInk)
-                        .padding(.horizontal, T.Space.s6)
-                        .padding(.vertical, T.Space.s2)
+                        .padding(.horizontal, hz(T.Space.s6))
+                        .padding(.vertical, hz(T.Space.s2))
                         .hzBoxShadow(theme.shadows.elevation2, fill: theme.inkFill,
-                                     in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                                     in: RoundedRectangle(cornerRadius: hz.radius.chip))
                         .fixedSize()
-                        .offset(y: -(Self.thumbSize + T.Space.s6))
+                        .offset(y: -(thumbSide + hz(T.Space.s6)))
                         .allowsHitTesting(false)
                 }
             }

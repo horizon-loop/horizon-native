@@ -49,6 +49,7 @@ extension HzDesktopTextStyle {
 /// `tone` or the sign's tone (up success, down danger, zero neutral with no arrow). The AI tone colours the arrow
 /// with the AI hue and keeps the text ink.
 public struct HzDeltaPill: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let value: String?
     let delta: Double
     let tone: HzTone?
@@ -63,15 +64,15 @@ public struct HzDeltaPill: View {
     public var body: some View {
         let direction = HzDeltaDirection(delta)
         let shown = tone ?? direction.tone
-        let style = HzDesktopTextStyle(T.Typography.xs, weight: T.Typography.Weight.medium)
-        HStack(spacing: T.Space.s6) {
+        let style = HzDesktopTextStyle(hz.type.xs, weight: T.Typography.Weight.medium)
+        HStack(spacing: hz(T.Space.s6)) {
             if let value, !value.isEmpty {
                 Text(value)
-                    .font(HzDesktopTextStyle(T.Typography.xs, family: .mono).tabularFont)
-                    .hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono))
+                    .font(HzDesktopTextStyle(hz.type.xs, family: .mono).tabularFont)
+                    .hzFont(HzDesktopTextStyle(hz.type.xs, family: .mono))
                     .foregroundStyle(theme.colors.fg)
             }
-            HStack(spacing: T.Space.s2) {
+            HStack(spacing: hz(T.Space.s2)) {
                 if let icon = direction.icon {
                     HzIconView(icon, size: 12)
                         .foregroundStyle(tone == .ai ? HzTone.ai.glyph(theme.colors) : shown.foreground(theme.colors))
@@ -83,8 +84,8 @@ public struct HzDeltaPill: View {
         }
         .lineLimit(1)
         .fixedSize()
-        .padding(.horizontal, T.Space.s8)
-        .frame(height: 20) // web: h-5
+        .padding(.horizontal, hz(T.Space.s8))
+        .frame(height: hz(20)) // web: h-5
         .background(Capsule().fill(theme.colors.hover))
         .hzAuditTag("delta", radius: 10)
         .accessibilityElement(children: .ignore)

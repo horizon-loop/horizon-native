@@ -18,6 +18,7 @@ public enum HzSwitchSize: String, Sendable, CaseIterable {
 /// switch to 110 %). The key sits 2 inside the track. Pressed shrinks it to 90 %; keyboard focus draws the focus ring.
 /// The md label follows 8 away; a click on the row, Space or Return toggles.
 public struct HzSwitch: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let title: String?
     @Binding var isOn: Bool
     let size: HzSwitchSize
@@ -33,10 +34,10 @@ public struct HzSwitch: View {
 
     public var body: some View {
         HzPressable(state: state, action: { isOn.toggle() }) { interaction in
-            HStack(spacing: T.Space.s8) {
+            HStack(spacing: hz(T.Space.s8)) {
                 track(interaction)
                 if let title {
-                    Text(title).hzFont(HzDesktopTextStyle(T.Typography.md)).foregroundStyle(theme.colors.fg)
+                    Text(title).hzFont(HzDesktopTextStyle(hz.type.md)).foregroundStyle(theme.colors.fg)
                 }
             }
             .hzDisabledLook(!interaction.isEnabled)
@@ -52,18 +53,18 @@ public struct HzSwitch: View {
             : [theme.ring(theme.colors.lineStrong)] + theme.shadows.well
         let well = interaction.isHovered ? theme.colors.well.hzMix(theme.colors.fg, selfShare: 0.88) : theme.colors.well
         let fill: HzFill = isOn ? theme.accentFill.hzBrightness(k) : .color(well)
-        let travel = size.track.width - size.thumbWidth - 2 * T.Space.s2
+        let travel = hz(size.track.width) - hz(size.thumbWidth) - 2 * hz(T.Space.s2)
         return Color.clear
-            .frame(width: size.thumbWidth, height: size.thumb)
+            .frame(width: hz(size.thumbWidth), height: hz(size.thumb))
             .hzBoxShadow(theme.shadows.thumb.hzBrightness(k), fill: theme.gradients.thumb.hzFill.hzBrightness(k),
                          in: Capsule())
             .overlay(HzSwitchGrip())
-            .hzAuditTag("switch.thumb", radius: size.thumb / 2)
+            .hzAuditTag("switch.thumb", radius: hz(size.thumb) / 2)
             .offset(x: isOn ? travel : 0)
-            .padding(T.Space.s2)
-            .frame(width: size.track.width, height: size.track.height, alignment: .leading)
+            .padding(hz(T.Space.s2))
+            .frame(width: hz(size.track.width), height: hz(size.track.height), alignment: .leading)
             .hzBoxShadow(shadows, fill: fill, in: shape)
-            .hzAuditTag("switch.track", radius: size.track.height / 2)
+            .hzAuditTag("switch.track", radius: hz(size.track.height) / 2)
             .hzFocusRing(interaction.isFocused, in: shape)
             .scaleEffect(interaction.isPressed ? 0.9 : 1)
             .animation(.timingCurve(0.34, 1.56, 0.64, 1, duration: T.Motion.d3), value: isOn)

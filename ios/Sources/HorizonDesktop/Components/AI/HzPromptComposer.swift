@@ -23,6 +23,7 @@ public enum HzPromptComposerVariant: String, Sendable, CaseIterable { case round
 /// chip hands focus to the next chip, else the previous one, else the text. `state: .focused` draws the focused
 /// look statically (mocks, docs).
 public struct HzPromptComposer<ContextMeter: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     @Binding var text: String
     @Binding var attachments: [HzAttachment]
     @Binding var model: String
@@ -141,10 +142,10 @@ public struct HzPromptComposer<ContextMeter: View>: View {
     public var body: some View {
         let current = logic
         let pill = variant == .pill
-        let shape = pill ? AnyInsettableShape(Capsule()) : AnyInsettableShape(RoundedRectangle(cornerRadius: T.Radius.tray))
+        let shape = pill ? AnyInsettableShape(Capsule()) : AnyInsettableShape(RoundedRectangle(cornerRadius: hz.radius.tray))
         let glow = isFocusedLook || busy
-        VStack(alignment: .leading, spacing: T.Space.s8) {
-            if pill && !attachments.isEmpty { chips.padding(.horizontal, T.Space.s8) }
+        VStack(alignment: .leading, spacing: hz(T.Space.s8)) {
+            if pill && !attachments.isEmpty { chips.padding(.horizontal, hz(T.Space.s8)) }
             Group {
                 if pill { pillRow } else { roundedTray }
             }
@@ -159,11 +160,11 @@ public struct HzPromptComposer<ContextMeter: View>: View {
                          in: shape)
             .overlay { Color.clear.hzAIRing(glow, in: shape).padding(1) }
             .hzRingPulse(busy, color: theme.colors.ai2)
-            .hzAuditTag("composer", radius: pill ? .infinity : T.Radius.tray)
+            .hzAuditTag("composer", radius: pill ? .infinity : hz.radius.tray)
             .hzDisabledLook(!enabled)
             .animation(.timingCurve(0.23, 1, 0.32, 1, duration: T.Motion.d1), value: glow)
             .hzOverlay(id: "composer:\(popupID)", isPresented: .constant(current.isOpen),
-                       placement: HzOverlayPlacement(.anchored(side: .top, align: .start), offset: T.Space.s8),
+                       placement: HzOverlayPlacement(.anchored(side: .top, align: .start), offset: hz(T.Space.s8)),
                        modality: .attached) {
                 HzComposerPopup(logic: current, choose: { index in
                     update { $0.choose(index) }
@@ -181,32 +182,32 @@ public struct HzPromptComposer<ContextMeter: View>: View {
     }
 
     private var roundedTray: some View {
-        VStack(alignment: .leading, spacing: T.Space.s10) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s10)) {
             if !attachments.isEmpty { chips }
             textArea
-                .padding(.vertical, T.Space.s10)
-                .padding(.horizontal, T.Space.s12)
+                .padding(.vertical, hz(T.Space.s10))
+                .padding(.horizontal, hz(T.Space.s12))
                 .hzAuditTag("composer.well.content")
-                .hzWell(in: RoundedRectangle(cornerRadius: T.Radius.card))
+                .hzWell(in: RoundedRectangle(cornerRadius: hz.radius.card))
                 .contentShape(Rectangle())
                 .onTapGesture { if enabled { textFocused = true } }
-                .hzAuditTag("composer.well", radius: T.Radius.card)
-            HStack(spacing: T.Space.s4) {
+                .hzAuditTag("composer.well", radius: hz.radius.card)
+            HStack(spacing: hz(T.Space.s4)) {
                 attachButtons
                 picker
                 contextMeter
                 Group {
                     if busy {
                         HzComposerWorking(text: "\(assistantName) is working…")
-                    } else if trayFrame.width > 0 && trayFrame.width - 2 - 2 * T.Space.s12 <= 416 {
+                    } else if trayFrame.width > 0 && trayFrame.width - 2 - 2 * hz(T.Space.s12) <= 416 {
                         // web: hidden while the tray's content box is at most 26rem (`@max-[26rem]:hidden`); its
                         // flexible wrapper stays.
                         Color.clear.frame(height: 0)
                     } else {
                         Text(Self.hint)
-                            .hzFont(HzDesktopTextStyle(T.Typography.xs))
+                            .hzFont(HzDesktopTextStyle(hz.type.xs))
                             .foregroundStyle(theme.colors.fgSubtle)
-                            .hzExactWidth(HzDesktopTextStyle(T.Typography.xs).width(of: Self.hint))
+                            .hzExactWidth(HzDesktopTextStyle(hz.type.xs).width(of: Self.hint))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -216,17 +217,17 @@ public struct HzPromptComposer<ContextMeter: View>: View {
             .hzAuditTag("composer.toolbar")
         }
         .hzAuditTag("composer.content")
-        .padding(T.Space.s12)
+        .padding(hz(T.Space.s12))
     }
 
     private var pillRow: some View {
-        HStack(alignment: .bottom, spacing: T.Space.s4) {
+        HStack(alignment: .bottom, spacing: hz(T.Space.s4)) {
             HStack(spacing: 0) { attachButtons }
             textArea
-                .padding(.horizontal, T.Space.s4)
+                .padding(.horizontal, hz(T.Space.s4))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(maxHeight: .infinity, alignment: .center)
-            HStack(spacing: T.Space.s2) {
+            HStack(spacing: hz(T.Space.s2)) {
                 picker
                 contextMeter
                 sendButton
@@ -234,12 +235,12 @@ public struct HzPromptComposer<ContextMeter: View>: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .hzAuditTag("composer.content")
-        .padding(.horizontal, T.Space.s8)
-        .padding(.vertical, T.Space.s6)
+        .padding(.horizontal, hz(T.Space.s8))
+        .padding(.vertical, hz(T.Space.s6))
     }
 
     private var chips: some View {
-        HzComposerFlow(spacing: T.Space.s6) {
+        HzComposerFlow(spacing: hz(T.Space.s6)) {
             ForEach(attachments) { attachment in
                 HzComposerChip(attachment: attachment, isDisabled: !enabled, focusRequest: $chipFocus) {
                     remove(attachment.id)
@@ -333,6 +334,7 @@ private struct HzComposerChip: View {
 /// 8 inside) as wide as the composer, at most 256 tall (then it scrolls), 36 rows (10 sideways, 8 between parts)
 /// whose active one is raised.
 private struct HzComposerPopup: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let logic: HzPromptComposerLogic
     let choose: (Int) -> Void
     let hover: (Int) -> Void
@@ -347,7 +349,7 @@ private struct HzComposerPopup: View {
     var body: some View {
         let count = logic.itemCount
         let natural = CGFloat(count) * sizes.listRow
-        let maxContent: CGFloat = 256 - 2 * T.Space.s8 // web: max-h-64
+        let maxContent: CGFloat = 256 - 2 * hz(T.Space.s8) // web: max-h-64
         Group {
             if natural > maxContent {
                 ScrollViewReader { proxy in
@@ -359,10 +361,10 @@ private struct HzComposerPopup: View {
                 rows
             }
         }
-        .padding(T.Space.s8)
+        .padding(hz(T.Space.s8))
         .frame(width: anchorSize.width > 0 ? anchorSize.width : nil)
-        .hzTray(in: RoundedRectangle(cornerRadius: T.Radius.tray))
-        .hzAuditTag("composer.popup", radius: T.Radius.tray)
+        .hzTray(in: RoundedRectangle(cornerRadius: hz.radius.tray))
+        .hzAuditTag("composer.popup", radius: hz.radius.tray)
         .background(GeometryReader { proxy in
             let global = proxy.frame(in: .global)
             Color.clear.onAppear { frame(global) }.onChange(of: global) { _, new in frame(new) }
@@ -378,11 +380,11 @@ private struct HzComposerPopup: View {
                     row(index) {
                         HzIconView(command.icon ?? .slash, size: 16).foregroundStyle(theme.colors.fgSubtle)
                         Text("/\(command.name)")
-                            .hzFont(HzDesktopTextStyle(T.Typography.base, family: .mono))
+                            .hzFont(HzDesktopTextStyle(hz.type.base, family: .mono))
                             .foregroundStyle(theme.colors.fg)
                             .fixedSize()
                         Text(command.description)
-                            .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                            .hzFont(HzDesktopTextStyle(hz.type.sm))
                             .foregroundStyle(theme.colors.fgMuted)
                             .lineLimit(1)
                             .truncationMode(.tail)
@@ -394,14 +396,14 @@ private struct HzComposerPopup: View {
                     row(index) {
                         HzFileIcon(mention.kind ?? HzFileKind.from(name: mention.label))
                         Text(mention.label)
-                            .hzFont(HzDesktopTextStyle(T.Typography.md))
+                            .hzFont(HzDesktopTextStyle(hz.type.md))
                             .foregroundStyle(theme.colors.fg)
                             .lineLimit(1)
                             .truncationMode(.tail)
                         Spacer(minLength: 0)
                         if let detail = mention.detail {
                             Text(detail)
-                                .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                                .hzFont(HzDesktopTextStyle(hz.type.sm))
                                 .foregroundStyle(theme.colors.fgSubtle)
                                 .fixedSize()
                         }
@@ -413,19 +415,19 @@ private struct HzComposerPopup: View {
     }
 
     private func row<Content: View>(_ index: Int, @ViewBuilder content: () -> Content) -> some View {
-        HStack(spacing: T.Space.s8) { content() }
+        HStack(spacing: hz(T.Space.s8)) { content() }
             .hzAuditTag("composer.popup.row.\(index).content")
-            .padding(.horizontal, T.Space.s10)
+            .padding(.horizontal, hz(T.Space.s10))
             .frame(height: sizes.listRow)
             .background {
                 if index == logic.nav.active {
-                    Color.clear.hzRaisedHighlight(in: RoundedRectangle(cornerRadius: T.Radius.key))
+                    Color.clear.hzRaisedHighlight(in: RoundedRectangle(cornerRadius: hz.radius.key))
                 }
             }
             .contentShape(Rectangle())
             .onHover { if $0 { hover(index) } }
             .onTapGesture { choose(index) }
-            .hzAuditTag("composer.popup.row.\(index)", radius: T.Radius.key)
+            .hzAuditTag("composer.popup.row.\(index)", radius: hz.radius.key)
             .id(index)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(index == logic.nav.active ? [.isButton, .isSelected] : .isButton)
@@ -462,6 +464,7 @@ final class HzComposerClickWatch {
 /// "Apollo is working…" in the AI shimmer (web `hz-ai-shimmer`, sm): a sweep from muted ink through the AI text
 /// colours, at rest (reduced motion, stills) the gradient's start.
 private struct HzComposerWorking: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let text: String
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -472,7 +475,7 @@ private struct HzComposerWorking: View {
         let gradient = Gradient(stops: [.init(color: c.fgMuted, location: 0), .init(color: c.aiText1, location: 0.35),
                                         .init(color: c.aiText2, location: 0.5), .init(color: c.aiText3, location: 0.65),
                                         .init(color: c.fgMuted, location: 1)])
-        let label = Text(text).hzFont(HzDesktopTextStyle(T.Typography.sm)).lineLimit(1).truncationMode(.tail)
+        let label = Text(text).hzFont(HzDesktopTextStyle(hz.type.sm)).lineLimit(1).truncationMode(.tail)
         if reduceMotion || isStatic {
             label.foregroundStyle(c.fgMuted)
         } else {

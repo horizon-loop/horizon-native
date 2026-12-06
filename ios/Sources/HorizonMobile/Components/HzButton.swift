@@ -14,6 +14,7 @@ public enum HzButtonSize: Sendable {
 
 /// A pill button: primary (ink), secondary (raised), ghost, danger, accent, ai (gradient). Optional leading icon.
 public struct HzButton: View {
+    @Environment(\.hzMetrics) private var hz
     let title: String
     let variant: HzButtonVariant
     let size: HzButtonSize
@@ -36,10 +37,10 @@ public struct HzButton: View {
         Button(action: action) {
             HStack(spacing: size == .regular ? 8 : 6) {
                 if let icon {
-                    HzIconView(icon, size: size == .regular ? HzTokens.Size.iconSmall : HzTokens.Size.iconXSmall)
+                    HzIconView(icon, size: size == .regular ? hz.size.iconSmall : hz.size.iconXSmall)
                 }
                 Text(title)
-                    .hzFont(size == .regular ? HzTokens.Typography.headline : HzTokens.Typography.buttonSmall)
+                    .hzFont(size == .regular ? hz.type.headline : hz.type.buttonSmall)
                     .lineLimit(1)
             }
             .hzAuditTag("button.content")
@@ -47,9 +48,9 @@ public struct HzButton: View {
             // Full-width buttons share a bar with a sibling: 12 keeps long labels off the ends.
             .padding(.horizontal, fullWidth ? 12 : (size == .regular ? 24 : 16))
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .frame(height: size == .regular ? HzTokens.Size.button : HzTokens.Size.buttonSmall)
+            .frame(height: size == .regular ? hz.size.button : hz.size.buttonSmall)
             .background { if let depth { HzDepthPaint(depth: depth, shape: Capsule()) } }
-            .hzAuditTag("button", radius: HzTokens.Radius.pill)
+            .hzAuditTag("button", radius: hz.radius.pill)
         }
         .buttonStyle(HzPressStyle(shape: Capsule()))
     }
@@ -76,16 +77,17 @@ public struct HzButton: View {
 
 /// A 44pt round icon button: ghost, or raised when `isOn`. `variant` paints a filled circle instead (send).
 public struct HzIconButton: View {
+    @Environment(\.hzMetrics) private var hz
     let icon: HzIcon
     let label: String
     let isOn: Bool
     let fill: HzButtonVariant?
-    let iconSize: CGFloat
+    let iconSize: CGFloat?
     let action: () -> Void
     @Environment(\.hzTheme) private var theme
 
     public init(_ icon: HzIcon, label: String, isOn: Bool = false, fill: HzButtonVariant? = nil,
-                iconSize: CGFloat = HzTokens.Size.icon, action: @escaping () -> Void) {
+                iconSize: CGFloat? = nil, action: @escaping () -> Void) {
         self.icon = icon
         self.label = label
         self.isOn = isOn
@@ -99,7 +101,7 @@ public struct HzIconButton: View {
             HzIconView(icon, size: iconSize)
                 .foregroundStyle(fill.map { $0 == .secondary || $0 == .ghost ? theme.colors.fg : theme.colors.accentFg }
                     ?? theme.colors.fg)
-                .frame(width: HzTokens.Size.iconButton, height: HzTokens.Size.iconButton)
+                .frame(width: hz.size.iconButton, height: hz.size.iconButton)
                 .background { if let depth { HzDepthPaint(depth: depth, shape: Circle()) } }
         }
         .buttonStyle(HzPressStyle(shape: Circle()))

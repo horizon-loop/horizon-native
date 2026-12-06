@@ -105,6 +105,7 @@ public enum HzPermissionPromptLogic {
 /// decision collapses the prompt to a one-line receipt (icon, outcome, command, note). `decided` controls the
 /// outcome (nil: pending, deciding for itself); `onDecision` hears every decision once.
 public struct HzPermissionPrompt: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let assistantName: String
     let title: String
     let description: String?
@@ -176,17 +177,17 @@ public struct HzPermissionPrompt: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.card)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card)
         let pending = decision == nil
-        VStack(alignment: .leading, spacing: T.Space.s12) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
             if let decision { receipt(decision) } else { prompt }
         }
         .hzAuditTag("permission.content")
-        .padding(18) // web: p-4.5
+        .padding(hz(18)) // web: p-4.5
         .frame(maxWidth: .infinity, alignment: .leading)
         .hzTray(in: shape)
         .hzAIRing(pending, in: shape)
-        .hzAuditTag("permission", radius: T.Radius.card)
+        .hzAuditTag("permission", radius: hz.radius.card)
         .focusable(interactions: .edit)
         .focused($rootFocused)
         .focusEffectDisabled()
@@ -220,13 +221,13 @@ public struct HzPermissionPrompt: View {
     }
 
     @ViewBuilder private var prompt: some View {
-        HStack(alignment: .top, spacing: T.Space.s8) {
+        HStack(alignment: .top, spacing: hz(T.Space.s8)) {
             HzIconView(.shield, size: 18)
                 .foregroundStyle(theme.colors.ai2)
-                .padding(.top, T.Space.s2)
+                .padding(.top, hz(T.Space.s2))
                 .accessibilityHidden(true)
             // web: `text-balance`, not greedy wrapping; whole-line text keeps Chrome's fractional advances.
-            Text(title).hzFont(HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.medium))
+            Text(title).hzFont(HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.medium))
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(theme.colors.fg)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -236,7 +237,7 @@ public struct HzPermissionPrompt: View {
         .hzAuditTag("permission.header")
         Group {
             if let description {
-                Text(description).hzFont(HzDesktopTextStyle(T.Typography.base))
+                Text(description).hzFont(HzDesktopTextStyle(hz.type.base))
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(theme.colors.fgMuted)
             } else {
@@ -244,31 +245,31 @@ public struct HzPermissionPrompt: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        VStack(alignment: .leading, spacing: T.Space.s6) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s6)) {
             // One base line box: the caps tool name (xs) sits on the summary's baseline.
-            HStack(alignment: .top, spacing: T.Space.s8) {
+            HStack(alignment: .top, spacing: hz(T.Space.s8)) {
                 Text(action.tool)
-                    .hzFont(.caps(T.Typography.xs))
+                    .hzFont(.caps(hz.type.xs))
                     .foregroundStyle(theme.colors.fgSubtle)
-                    .hzExactWidth(HzDesktopTextStyle.caps(T.Typography.xs).width(of: action.tool))
-                    .offset(y: HzCSSLineMetrics(HzDesktopTextStyle(T.Typography.base)).cssBaseline
-                        - HzCSSLineMetrics(.caps(T.Typography.xs)).cssBaseline)
+                    .hzExactWidth(HzDesktopTextStyle.caps(hz.type.xs).width(of: action.tool))
+                    .offset(y: HzCSSLineMetrics(HzDesktopTextStyle(hz.type.base)).cssBaseline
+                        - HzCSSLineMetrics(.caps(hz.type.xs)).cssBaseline)
                 Text(action.summary)
-                    .hzFont(HzDesktopTextStyle(T.Typography.base))
+                    .hzFont(HzDesktopTextStyle(hz.type.base))
                     .foregroundStyle(theme.colors.fg)
             }
             .hzAuditTag("permission.summary")
             if let command = action.command { commandWell(command) }
             if !action.files.isEmpty {
-                HzComposerFlow(spacing: T.Space.s6) {
+                HzComposerFlow(spacing: hz(T.Space.s6)) {
                     ForEach(action.files, id: \.self) { file in
                         Text(file)
-                            .hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono))
+                            .hzFont(HzDesktopTextStyle(hz.type.xs, family: .mono))
                             .foregroundStyle(theme.colors.fgMuted)
                             .lineLimit(1)
-                            .padding(.horizontal, T.Space.s8)
-                            .frame(height: 22)
-                            .background(theme.colors.hover2, in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                            .padding(.horizontal, hz(T.Space.s8))
+                            .frame(height: hz(22))
+                            .background(theme.colors.hover2, in: RoundedRectangle(cornerRadius: hz.radius.chip))
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -276,13 +277,13 @@ public struct HzPermissionPrompt: View {
             }
         }
         if noteOpen {
-            HStack(spacing: T.Space.s8) {
+            HStack(spacing: hz(T.Space.s8)) {
                 HzTextField("Tell \(assistantName) what to do instead", text: $note, size: .sm, onSubmit: submitDeny)
                     .environment(\.hzInitialFocus, noteFocus)
                 HzButton("Send", variant: .secondary, size: .sm, action: submitDeny)
             }
         }
-        HStack(spacing: T.Space.s8) {
+        HStack(spacing: hz(T.Space.s8)) {
             Spacer(minLength: 0)
             HzButton("Deny", variant: .secondary, action: startDeny, leading: { EmptyView() },
                      trailing: { HzKbd(["Esc"]) })
@@ -298,15 +299,15 @@ public struct HzPermissionPrompt: View {
     }
 
     private func commandWell(_ command: String) -> some View {
-        let mono = HzDesktopTextStyle(T.Typography.sm, family: .mono)
-        let line = HStack(alignment: .top, spacing: T.Space.s8) {
+        let mono = HzDesktopTextStyle(hz.type.sm, family: .mono)
+        let line = HStack(alignment: .top, spacing: hz(T.Space.s8)) {
             Text("$").hzFont(mono).foregroundStyle(theme.colors.fgSubtle).hzExactWidth(mono.width(of: "$"))
                 .accessibilityHidden(true)
             Text(command).hzFont(mono).foregroundStyle(theme.colors.fg).fixedSize()
         }
         .hzAuditTag("permission.command.content")
-        .padding(.horizontal, T.Space.s12)
-        .padding(.vertical, T.Space.s8)
+        .padding(.horizontal, hz(T.Space.s12))
+        .padding(.vertical, hz(T.Space.s8))
         return Group {
             // A still render cannot draw the system scroll view; the line is the same, clipped.
             if isStatic {
@@ -316,8 +317,8 @@ public struct HzPermissionPrompt: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .hzWell(in: RoundedRectangle(cornerRadius: T.Radius.field))
-        .hzAuditTag("permission.command", radius: T.Radius.field)
+        .hzWell(in: RoundedRectangle(cornerRadius: hz.radius.field))
+        .hzAuditTag("permission.command", radius: hz.radius.field)
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -330,7 +331,7 @@ public struct HzPermissionPrompt: View {
     }
 
     private func receipt(_ d: HzPermissionDecision) -> some View {
-        HStack(spacing: T.Space.s8) {
+        HStack(spacing: hz(T.Space.s8)) {
             Group {
                 switch d {
                 case .allowOnce: HzIconView(.check, size: 16).foregroundStyle(theme.colors.successFg)
@@ -340,12 +341,12 @@ public struct HzPermissionPrompt: View {
             }
             .accessibilityHidden(true)
             Text(Self.receiptText(d))
-                .hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
+                .hzFont(HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.medium))
                 .foregroundStyle(theme.colors.fg)
                 .fixedSize()
             if let command = action.command {
                 Text(command)
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm, family: .mono))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm, family: .mono))
                     .foregroundStyle(theme.colors.fgMuted)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -353,13 +354,13 @@ public struct HzPermissionPrompt: View {
             }
             if let receiptNote {
                 Text(receiptNote)
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm))
                     .foregroundStyle(theme.colors.fgMuted)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
         }
-        .frame(minHeight: 24)
+        .frame(minHeight: hz(24))
         .hzAuditTag("permission.receipt")
     }
 }

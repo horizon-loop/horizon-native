@@ -191,7 +191,7 @@ fun HzSidebar(
                 .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
                 .hzGlideContainer(glide),
         ) {
-            HzGlideHighlight(glide, RoundedCornerShape(HzDesktopTokens.Radius.key))
+            HzGlideHighlight(glide, RoundedCornerShape(HzTheme.radius.key))
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 for (s in sections) {
                     val items = visible(s.items)
@@ -251,7 +251,7 @@ private fun SidebarRow(ctx: SidebarContext, item: HzSidebarItem, depth: Int) {
         tween(if (reduced) 0 else HzDesktopTokens.Motion.d1Ms, easing = HzDesktopTokens.Motion.out),
         label = "row",
     )
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.key)
+    val shape = RoundedCornerShape(HzTheme.radius.key)
     HzGlideRowLifecycle(ctx.glide, item.id)
     Column(Modifier.fillMaxWidth()) {
         Box {
@@ -335,7 +335,7 @@ private fun HzRailTooltip(text: String, show: Boolean) {
     HzAnchoredPopup(onDismiss = { open = false }, side = HzSide.Right, align = HzAlign.Center, sideOffset = 6.dp, focusable = false) {
         Box(
             Modifier
-                .hzDepth(HzTheme.shadows.elevation3, RoundedCornerShape(HzDesktopTokens.Radius.control), c.tooltip)
+                .hzDepth(HzTheme.shadows.elevation3, RoundedCornerShape(HzTheme.radius.control), c.tooltip)
                 .padding(horizontal = 10.dp, vertical = 6.dp),
         ) {
             HzText(text, step = HzType.sm, color = c.tooltipFg, maxLines = 1)
@@ -350,8 +350,8 @@ fun HzSidebarMark(letter: String, modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(24.dp)
-            .background(c.ink, RoundedCornerShape(HzDesktopTokens.Radius.chip))
-            .background(HzTheme.gradients.ink.brush(), RoundedCornerShape(HzDesktopTokens.Radius.chip)),
+            .background(c.ink, RoundedCornerShape(HzTheme.radius.chip))
+            .background(HzTheme.gradients.ink.brush(), RoundedCornerShape(HzTheme.radius.chip)),
         contentAlignment = Alignment.Center,
     ) {
         HzText(letter, step = HzType.xs, color = c.onInk, weight = HzType.semibold, maxLines = 1)

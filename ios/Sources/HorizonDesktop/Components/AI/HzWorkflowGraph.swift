@@ -298,6 +298,7 @@ public struct HzWorkflowLayout: Sendable, Equatable {
 /// in a dotted card-radius well (ring line, 16pt dot grid) and scrolls sideways when wider. Arrow keys move focus
 /// along the graph (Tab enters at one node); Return or Space runs `onNodeClick`.
 public struct HzWorkflowGraph: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let nodes: [HzFlowNode]
     let edges: [HzFlowEdge]
     let direction: HzWorkflowLayout.Direction
@@ -319,7 +320,7 @@ public struct HzWorkflowGraph: View {
 
     public var body: some View {
         let layout = HzWorkflowLayout(nodes: nodes, edges: edges, direction: direction)
-        let shape = RoundedRectangle(cornerRadius: T.Radius.card)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card)
         GeometryReader { proxy in
             // web: the drawing is centred (`mx-auto`) and scrolls sideways when wider than the well.
             let content = canvas(layout)
@@ -351,11 +352,11 @@ public struct HzWorkflowGraph: View {
             ForEach(Array(layout.edges.enumerated()), id: \.offset) { _, e in
                 if let label = e.edge.label, let at = e.label {
                     Text(label)
-                        .hzFont(HzDesktopTextStyle(T.Typography.xs))
+                        .hzFont(HzDesktopTextStyle(hz.type.xs))
                         .foregroundStyle(theme.colors.fgMuted)
-                        .padding(.horizontal, T.Space.s6)
+                        .padding(.horizontal, hz(T.Space.s6))
                         .hzBoxShadow([theme.ring(theme.colors.line)], fill: .color(theme.colors.surface),
-                                     in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                                     in: RoundedRectangle(cornerRadius: hz.radius.chip))
                         .fixedSize()
                         .position(at)
                         .accessibilityHidden(true)
@@ -475,6 +476,7 @@ struct HzFlowEdgeView: View {
 
 /// One workflow node (web `WorkflowGraph` node button), drawn; `HzWorkflowGraph` makes it focusable and clickable.
 struct HzFlowNodeView: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: HzFlowNode
     let isFocused: Bool
     @State private var hovered = false
@@ -491,7 +493,7 @@ struct HzFlowNodeView: View {
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.card)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card)
         let c = theme.colors
         let tint = chip(c)
         let lift = hovered ? theme.shadows.elevation2 : theme.shadows.elevation1
@@ -502,19 +504,19 @@ struct HzFlowNodeView: View {
             case .idle, .done: return [theme.ring(c.line)] + lift
             }
         }()
-        HStack(alignment: .center, spacing: T.Space.s10) {
+        HStack(alignment: .center, spacing: hz(T.Space.s10)) {
             HzIconView(node.kind.icon, size: 16)
                 .foregroundStyle(tint.glyph)
-                .frame(width: 32, height: 32)
-                .background(tint.fill, in: RoundedRectangle(cornerRadius: T.Radius.key))
-                .hzAuditTag("flow.node.chip", radius: T.Radius.key)
+                .frame(width: hz(32), height: hz(32))
+                .background(tint.fill, in: RoundedRectangle(cornerRadius: hz.radius.key))
+                .hzAuditTag("flow.node.chip", radius: hz.radius.key)
             VStack(alignment: .leading, spacing: 0) {
                 Text(node.label).lineLimit(1).truncationMode(.tail)
-                    .hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
+                    .hzFont(HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.medium))
                     .foregroundStyle(c.fg)
                 if let detail = node.detail {
                     Text(detail).lineLimit(1).truncationMode(.tail)
-                        .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                        .hzFont(HzDesktopTextStyle(hz.type.sm))
                         .foregroundStyle(c.fgMuted)
                 }
             }
@@ -523,14 +525,14 @@ struct HzFlowNodeView: View {
             HzStatusDot(node.status.dot)
                 .hzAuditTag("flow.node.dot")
                 // web: `self-start pt-3` around an inline 8pt dot sitting on the base line box's baseline.
-                .padding(.top, T.Space.s12 + HzCSSLineMetrics(HzDesktopTextStyle(T.Typography.base)).cssBaseline - 8)
+                .padding(.top, hz(T.Space.s12) + HzCSSLineMetrics(HzDesktopTextStyle(hz.type.base)).cssBaseline - 8)
                 .frame(maxHeight: .infinity, alignment: .top)
         }
-        .padding(.horizontal, T.Space.s12)
+        .padding(.horizontal, hz(T.Space.s12))
         .frame(width: HzWorkflowLayout.nodeSize.width, height: HzWorkflowLayout.nodeSize.height)
         .hzBoxShadow(shadows, fill: .color(c.surface), in: shape)
         .hzAIRing(node.status == .running, in: shape)
-        .hzAuditTag("flow.node", radius: T.Radius.card)
+        .hzAuditTag("flow.node", radius: hz.radius.card)
         .hzFocusRing(isFocused, in: shape)
         .contentShape(shape)
         .onHover { inside in withAnimation(.easeOut(duration: T.Motion.d1)) { hovered = inside } }

@@ -56,7 +56,7 @@ internal fun FieldFrame(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
         if (!label.isNullOrEmpty()) HzText(label, style = HzType.footnote, color = HzTheme.colors.muted)
         content()
         if (error != null) HzText(error, style = HzType.caption, color = HzTheme.colors.risk)
@@ -95,7 +95,7 @@ internal fun namedVector(name: String): ImageVector {
 internal fun NamedIcon(
     name: String,
     modifier: Modifier = Modifier,
-    size: Dp = HzTokens.Size.icon,
+    size: Dp = HzTheme.size.icon,
     tint: Color = Color.Unspecified,
 ) {
     HzIcon(namedVector(name), modifier, size = size, tint = if (tint.isSpecified) tint else LocalHzContentColor.current)
@@ -136,7 +136,7 @@ internal fun CheckMark(on: Boolean, modifier: Modifier = Modifier) {
             .then(if (on) Modifier.background(colors.fg, shape) else Modifier.hzDepth(HzTheme.depths.sunken, shape)),
         contentAlignment = Alignment.Center,
     ) {
-        if (on) HzIcon(HzIcons.Check, size = HzTokens.Size.iconXSmall, tint = colors.onInk)
+        if (on) HzIcon(HzIcons.Check, size = HzTheme.size.iconXSmall, tint = colors.onInk)
     }
 }
 
@@ -149,7 +149,7 @@ private val MainVariants = setOf("primary", "accent", "danger", "ai")
 @Composable
 internal fun A2uiComponentScope.ButtonBar(children: List<A2uiChild>, modifier: Modifier = Modifier) {
     val order = children.map { if (peek(it)?.string("variant") in MainVariants) 0 else 1 }
-    val gap = HzTokens.Space.sm
+    val gap = HzTheme.space.sm
     CompositionLocalProvider(LocalFillButtons provides true) {
         Layout(
             content = {

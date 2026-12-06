@@ -77,6 +77,7 @@ public enum HzContextLevel: Sendable, Equatable {
 /// percentage (sm, tabular), 6 apart and 6 sideways; hovering it (after 400 ms) or focusing it opens the full meter in
 /// a 300 wide card above it (16 inside). `isPresented` controls the card (mocks pin it open).
 public struct HzContextMeter: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let used: Int
     let limit: Int
     let parts: [HzContextBreakdown]
@@ -126,11 +127,11 @@ public struct HzContextMeter: View {
     }
 
     private var full: some View {
-        let sm = HzDesktopTextStyle(T.Typography.sm)
-        let xs = HzDesktopTextStyle(T.Typography.xs)
+        let sm = HzDesktopTextStyle(hz.type.sm)
+        let xs = HzDesktopTextStyle(hz.type.xs)
         let scale = Double(limit > 0 ? limit : max(used, 1))
-        return VStack(alignment: .leading, spacing: T.Space.s8) {
-            HStack(alignment: .top, spacing: T.Space.s12) {
+        return VStack(alignment: .leading, spacing: hz(T.Space.s8)) {
+            HStack(alignment: .top, spacing: hz(T.Space.s12)) {
                 Text("Context").hzFont(sm).foregroundStyle(theme.colors.fgMuted)
                 Spacer(minLength: 0)
                 Text(label).font(Self.tabular(sm)).hzFont(sm).foregroundStyle(level.text(theme.colors))
@@ -144,16 +145,16 @@ public struct HzContextMeter: View {
                     Spacer(minLength: 0)
                 }
             }
-            .frame(height: 8)
+            .frame(height: hz(8))
             .background(theme.colors.hover2)
             .clipShape(Capsule())
             .accessibilityElement()
             .accessibilityLabel("Context window")
             .accessibilityValue(label)
-            HStack(spacing: T.Space.s12) {
+            HStack(spacing: hz(T.Space.s12)) {
                 ForEach(parts) { part in
-                    HStack(spacing: T.Space.s6) {
-                        Circle().fill(part.color(theme.colors)).frame(width: 8, height: 8)
+                    HStack(spacing: hz(T.Space.s6)) {
+                        Circle().fill(part.color(theme.colors)).frame(width: hz(8), height: hz(8))
                         Text(part.label).hzFont(xs).foregroundStyle(theme.colors.fgMuted)
                         Text(hzFormatTokens(part.tokens)).font(Self.tabular(xs)).hzFont(xs)
                             .foregroundStyle(theme.colors.fgSubtle)
@@ -169,16 +170,16 @@ public struct HzContextMeter: View {
     }
 
     private var compactTrigger: some View {
-        let sm = HzDesktopTextStyle(T.Typography.sm)
+        let sm = HzDesktopTextStyle(hz.type.sm)
         let pct = Int(percent.rounded())
         return HzPressable(action: { isOpen.wrappedValue.toggle() }) { interaction in
-            HStack(spacing: T.Space.s6) {
+            HStack(spacing: hz(T.Space.s6)) {
                 HzContextRing(fraction: min(max(percent / 100, 0), 1), color: level.ring(theme.colors))
                 Text("\(pct)%").font(Self.tabular(sm)).hzFont(sm)
             }
             .foregroundStyle(level.text(theme.colors))
-            .padding(.horizontal, T.Space.s6)
-            .frame(height: 24)
+            .padding(.horizontal, hz(T.Space.s6))
+            .frame(height: hz(24))
             .hzFocusRing(interaction.isFocused, in: Capsule())
             .onChange(of: interaction.isFocused) { _, focused in isOpen.wrappedValue = focused }
         }
@@ -194,9 +195,9 @@ public struct HzContextMeter: View {
             }
         }
         .hzOverlay(id: "context-meter:\(overlayID)", isPresented: isOpen,
-                   placement: HzOverlayPlacement(.anchored(side: .top, align: .start), offset: T.Space.s8),
+                   placement: HzOverlayPlacement(.anchored(side: .top, align: .start), offset: hz(T.Space.s8)),
                    modality: .passive) {
-            HzPopoverPanel(width: 300, padding: T.Space.s16) { full }
+            HzPopoverPanel(width: 300, padding: hz(T.Space.s16)) { full }
         }
     }
 }
@@ -204,6 +205,7 @@ public struct HzContextMeter: View {
 /// The progress ring of the compact meter (web `ProgressRing` size 16, stroke 2): the hover-2 track and a round-capped
 /// arc from 12 o'clock, clockwise.
 struct HzContextRing: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let fraction: Double
     let color: Color
     @Environment(\.hzDesktopTheme) private var theme
@@ -215,7 +217,7 @@ struct HzContextRing: View {
                 .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
-        .frame(width: 16, height: 16)
+        .frame(width: hz(16), height: hz(16))
         .accessibilityHidden(true)
     }
 }

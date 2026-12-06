@@ -1,4 +1,5 @@
 import AppKit
+import HorizonCore
 import HorizonDesktop
 import HorizonDesktopGallery
 import SwiftUI
@@ -32,6 +33,29 @@ final class DesktopScreenshotTests: XCTestCase {
                 XCTAssertEqual(image.width, Int(size.width * 2), name)
                 XCTAssertEqual(image.height, Int(size.height * 2), name)
                 try write(image, name)
+            }
+        }
+    }
+
+    /// `scale-<scale>-<theme>.png`: an open dropdown menu, the button sizes and a tree, each in its story's box, at
+    /// every `HzScale`. The regular row matches the story shots pixel for pixel.
+    func testRenderScales() throws {
+        guard storyFilter == nil || storyFilter!.contains("scale-") else { return }
+        try FileManager.default.createDirectory(at: Self.outputDirectory, withIntermediateDirectories: true)
+        let stories = ["dropdown-menu", "button-sizes", "tree"].compactMap { id in DesktopStories.all.first { $0.id == id } }
+        XCTAssertEqual(stories.count, 3)
+        for scale in HzScale.allCases {
+            for theme in [HzDesktopTheme.light, .dark] {
+                let name = "scale-\(scale.rawValue)-\(theme.name)"
+                let sizes = stories.map { $0.size(theme) }
+                let width = sizes.reduce(0) { $0 + $1.width }, height = sizes.map(\.height).max() ?? 0
+                let row = HStack(alignment: .top, spacing: 0) {
+                    ForEach(Array(stories.enumerated()), id: \.offset) { index, story in
+                        story.view(theme).hzDesktopScale(scale)
+                            .frame(width: sizes[index].width, height: sizes[index].height, alignment: .topLeading)
+                    }
+                }
+                try write(try render(row, width: width, height: height, name: name), name)
             }
         }
     }

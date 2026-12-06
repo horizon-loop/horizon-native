@@ -156,7 +156,7 @@ private fun PlanRow(item: HzPlanItem, depth: Int, onToggle: ((String) -> Unit)?)
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth()
-                .planStep(item, RoundedCornerShape(HzDesktopTokens.Radius.key), c.hover2, onToggle)
+                .planStep(item, RoundedCornerShape(HzTheme.radius.key), c.hover2, onToggle)
                 .padding(start = if (depth > 0) 4.dp else 0.dp, top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {

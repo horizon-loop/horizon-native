@@ -19,6 +19,7 @@ extension View {
 }
 
 private struct HzDropdownMenuModifier: ViewModifier {
+    @Environment(\.hzDesktopMetrics) private var hz
     let isPresented: Binding<Bool>
     let items: [HzMenuItem]
     let side: HzOverlayPlacement.Side
@@ -37,7 +38,7 @@ private struct HzDropdownMenuModifier: ViewModifier {
                 return .handled
             }
             .hzOverlay(id: "dropdown-menu:\(overlayID)", isPresented: isPresented,
-                       placement: HzOverlayPlacement(.anchored(side: side, align: align), offset: T.Space.s6),
+                       placement: HzOverlayPlacement(.anchored(side: side, align: align), offset: hz(T.Space.s6)),
                        modality: .dismissOnOutsideClick) {
                 HzMenuPanel(items: items) { byKeyboard in
                     isPresented.wrappedValue = false
@@ -110,6 +111,7 @@ extension View {
 }
 
 private struct HzContextMenuModifier: ViewModifier {
+    @Environment(\.hzDesktopMetrics) private var hz
     let items: [HzMenuItem]
     let externalOpen: Binding<Bool>?
     let externalLocation: Binding<CGPoint>?
@@ -143,7 +145,7 @@ private struct HzContextMenuModifier: ViewModifier {
             }
             .hzOverlay(id: "context-menu:\(overlayID)", isPresented: isOpen,
                        // web: Radix ContextMenu content sits 2 right of the pointer (its sideOffset), top at it.
-                       placement: HzOverlayPlacement(.point(CGPoint(x: location.wrappedValue.x + T.Space.s2,
+                       placement: HzOverlayPlacement(.point(CGPoint(x: location.wrappedValue.x + hz(T.Space.s2),
                                                                     y: location.wrappedValue.y))),
                        modality: .dismissOnOutsideClick) {
                 HzMenuPanel(items: items) { _ in isOpen.wrappedValue = false }

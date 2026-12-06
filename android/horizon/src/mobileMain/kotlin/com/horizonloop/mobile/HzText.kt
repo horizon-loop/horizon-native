@@ -112,11 +112,11 @@ private const val GeistAscentShare = 1005f / 1300f
 
 /** Mono caps label above a group: 24 above, 8 below, 4 in from the group's edge. */
 @Composable
-fun HzSectionLabel(text: String, modifier: Modifier = Modifier, top: Dp = HzTokens.Space.labelTop) {
+fun HzSectionLabel(text: String, modifier: Modifier = Modifier, top: Dp = HzTheme.space.labelTop) {
     HzText(
         text = text.uppercase(),
         modifier = modifier
-            .padding(start = HzTokens.Space.xs, end = HzTokens.Space.xs, top = top, bottom = HzTokens.Space.labelBottom)
+            .padding(start = HzTheme.space.xs, end = HzTheme.space.xs, top = top, bottom = HzTheme.space.labelBottom)
             .semantics { heading() },
         style = HzType.sectionLabel,
         color = HzTheme.colors.muted,
@@ -126,7 +126,7 @@ fun HzSectionLabel(text: String, modifier: Modifier = Modifier, top: Dp = HzToke
 
 /** The large title header of a tab screen, with an optional muted summary line. */
 @Composable
-fun HzLargeTitle(title: String, modifier: Modifier = Modifier, subtitle: String? = null, top: Dp = HzTokens.Space.xs) {
+fun HzLargeTitle(title: String, modifier: Modifier = Modifier, subtitle: String? = null, top: Dp = HzTheme.space.xs) {
     Column(modifier) {
         HzText(
             text = title,
@@ -137,7 +137,7 @@ fun HzLargeTitle(title: String, modifier: Modifier = Modifier, subtitle: String?
         if (subtitle != null) {
             HzText(
                 text = subtitle,
-                modifier = Modifier.padding(bottom = HzTokens.Space.lg),
+                modifier = Modifier.padding(bottom = HzTheme.space.lg),
                 style = HzType.subhead,
                 color = HzTheme.colors.muted,
             )

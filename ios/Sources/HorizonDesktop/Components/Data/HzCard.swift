@@ -21,6 +21,7 @@ public enum HzCardPadding: String, Sendable, CaseIterable {
 /// content, and a footer under a hairline. `interactive` cards lift one level and 1px on hover, sink back while
 /// pressed, take keyboard focus (focus ring) and run `action` on click, Return or Space; `.disabled()` dims them.
 public struct HzCard<Content: View, Actions: View, Header: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let title: String?
     let description: String?
     let elevation: HzElevation
@@ -56,7 +57,7 @@ public struct HzCard<Content: View, Actions: View, Header: View>: View {
     }
 
     private var hasActions: Bool { Actions.self != EmptyView.self }
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: T.Radius.card) }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: hz.radius.card) }
 
     public var body: some View {
         if interactive {
@@ -73,25 +74,25 @@ public struct HzCard<Content: View, Actions: View, Header: View>: View {
         let lifted = interactive && interaction.isEnabled && interaction.isHovered && !interaction.isPressed
         let level = lifted ? elevation.lifted : elevation
         let shadows = lifted && elevation == .flat ? theme.shadows.elevation1 : level.shadows(theme)
-        return VStack(alignment: .leading, spacing: T.Space.s12) {
+        return VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
             if Header.self != EmptyView.self { header }
             if title != nil || description != nil || hasActions {
-                HStack(alignment: .top, spacing: T.Space.s12) {
+                HStack(alignment: .top, spacing: hz(T.Space.s12)) {
                     VStack(alignment: .leading, spacing: 0) {
                         if let title {
                             Text(title).lineLimit(1)
-                                .hzFont(HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.semibold))
+                                .hzFont(HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.semibold))
                                 .foregroundStyle(theme.colors.fg)
                         }
                         if let description {
                             Text(description).lineLimit(1)
-                                .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                                .hzFont(HzDesktopTextStyle(hz.type.sm))
                                 .foregroundStyle(theme.colors.fgMuted)
                         }
                     }
                     Spacer(minLength: 0)
                     if hasActions {
-                        HStack(spacing: T.Space.s4) { actions }.fixedSize()
+                        HStack(spacing: hz(T.Space.s4)) { actions }.fixedSize()
                     }
                 }
                 .hzAuditTag("card.title")
@@ -99,21 +100,21 @@ public struct HzCard<Content: View, Actions: View, Header: View>: View {
             content.frame(maxWidth: .infinity, alignment: .leading).hzAuditTag("card.content")
             if let footer {
                 Text(footer).lineLimit(1)
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm))
                     .foregroundStyle(theme.colors.fgMuted)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, padding == .lg ? T.Space.s16 : T.Space.s12)
-                    .padding(.bottom, padding == .none ? T.Space.s16 : 0)
-                    .padding(.horizontal, padding == .none ? T.Space.s16 : padding.value)
+                    .padding(.top, padding == .lg ? hz(T.Space.s16) : hz(T.Space.s12))
+                    .padding(.bottom, padding == .none ? hz(T.Space.s16) : 0)
+                    .padding(.horizontal, padding == .none ? hz(T.Space.s16) : hz(padding.value))
                     .overlay(alignment: .top) { theme.colors.line.frame(height: 1) }
-                    .padding(.horizontal, -padding.value)
-                    .padding(.top, T.Space.s4)
+                    .padding(.horizontal, -hz(padding.value))
+                    .padding(.top, hz(T.Space.s4))
             }
         }
-        .padding(padding.value)
+        .padding(hz(padding.value))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .hzBoxShadow(shadows, fill: .color(level.fill(theme)), in: shape)
-        .hzAuditTag("card", radius: T.Radius.card)
+        .hzAuditTag("card", radius: hz.radius.card)
         .opacity(interactive && interaction.isPressed ? 0.9 : 1)
         .offset(y: lifted ? -1 : 0)
         .hzFocusRing(interactive && interaction.isFocused, in: shape)

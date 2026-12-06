@@ -237,7 +237,7 @@ fun <R> HzDataGrid(
     label: String = "Data grid",
 ) {
     val c = HzTheme.colors
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     val sorted = remember(rows, columns, state.sort) { hzSortRows(rows, columns, state.sort) }
     val ids = sorted.map(rowId)
     val rowH = if (density == HzGridDensity.Comfortable) HzTheme.sizes.listRow else HzTheme.sizes.row
@@ -341,7 +341,7 @@ fun <R> HzDataGrid(
                                 columns.forEachIndexed { j, col ->
                                     Box(Modifier.width(widths[j]).padding(horizontal = 12.dp), contentAlignment = col.align.alignment()) {
                                         val frac = listOf(0.66f, 0.5f, 0.75f, 0.33f, 0.5f)[(r + j) % 5]
-                                        Box(Modifier.fillMaxWidth(frac).height(10.dp).background(c.hover2, RoundedCornerShape(HzDesktopTokens.Radius.chip)))
+                                        Box(Modifier.fillMaxWidth(frac).height(10.dp).background(c.hover2, RoundedCornerShape(HzTheme.radius.chip)))
                                     }
                                 }
                             }
@@ -432,7 +432,7 @@ private fun <R> HeaderCell(
                 val active = state.sort?.key == col.key
                 val desc = active && state.sort?.descending == true
                 val fg = if (active || look.hovered) c.fg else c.fgSubtle
-                val chip = RoundedCornerShape(HzDesktopTokens.Radius.chip)
+                val chip = RoundedCornerShape(HzTheme.radius.chip)
                 Row(
                     Modifier
                         .testTag(HzDataGridTags.Sort)
@@ -480,7 +480,7 @@ private fun <R> ResizeHandle(col: HzColumn<R>, width: Dp, state: HzDataGridState
     val c = HzTheme.colors
     val source = remember { MutableInteractionSource() }
     val look = hzLook(source)
-    val chip = RoundedCornerShape(HzDesktopTokens.Radius.chip)
+    val chip = RoundedCornerShape(HzTheme.radius.chip)
     val laidOut by androidx.compose.runtime.rememberUpdatedState(width.value)
     val d = LocalDensity.current
     fun now() = state.widths[col.key]?.value ?: laidOut
@@ -574,7 +574,7 @@ private fun <R> GridRow(
                     .testTag(HzDataGridTags.Cell)
                     .width(widths[j])
                     .fillMaxHeight()
-                    .hzFocusRing(focused && focusCol == j, RoundedCornerShape(HzDesktopTokens.Radius.chip), c.focusRing, offset = (-2).dp)
+                    .hzFocusRing(focused && focusCol == j, RoundedCornerShape(HzTheme.radius.chip), c.focusRing, offset = (-2).dp)
                     .padding(horizontal = 12.dp),
                 contentAlignment = col.align.alignment(),
             ) {
@@ -600,7 +600,7 @@ private fun <R> GridRow(
 internal fun HzEmptyStateSmall(title: String, icon: HzIcon) {
     val c = HzTheme.colors
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(40.dp).background(c.hover2, RoundedCornerShape(HzDesktopTokens.Radius.card)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).background(c.hover2, RoundedCornerShape(HzTheme.radius.card)), contentAlignment = Alignment.Center) {
             HzIcon(icon, size = 20.dp, color = c.fgMuted)
         }
         HzText(title, step = HzType.md, color = c.fg, weight = HzType.semibold)

@@ -55,7 +55,7 @@ fun HzDesktopShadows.level(level: Int): List<HzShadowLayer> = when (level) {
 fun HzSurface(
     level: Int,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(HzDesktopTokens.Radius.card),
+    shape: Shape = RoundedCornerShape(HzTheme.radius.card),
     content: @Composable BoxScope.() -> Unit = {},
 ) {
     Box(modifier.hzDepth(HzTheme.shadows.level(level), shape, HzTheme.colors.level(level)), content = content)
@@ -93,7 +93,7 @@ fun HzCard(
     val interactive = onClick != null
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val look = hzLook(source, if (interactive) state else null, interactive && enabled)
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     val lifted = interactive && enabled && look.hovered && !look.pressed
     val level = if (lifted) (elevation + 1).coerceAtMost(4) else elevation
     val shadow = if (level == 0) listOf(HzShadowLayer(0.dp, 0.dp, 0.dp, 1.dp, c.line, false)) else HzTheme.shadows.level(level)

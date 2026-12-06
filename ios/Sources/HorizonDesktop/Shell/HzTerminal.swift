@@ -97,6 +97,7 @@ public enum HzMonoWrap {
 /// sides and 8 from the top and bottom. Each line in its tone; prompt lines start with the prompt glyph (muted) and
 /// the working directory (accent), 8 apart. Long lines wrap the way the browser wraps preformatted text.
 public struct HzTerminal: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let lines: [HzTerminalLine]
     let prompt: String
     let cwd: String?
@@ -118,11 +119,11 @@ public struct HzTerminal: View {
             HzScrollArea {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                        lineView(line, width: proxy.size.width - 2 * T.Space.s12)
+                        lineView(line, width: proxy.size.width - 2 * hz(T.Space.s12))
                     }
                 }
-                .padding(.horizontal, T.Space.s12)
-                .padding(.vertical, T.Space.s8)
+                .padding(.horizontal, hz(T.Space.s12))
+                .padding(.vertical, hz(T.Space.s8))
                 .frame(width: proxy.size.width, alignment: .leading)
             }
         }
@@ -135,15 +136,15 @@ public struct HzTerminal: View {
         let style = Self.style
         let cell = style.cellWidth
         let promptWidth = line.isPrompt
-            ? style.width(of: prompt) + T.Space.s8 + (cwd.map { style.width(of: $0) + T.Space.s8 } ?? 0) : 0
+            ? style.width(of: prompt) + hz(T.Space.s8) + (cwd.map { style.width(of: $0) + hz(T.Space.s8) } ?? 0) : 0
         let columns = max(1, Int(((width - promptWidth) / cell).rounded(.down)))
-        return HStack(alignment: .top, spacing: T.Space.s8) {
+        return HStack(alignment: .top, spacing: hz(T.Space.s8)) {
             if line.isPrompt {
                 Text(prompt).hzFont(style).foregroundStyle(theme.colors.fgMuted).fixedSize()
                 if let cwd { Text(cwd).hzFont(style).foregroundStyle(theme.colors.accentFg).fixedSize() }
             }
             if line.text.isEmpty {
-                Color.clear.frame(height: 16) // web: an empty line is its min-h-4
+                Color.clear.frame(height: hz(16)) // web: an empty line is its min-h-4
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(HzMonoWrap.lines(line.text, columns: columns).enumerated()), id: \.offset) { _, piece in
@@ -153,7 +154,7 @@ public struct HzTerminal: View {
             }
         }
         .foregroundStyle(line.tone.color(theme.colors))
-        .frame(minHeight: 16, alignment: .topLeading) // web: min-h-4, an empty line still takes room
+        .frame(minHeight: hz(16), alignment: .topLeading) // web: min-h-4, an empty line still takes room
     }
 }
 #endif

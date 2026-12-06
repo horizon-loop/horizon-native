@@ -166,7 +166,7 @@ fun HzSelect(
         close()
     }
 
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.field)
+    val shape = RoundedCornerShape(HzTheme.radius.field)
     val name = contentDescription ?: form?.label
     Box(modifier.fillMaxWidth()) {
         Row(
@@ -288,7 +288,7 @@ private fun SelectList(
             .widthIn(min = minWidth)
             .width(IntrinsicSize.Max)
             .hzOverlayPopIn()
-            .hzDepth(HzTheme.shadows.tray, RoundedCornerShape(HzDesktopTokens.Radius.tray), HzTheme.gradients.tray)
+            .hzDepth(HzTheme.shadows.tray, RoundedCornerShape(HzTheme.radius.tray), HzTheme.gradients.tray)
             .focusRequester(focus)
             .focusable()
             .onKeyEvent { e ->
@@ -307,7 +307,7 @@ private fun SelectList(
             }
             .onPointerEvent(PointerEventType.Exit) { onHighlight(null) }
             .verticalScroll(rememberScrollState())
-            .padding(8.dp),
+            .padding(HzTheme.trayPad),
     ) {
         lines.forEachIndexed { i, line ->
             when (line) {
@@ -329,7 +329,7 @@ private fun SelectList(
 @Composable
 private fun SelectRow(option: HzSelectOption, chosen: Boolean, highlighted: Boolean, onHover: () -> Unit, onClick: () -> Unit) {
     val c = HzTheme.colors
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.key)
+    val shape = RoundedCornerShape(HzTheme.radius.key)
     Row(
         Modifier
             .fillMaxWidth()

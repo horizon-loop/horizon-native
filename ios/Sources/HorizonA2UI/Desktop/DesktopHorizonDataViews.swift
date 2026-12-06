@@ -36,6 +36,7 @@ struct DesktopTag: View {
 
 /// The web `Tag`: 22 high, hover-2 capsule, text sm muted, 12 glyphs.
 struct DesktopTagChip: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let label: String
     var color: String?
     var icon: String?
@@ -43,25 +44,25 @@ struct DesktopTagChip: View {
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        HStack(spacing: T.Space.s4) {
-            if let color { Circle().fill(DesktopProps.category(color, theme.colors)).frame(width: 6, height: 6) }
-            if let icon { DesktopGlyph(name: icon, size: 12) }
+        HStack(spacing: hz(T.Space.s4)) {
+            if let color { Circle().fill(DesktopProps.category(color, theme.colors)).frame(width: hz(6), height: hz(6)) }
+            if let icon { DesktopGlyph(name: icon, size: hz(12)) }
             Text(label).lineLimit(1)
             if let onRemove {
                 HzPressable(action: onRemove) { interaction in
                     HzIconView(.close, size: 12)
                         .foregroundStyle(interaction.isHovered ? theme.colors.fg : theme.colors.fgSubtle)
-                        .frame(width: 14, height: 14)
+                        .frame(width: hz(14), height: hz(14))
                         .hzFocusRing(interaction.isFocused, in: Circle())
                 }
-                .padding(.trailing, -T.Space.s2)
+                .padding(.trailing, -hz(T.Space.s2))
                 .accessibilityLabel("Remove \(label)")
             }
         }
-        .hzFont(HzDesktopTextStyle(T.Typography.sm))
+        .hzFont(HzDesktopTextStyle(hz.type.sm))
         .foregroundStyle(theme.colors.fgMuted)
-        .padding(.horizontal, T.Space.s10)
-        .frame(height: 22)
+        .padding(.horizontal, hz(T.Space.s10))
+        .frame(height: hz(22))
         .background(Capsule().fill(theme.colors.hover2))
         .fixedSize()
     }
@@ -70,6 +71,7 @@ struct DesktopTagChip: View {
 /// `ResourceChip`: a keycap chip with a categorical monogram (or the avatar image) and the name; `onClick` makes
 /// it a button.
 struct DesktopResourceChip: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -88,24 +90,24 @@ struct DesktopResourceChip: View {
     }
 
     private func chip(_ name: String, hovered: Bool, down: Bool) -> some View {
-        let tile = RoundedRectangle(cornerRadius: T.Radius.chip)
-        return HStack(spacing: T.Space.s6) {
+        let tile = RoundedRectangle(cornerRadius: hz.radius.chip)
+        return HStack(spacing: hz(T.Space.s6)) {
             ZStack {
                 tile.fill(DesktopProps.category(node.string(for: "color") ?? "cat-2", theme.colors))
                 Text(node.string(for: "monogram") ?? HzAvatar.initials(name))
-                    .font(.custom(HzDesktopTextStyle(T.Typography.xs).postScriptName, size: 9).weight(.semibold))
+                    .font(.custom(HzDesktopTextStyle(hz.type.xs).postScriptName, size: hz(9)).weight(.semibold))
                     .foregroundStyle(theme.colors.onFill)
                 if let url = node.string(for: "avatarUrl").flatMap(URL.init(string:)) {
                     AsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: { Color.clear }
                 }
             }
-            .frame(width: 20, height: 20)
+            .frame(width: hz(20), height: hz(20))
             .clipShape(tile)
-            Text(name).hzFont(HzDesktopTextStyle(T.Typography.sm)).foregroundStyle(theme.colors.fg).lineLimit(1)
+            Text(name).hzFont(HzDesktopTextStyle(hz.type.sm)).foregroundStyle(theme.colors.fg).lineLimit(1)
         }
-        .padding(.leading, T.Space.s2)
-        .padding(.trailing, T.Space.s8)
-        .frame(height: 24)
+        .padding(.leading, hz(T.Space.s2))
+        .padding(.trailing, hz(T.Space.s8))
+        .frame(height: hz(24))
         .hzKeycap(hovered: hovered, down: down, in: Capsule())
         .fixedSize()
     }
@@ -124,6 +126,7 @@ struct DesktopAvatar: View {
 }
 
 struct DesktopAvatarFace: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let name: String
     var src: String?
     var size: CGFloat
@@ -135,7 +138,7 @@ struct DesktopAvatarFace: View {
             .overlay {
                 if let url = src.flatMap(URL.init(string:)) {
                     AsyncImage(url: url) { image in
-                        image.resizable().scaledToFill().frame(width: size, height: size).clipShape(Circle())
+                        image.resizable().scaledToFill().frame(width: hz(size), height: hz(size)).clipShape(Circle())
                     } placeholder: { Color.clear }
                     .allowsHitTesting(false)
                 }
@@ -145,6 +148,7 @@ struct DesktopAvatarFace: View {
 
 /// `AvatarStack`: up to `max` (3) avatars overlapping by 6 with a surface ring, then a +N counter.
 struct DesktopAvatarStack: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -153,19 +157,19 @@ struct DesktopAvatarStack: View {
         let limit = max(node.int(for: "max") ?? 3, 0)
         let size = CGFloat(node.int(for: "size") ?? 24)
         let extra = people.count - min(limit, people.count)
-        HStack(spacing: -6) {
+        HStack(spacing: hz(-6)) {
             ForEach(Array(people.prefix(limit).enumerated()), id: \.offset) { _, person in
                 DesktopAvatarFace(name: person["name"]?.stringValue ?? "", src: person["src"]?.stringValue, size: size)
-                    .background(Circle().fill(theme.colors.surface).padding(-2))
+                    .background(Circle().fill(theme.colors.surface).padding(hz(-2)))
             }
             if extra > 0 {
                 Text("+\(extra)")
-                    .font(.custom(HzDesktopTextStyle(T.Typography.xs).postScriptName, size: max(size * 0.4, 8)).weight(.semibold))
+                    .font(.custom(HzDesktopTextStyle(hz.type.xs).postScriptName, size: max(size * 0.4, 8)).weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(theme.colors.fgMuted)
-                    .frame(width: size, height: size)
+                    .frame(width: hz(size), height: hz(size))
                     .background(Circle().fill(theme.colors.hover2))
-                    .background(Circle().fill(theme.colors.surface).padding(-2))
+                    .background(Circle().fill(theme.colors.surface).padding(hz(-2)))
                     .accessibilityLabel("\(extra) more")
             }
         }
@@ -222,6 +226,7 @@ struct DesktopSparkline: View {
 /// `PropertyGrid`: key (2/5, muted) and value rows on hairlines, grouped under caps headers that toggle their rows
 /// when `collapsibleGroups`.
 struct DesktopPropertyGrid: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @State private var closed: Set<String> = []
     @Environment(\.hzDesktopTheme) private var theme
@@ -260,16 +265,16 @@ struct DesktopPropertyGrid: View {
 
     @ViewBuilder
     private func header(_ name: String, collapsible: Bool) -> some View {
-        let label = HStack(spacing: T.Space.s4) {
+        let label = HStack(spacing: hz(T.Space.s4)) {
             if collapsible {
                 HzIconView(closed.contains(name) ? .chevronRight : .chevronDown, size: 12)
             }
             Text(name)
-                .hzFont(HzDesktopTextStyle.caps())
+                .hzFont(HzDesktopTextStyle.caps(hz.type.xs))
             Spacer(minLength: 0)
         }
         .foregroundStyle(theme.colors.fgSubtle)
-        .padding(.horizontal, T.Space.s8)
+        .padding(.horizontal, hz(T.Space.s8))
         .frame(height: sizes.row)
         .overlay(alignment: .bottom) { theme.colors.line.frame(height: 1) }
         if collapsible {
@@ -283,16 +288,16 @@ struct DesktopPropertyGrid: View {
 
     private func rowView(_ row: JSONValue) -> some View {
         let mono = row["mono"]?.boolValue ?? false
-        return DesktopKeyValueRow(keyFraction: 0.4, spacing: T.Space.s12) {
+        return DesktopKeyValueRow(keyFraction: 0.4, spacing: hz(T.Space.s12)) {
             Text(row["key"]?.stringValue ?? "").foregroundStyle(theme.colors.fgMuted).lineLimit(1)
             Text(row["value"].map(DesktopProps.display) ?? "")
-                .hzFont(HzDesktopTextStyle(T.Typography.base, family: mono ? .mono : .sans))
+                .hzFont(HzDesktopTextStyle(hz.type.base, family: mono ? .mono : .sans))
                 .monospacedDigit()
                 .foregroundStyle(theme.colors.fg)
                 .lineLimit(1)
         }
-        .hzFont(HzDesktopTextStyle(T.Typography.base))
-        .padding(.horizontal, T.Space.s8)
+        .hzFont(HzDesktopTextStyle(hz.type.base))
+        .padding(.horizontal, hz(T.Space.s8))
         .frame(height: sizes.row)
         .overlay(alignment: .bottom) { theme.colors.line.frame(height: 1) }
         .accessibilityElement(children: .combine)
@@ -324,6 +329,7 @@ struct DesktopKeyValueRow: Layout {
 
 /// `Timeline`: status nodes (16) on a 1pt rail; title md medium with a mono time, description sm muted.
 struct DesktopTimeline: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -332,28 +338,28 @@ struct DesktopTimeline: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 let status = item["status"]?.stringValue ?? "pending"
-                HStack(alignment: .top, spacing: T.Space.s12) {
-                    mark(status, icon: item["icon"]?.stringValue).padding(.top, 2)
+                HStack(alignment: .top, spacing: hz(T.Space.s12)) {
+                    mark(status, icon: item["icon"]?.stringValue).padding(.top, hz(2))
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack(alignment: .firstTextBaseline, spacing: T.Space.s12) {
+                        HStack(alignment: .firstTextBaseline, spacing: hz(T.Space.s12)) {
                             Text(item["title"]?.stringValue ?? "")
-                                .hzFont(HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.medium))
+                                .hzFont(HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.medium))
                                 .foregroundStyle(status == "pending" ? theme.colors.fgMuted : theme.colors.fg)
                             Spacer(minLength: 0)
                             if let time = item["time"]?.stringValue {
-                                Text(time).hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono)).monospacedDigit()
+                                Text(time).hzFont(HzDesktopTextStyle(hz.type.xs, family: .mono)).monospacedDigit()
                                     .foregroundStyle(theme.colors.fgSubtle)
                             }
                         }
                         if let description = item["description"]?.stringValue {
-                            Text(description).hzFont(HzDesktopTextStyle(T.Typography.sm)).foregroundStyle(theme.colors.fgMuted)
+                            Text(description).hzFont(HzDesktopTextStyle(hz.type.sm)).foregroundStyle(theme.colors.fgMuted)
                         }
                     }
                 }
-                .padding(.bottom, index < items.count - 1 ? T.Space.s20 : 0)
+                .padding(.bottom, index < items.count - 1 ? hz(T.Space.s20) : 0)
                 .background(alignment: .topLeading) {
                     if index < items.count - 1 {
-                        theme.colors.line.frame(width: 1).padding(.top, 16).offset(x: 7.5)
+                        theme.colors.line.frame(width: 1).padding(.top, hz(16)).offset(x: hz(7.5))
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -373,11 +379,11 @@ struct DesktopTimeline: View {
             default: Circle().fill(theme.colors.surface).overlay(Circle().inset(by: 0.5).stroke(theme.colors.lineStrong))
             }
             if let glyph {
-                DesktopGlyph(name: glyph, size: 10, strokeWidth: 2.4)
+                DesktopGlyph(name: glyph, size: hz(10), strokeWidth: 2.4)
                     .foregroundStyle(status == "pending" ? theme.colors.fgSubtle : theme.colors.onFill)
             }
         }
-        .frame(width: 16, height: 16)
+        .frame(width: hz(16), height: hz(16))
         .hzRingPulse(status == "active", color: theme.colors.accent)
     }
 }
@@ -434,6 +440,7 @@ struct DesktopGridRow: Identifiable {
 
 /// `ResourceTable`: a compact HzDataGrid (name, type, status dot, updated, size).
 struct DesktopResourceTable: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -449,7 +456,7 @@ struct DesktopResourceTable: View {
             HzDataGridColumn("type", header: "Type", width: 110, value: { $0.value("type") }),
             HzDataGridColumn("status", header: "Status", width: 120, value: { .text(Self.status($0).1) }) { row in
                 let (dot, label) = Self.status(row)
-                HStack(spacing: T.Space.s6) {
+                HStack(spacing: hz(T.Space.s6)) {
                     HzStatusDot(dot, pulse: dot == .syncing)
                     Text(label).foregroundStyle(theme.colors.fgMuted)
                 }

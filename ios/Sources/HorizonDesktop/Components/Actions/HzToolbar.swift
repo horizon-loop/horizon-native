@@ -38,6 +38,7 @@ extension EnvironmentValues {
 /// optional live dot. A key with `isOn` is a toggle. Inside an `HzToolbar` it defaults to round, ghost and the
 /// toolbar's size, and arrow keys move between the toolbar's keys.
 public struct HzKey: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let icon: HzIcon
     let label: String
     let isOn: Binding<Bool>?
@@ -79,7 +80,7 @@ public struct HzKey: View {
             isOn?.wrappedValue.toggle()
             action()
         }) { interaction in
-            let outline = HzKeyOutline(shape: shape)
+            let outline = HzKeyOutline(shape: shape, radius: hz.radius.key)
             // A toggle key's pressed look is its on state; a plain key sinks while held.
             let down = isOn != nil ? on : interaction.isPressed
             let hovered = interaction.isHovered && !interaction.isPressed && !(look == .raised && down)
@@ -88,12 +89,12 @@ public struct HzKey: View {
                 .frame(width: side, height: side)
                 .background { surface(look: look, down: down, pressed: interaction.isPressed, hovered: hovered,
                                       outline: outline) }
-                .overlay(alignment: .topTrailing) { if let live { HzLiveDot(live).padding(4) } }
+                .overlay(alignment: .topTrailing) { if let live { HzLiveDot(live).padding(hz(4)) } }
                 .offset(y: look == .raised && down ? 1 : 0)
                 .hzFocusRing(interaction.isFocused, in: outline)
                 .hzDisabledLook(!interaction.isEnabled)
                 .animation(.timingCurve(0.23, 1, 0.32, 1, duration: T.Motion.d1), value: interaction)
-                .hzAuditTag("key", radius: shape == .round ? side / 2 : T.Radius.key)
+                .hzAuditTag("key", radius: shape == .round ? side / 2 : hz.radius.key)
         }
         .accessibilityLabel(label)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -130,13 +131,15 @@ public struct HzKey: View {
 /// A key's outline: a circle or the key radius.
 struct HzKeyOutline: InsettableShape {
     let shape: HzKeyShape
+    /// The key radius of the UI scale.
+    var radius: CGFloat
     var insetAmount: CGFloat = 0
 
     func path(in rect: CGRect) -> Path {
         let box = rect.insetBy(dx: insetAmount, dy: insetAmount)
         switch shape {
         case .round: return Capsule().path(in: box)
-        case .square: return RoundedRectangle(cornerRadius: max(0, T.Radius.key - insetAmount)).path(in: box)
+        case .square: return RoundedRectangle(cornerRadius: max(0, radius - insetAmount)).path(in: box)
         }
     }
 
@@ -150,6 +153,7 @@ struct HzKeyOutline: InsettableShape {
 /// The pulsing live dot (web `hz-live-dot`, `hz-live-dot-ai`): 7 across, a 2px halo at 25 % and an 8px glow at 60 %;
 /// it pulses (opacity and scale) every 2s unless motion is reduced.
 public struct HzLiveDot: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let kind: HzKeyLive
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -159,7 +163,7 @@ public struct HzLiveDot: View {
 
     public var body: some View {
         let color = kind == .ai ? theme.colors.ai2 : theme.colors.live
-        let dot = Color.clear.frame(width: 7, height: 7)
+        let dot = Color.clear.frame(width: hz(7), height: hz(7))
             .hzBoxShadow([HzShadowLayer(x: 0, y: 0, blur: 0, spread: 2, color: color.opacity(0.25)),
                           HzShadowLayer(x: 0, y: 0, blur: 8, color: color.opacity(0.6))],
                          fill: .color(color), in: Circle())
@@ -179,6 +183,7 @@ public struct HzLiveDot: View {
 /// A toolbar on a raised pill tray (web `Toolbar`): keys default to round ghosts of the toolbar's size, the tray
 /// pads 8 (sm 6) on every side, keys 4 apart (`spacing`), arrow keys move between them, one Tab stop.
 public struct HzToolbar<Content: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let size: HzKeySize
     let spacing: CGFloat
     let label: String
@@ -206,14 +211,16 @@ public struct HzToolbar<Content: View>: View {
 /// One-line divider between key groups (web `ToolbarSeparator`): a vertical groove with 4 clear on each side beyond
 /// the toolbar gap.
 public struct HzToolbarSeparator: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     public init() {}
-    public var body: some View { HzGroove(.vertical).padding(.horizontal, T.Space.s4) }
+    public var body: some View { HzGroove(.vertical).padding(.horizontal, hz(T.Space.s4)) }
 }
 
 /// The search well pill with a shortcut keycap (web `ToolbarSearch`): well, pill, 14 before the icon and 6 after the
 /// shortcut, icon ↔ text 10, text md subtle, the key height of the toolbar (40, sm 30), `width` wide. Clicking (or
 /// Return / Space) runs `onOpen` (a command palette).
 public struct HzToolbarSearch: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let placeholder: String
     let shortcut: [String]
     let width: CGFloat
@@ -234,16 +241,16 @@ public struct HzToolbarSearch: View {
     public var body: some View {
         let height = toolbar?.size == .sm ? sizes.keySm : sizes.key
         HzPressable(rovingID: toolbar != nil ? id : nil, action: onOpen) { interaction in
-            HStack(spacing: T.Space.s10) {
+            HStack(spacing: hz(T.Space.s10)) {
                 HzIconView(.search, size: 16)
-                Text(placeholder).hzFont(HzDesktopTextStyle(T.Typography.md)).lineLimit(1)
+                Text(placeholder).hzFont(HzDesktopTextStyle(hz.type.md)).lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 HzKbd(shortcut)
             }
             .foregroundStyle(theme.colors.fgSubtle)
-            .padding(.leading, 14) // web: pl-3.5, the pill's curve needs more room than its end (P6 optical)
-            .padding(.trailing, T.Space.s6)
-            .frame(width: width, height: height)
+            .padding(.leading, hz(14)) // web: pl-3.5, the pill's curve needs more room than its end (P6 optical)
+            .padding(.trailing, hz(T.Space.s6))
+            .frame(width: hz(width), height: height)
             .hzWell(in: Capsule())
             .hzFocusRing(interaction.isFocused, in: Capsule())
             .hzDisabledLook(!interaction.isEnabled)

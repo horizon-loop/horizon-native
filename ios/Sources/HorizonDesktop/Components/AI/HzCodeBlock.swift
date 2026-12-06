@@ -55,6 +55,7 @@ public enum HzCodeBlockLogic {
 /// success check for 1.5s and calls `onCopy` first. The body scrolls sideways (and past `maxHeight` down) unless
 /// `wrap`.
 public struct HzCodeBlock: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let code: String?
     let language: String
     let filename: String?
@@ -94,9 +95,9 @@ public struct HzCodeBlock: View {
         self.onInsert = onInsert
     }
 
-    static let codeStyle = HzDesktopTextStyle(family: .mono, size: T.Typography.sm.size, lineHeight: 20)
+    var codeStyle: HzDesktopTextStyle { HzDesktopTextStyle(family: .mono, size: hz.type.sm.size, lineHeight: 20) }
     /// web: `py-2.5` around the rows.
-    static let bodyPadding: CGFloat = T.Space.s10
+    var bodyPadding: CGFloat { hz(T.Space.s10) }
     static let headerHeight: CGFloat = 32
 
     private var source: String { HzCodeBlockLogic.source(code: code, lines: lines) }
@@ -109,26 +110,26 @@ public struct HzCodeBlock: View {
         }
         .foregroundStyle(theme.colors.fg)
         .background(theme.colors.inset)
-        .clipShape(RoundedRectangle(cornerRadius: T.Radius.card))
-        .hzAuditTag("codeblock", radius: T.Radius.card)
+        .clipShape(RoundedRectangle(cornerRadius: hz.radius.card))
+        .hzAuditTag("codeblock", radius: hz.radius.card)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(filename ?? "\(language) code")
     }
 
     private var header: some View {
-        HStack(spacing: T.Space.s8) {
+        HStack(spacing: hz(T.Space.s8)) {
             if let filename {
                 HzFileIcon(HzFileKind.from(name: filename)).hzAuditTag("codeblock.header.icon")
-                let style = HzDesktopTextStyle(T.Typography.sm, weight: T.Typography.Weight.medium)
+                let style = HzDesktopTextStyle(hz.type.sm, weight: T.Typography.Weight.medium)
                 // Chrome's fractional advance keeps the language label where the web puts it.
                 Text(verbatim: filename).hzFont(style)
                     .lineLimit(1).truncationMode(.tail)
                     .hzExactWidth(style.width(of: filename), truncates: true)
             }
             Text(verbatim: HzCodeBlockLogic.label(language))
-                .hzFont(.caps())
+                .hzFont(.caps(hz.type.xs))
                 .foregroundStyle(filename == nil ? theme.colors.fgMuted : theme.colors.fgSubtle)
-                .hzExactWidth(HzDesktopTextStyle.caps().width(of: HzCodeBlockLogic.label(language)))
+                .hzExactWidth(HzDesktopTextStyle.caps(hz.type.xs).width(of: HzCodeBlockLogic.label(language)))
                 .hzAuditTag("codeblock.header.language")
             Spacer(minLength: 0)
             if applied { HzBadge("Applied", tone: .success, size: .sm, icon: .check) }
@@ -147,9 +148,9 @@ public struct HzCodeBlock: View {
             if let onInsert { HzButton("Insert", variant: .ghost, size: .sm, action: onInsert) }
             if let onApply, !applied { HzButton("Apply", variant: .ai, size: .sm, action: onApply) }
         }
-        .padding(.leading, T.Space.s12)
-        .padding(.trailing, T.Space.s6)
-        .frame(height: Self.headerHeight)
+        .padding(.leading, hz(T.Space.s12))
+        .padding(.trailing, hz(T.Space.s6))
+        .frame(height: hz(Self.headerHeight))
         .background(theme.colors.panel)
         .hzAuditTag("codeblock.header")
     }
@@ -161,13 +162,13 @@ public struct HzCodeBlock: View {
                 row(line, number: index + 1)
             }
         }
-        .padding(.vertical, Self.bodyPadding)
+        .padding(.vertical, bodyPadding)
         if wrap {
             column.frame(maxWidth: .infinity, alignment: .leading)
                 .frame(maxHeight: maxHeight, alignment: .top)
                 .clipped()
         } else {
-            let natural = CGFloat(rows.count) * Self.codeStyle.lineHeight + 2 * Self.bodyPadding
+            let natural = CGFloat(rows.count) * codeStyle.lineHeight + 2 * bodyPadding
             let height = maxHeight.map { min($0, natural) } ?? natural
             HzScrollArea(height < natural ? [.horizontal, .vertical] : .horizontal) {
                 column.frame(maxWidth: .infinity, alignment: .topLeading)
@@ -182,16 +183,16 @@ public struct HzCodeBlock: View {
             if showLineNumbers {
                 // web: the body's mono face (its digits are tabular).
                 Text(verbatim: "\(number)")
-                    .hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono))
+                    .hzFont(HzDesktopTextStyle(hz.type.xs, family: .mono))
                     .foregroundStyle(theme.colors.fgSubtle)
-                    .padding(.trailing, T.Space.s12)
+                    .padding(.trailing, hz(T.Space.s12))
                     // web: w-9; the xs line (16) sits at the top of the code's 20 line.
-                    .frame(width: 36, alignment: .topTrailing)
+                    .frame(width: hz(36), alignment: .topTrailing)
                     .accessibilityHidden(true)
             }
             text(line)
-                .padding(.leading, showLineNumbers ? 0 : T.Space.s12)
-                .padding(.trailing, T.Space.s12)
+                .padding(.leading, showLineNumbers ? 0 : hz(T.Space.s12))
+                .padding(.trailing, hz(T.Space.s12))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(diffFill(line))
@@ -206,17 +207,17 @@ public struct HzCodeBlock: View {
     private func text(_ line: HzCodeLine) -> some View {
         if wrap {
             // web `whitespace-pre-wrap`: lines break at spaces, filling each line (Text would also break at `/`).
-            HzGreedyLines(space: Self.codeStyle.spaceWidth) {
+            HzGreedyLines(space: codeStyle.spaceWidth) {
                 ForEach(Array(HzCodeBlockLogic.words(line).enumerated()), id: \.offset) { _, word in
-                    joined(word).hzFont(Self.codeStyle).lineLimit(1)
-                        .hzExactWidth(Self.codeStyle.width(of: word.map(\.text).joined()))
+                    joined(word).hzFont(codeStyle).lineLimit(1)
+                        .hzExactWidth(codeStyle.width(of: word.map(\.text).joined()))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(line.text)
         } else {
-            joined(line.tokens).hzFont(Self.codeStyle).fixedSize()
+            joined(line.tokens).hzFont(codeStyle).fixedSize()
         }
     }
 

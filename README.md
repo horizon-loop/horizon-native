@@ -10,17 +10,36 @@ Swift package). Tokens are generated from one generator. The siblings are
 - **Desktop (Horizon Desktop):** the web's density and look (controls 26/30/36), Inter and JetBrains Mono, pointer
   hover and keyboard focus; the web playground is the visual target.
 
+**Scale.** Both libraries take the web's whole-UI size (`HorizonProvider scale`): small, regular (the default) or
+large. Small and large change geometry only: spacing, padding, gaps and icon boxes by 0.875 / 1.125 (the web's
+3.5 / 4.5px spacing unit), control and row heights and radii from the web's tables, and the small type steps
+(small: md 13/18; large: xs–md one step up). Colours, depth and motion are the same at every scale, and phone touch
+targets never drop below 44. The scale is inherited like the theme; a nested regular restores regular; overlays,
+popovers and menus keep the scale of the view that opened them.
+
+| Library | Set it | Read it |
+|---|---|---|
+| Compose desktop | `HzTheme(scale = HzScale.Small)` (`com.horizonloop.core.HzScale`) | `HzTheme.scale`, `.sizes`, `.radius`, `.type`, `.trayPad` |
+| Compose phone | `HzTheme(scale = HzScale.Large)` | `HzTheme.scale`, `.space`, `.size`, `.radius`; `HzType.*` follow it |
+| SwiftUI macOS | `.hzDesktopScale(.small)` (`HzScale` from `HorizonCore`) | `@Environment(\.hzDesktopMetrics)`: `hz(8)`, `hz.radius`, `hz.type`, `hz.trayPad`; `\.hzDesktopSizes` |
+| SwiftUI iOS | `.hzScale(.large)` | `@Environment(\.hzMetrics)`: `hz(8)`, `hz.space`, `hz.size`, `hz.radius`, `hz.type` |
+
+In Compose a scaled theme lays out on the scale's unit, so your own `dp` inside it scale too, while `sp` keep their
+size. In SwiftUI, scale your own lengths with the metrics (`hz(12)`); lengths you pass to components (`spacing`,
+`size`, `padding`, `width`) are regular-scale points and the component scales them. Text styles you pass are used as
+given: build them from `hz.type` to follow the scale.
+
 ## Install
 
 One dependency per app, for its platform; an app gets only that platform's library.
 
 | App | Add | You get |
 |---|---|---|
-| Android (plain Android, no Kotlin Multiplatform needed) | `implementation("com.horizonloop:horizon-compose:0.4.0")` | Horizon Mobile, `com.horizonloop.mobile` (the AAR) |
-| Kotlin Multiplatform (Compose Multiplatform, Android and iOS) | `implementation("com.horizonloop:horizon-compose:0.4.0")` in `commonMain` | Horizon Mobile, `com.horizonloop.mobile`: the AAR on `android`, klibs on `iosArm64` and `iosSimulatorArm64` |
-| Desktop JVM (Compose Desktop: macOS, Windows, Linux) | `implementation("com.horizonloop:horizon-compose:0.4.0")` | Horizon Desktop, `com.horizonloop.desktop` (the JVM jar) |
-| iOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.0`, product `HorizonMobile` | Horizon Mobile |
-| macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.0`, product `HorizonDesktop` | Horizon Desktop |
+| Android (plain Android, no Kotlin Multiplatform needed) | `implementation("com.horizonloop:horizon-compose:0.4.1")` | Horizon Mobile, `com.horizonloop.mobile` (the AAR) |
+| Kotlin Multiplatform (Compose Multiplatform, Android and iOS) | `implementation("com.horizonloop:horizon-compose:0.4.1")` in `commonMain` | Horizon Mobile, `com.horizonloop.mobile`: the AAR on `android`, klibs on `iosArm64` and `iosSimulatorArm64` |
+| Desktop JVM (Compose Desktop: macOS, Windows, Linux) | `implementation("com.horizonloop:horizon-compose:0.4.1")` | Horizon Desktop, `com.horizonloop.desktop` (the JVM jar) |
+| iOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.1`, product `HorizonMobile` | Horizon Mobile |
+| macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.1`, product `HorizonDesktop` | Horizon Desktop |
 
 **Gradle.** The artifact is on Maven Central (`mavenCentral()`). Its Gradle module metadata picks the Android AAR for
 Android, the iOS klibs for iOS and the JVM jar for desktop, so every app uses the same line (a Kotlin Multiplatform app
@@ -38,7 +57,7 @@ asks. On iOS the components follow the SwiftUI package's behaviour: selection ha
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.0"),
+    .package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.1"),
 ],
 targets: [
     .target(name: "MyMacApp", dependencies: [.product(name: "HorizonDesktop", package: "horizon-native")]),
@@ -60,12 +79,13 @@ with these native libraries.
 
 | App | Add | Entry point |
 |---|---|---|
-| iOS / macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.0`, product `HorizonA2UI` | `HorizonA2UI.catalogs()` for `MessageProcessor` and `Surface` (HorizonMobile on iOS, HorizonDesktop on macOS) |
-| Compose: Android, desktop JVM, iOS (KMP) | `implementation("com.horizonloop:horizon-compose-a2ui:0.4.0")` in `dependencies` (Android, desktop) or in `kotlin { sourceSets { commonMain.dependencies { ... } } }` (KMP app with iOS) | `A2uiSession(onSend = ...)`, `session.process(json)`, `HorizonA2uiSurface(session, surfaceId)` (Horizon Mobile on Android and iOS, Horizon Desktop on desktop) |
+| iOS / macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.1`, product `HorizonA2UI` | `HorizonA2UI.catalogs()` for `MessageProcessor` and `Surface` (HorizonMobile on iOS, HorizonDesktop on macOS) |
+| Compose: Android, desktop JVM, iOS (KMP) | `implementation("com.horizonloop:horizon-compose-a2ui:0.4.1")` in `dependencies` (Android, desktop) or in `kotlin { sourceSets { commonMain.dependencies { ... } } }` (KMP app with iOS) | `A2uiSession(onSend = ...)`, `session.process(json)`, `HorizonA2uiSurface(session, surfaceId)` (Horizon Mobile on Android and iOS, Horizon Desktop on desktop) |
 
 On every Compose platform the code is the same: keep one `A2uiSession(onSend = { agent.send(it.text) })` next to the
 agent connection, pass each message the agent sends to `session.process(text)`, and inside your `HzTheme` draw
-`session.surfaceIds.forEach { HorizonA2uiSurface(session, it) }`. The user's actions, agent function calls and errors
+`session.surfaceIds.forEach { HorizonA2uiSurface(session, it) }`. A surface takes the scale of the `HzTheme` around it
+(SwiftUI: of the `hzScale` / `hzDesktopScale` environment around `Surface`), as it takes the theme and density. The user's actions, agent function calls and errors
 come back through `onSend` as A2UI 1.0 JSON. Android and iOS draw with Horizon Mobile (`com.horizonloop.mobile.HzTheme`),
 desktop with Horizon Desktop (`com.horizonloop.desktop.HzTheme`); all 67 Basic Catalog and HorizonUI components are
 drawn on all three.

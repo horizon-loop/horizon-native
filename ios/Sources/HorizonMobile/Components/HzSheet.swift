@@ -12,6 +12,7 @@ public enum HzSheetStyle: Sendable {
 
 /// The Horizon sheet panel: grab handle (36×5), 8 top padding, 20 side margins, content, actions last.
 public struct HzSheet<Content: View>: View {
+    @Environment(\.hzMetrics) private var hz
     let style: HzSheetStyle
     let content: Content
     @Environment(\.hzTheme) private var theme
@@ -25,25 +26,25 @@ public struct HzSheet<Content: View>: View {
         VStack(spacing: 0) {
             Capsule()
                 .fill(theme.colors.grab)
-                .frame(width: HzTokens.Size.grabWidth, height: HzTokens.Size.grabHeight)
-                .padding(.bottom, 16)
+                .frame(width: hz.size.grabWidth, height: hz.size.grabHeight)
+                .padding(.bottom, hz(16))
                 .accessibilityHidden(true)
             content
         }
-        .padding(.top, 8)
-        .padding(.horizontal, HzTokens.Space.sheetMargin)
-        .padding(.bottom, style == .floating ? HzTokens.Space.sheetMargin : 16)
+        .padding(.top, hz(8))
+        .padding(.horizontal, hz.space.sheetMargin)
+        .padding(.bottom, style == .floating ? hz.space.sheetMargin : 16)
         .frame(maxWidth: .infinity)
         .background {
             switch style {
             case .docked:
                 HzDepthPaint(depth: theme.depths.sheet,
-                             shape: UnevenRoundedRectangle(topLeadingRadius: HzTokens.Radius.sheet,
-                                                           topTrailingRadius: HzTokens.Radius.sheet, style: .circular))
+                             shape: UnevenRoundedRectangle(topLeadingRadius: hz.radius.sheet,
+                                                           topTrailingRadius: hz.radius.sheet, style: .circular))
                     .ignoresSafeArea(edges: .bottom)
             case .floating:
                 HzDepthPaint(depth: theme.depths.sheet,
-                             shape: RoundedRectangle(cornerRadius: HzTokens.Radius.sheet, style: .circular))
+                             shape: RoundedRectangle(cornerRadius: hz.radius.sheet, style: .circular))
             case .presented:
                 EmptyView()
             }
@@ -68,6 +69,7 @@ extension View {
 }
 
 private struct HzSheetPresenter<Sheet: View>: ViewModifier {
+    @Environment(\.hzMetrics) private var hz
     @Binding var isPresented: Bool
     let onDismiss: (() -> Void)?
     let sheet: () -> Sheet
@@ -81,7 +83,7 @@ private struct HzSheetPresenter<Sheet: View>: ViewModifier {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
                 .frame(maxHeight: .infinity, alignment: .top)
                 .presentationDetents([.height(height), .large])
-                .presentationCornerRadius(HzTokens.Radius.sheet)
+                .presentationCornerRadius(hz.radius.sheet)
                 .presentationBackground(theme.colors.sheet)
                 .presentationDragIndicator(.hidden)
                 .hzTheme(theme)

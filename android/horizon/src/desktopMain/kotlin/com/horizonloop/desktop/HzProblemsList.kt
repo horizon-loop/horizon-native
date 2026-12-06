@@ -100,7 +100,7 @@ fun HzProblemsList(
     val roving = remember { HzRoving() }
     val tabId = roving.focusId?.takeIf { it in rows } ?: rows.firstOrNull()
     HzRovingEffect(roving)
-    val chip = RoundedCornerShape(HzDesktopTokens.Radius.chip)
+    val chip = RoundedCornerShape(HzTheme.radius.chip)
     Column(modifier.background(c.surface)) {
         Box(
             Modifier.fillMaxWidth().height(HzTheme.sizes.row)

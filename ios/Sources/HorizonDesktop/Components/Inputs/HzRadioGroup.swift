@@ -33,6 +33,7 @@ public struct HzRadioOption: Identifiable, Sendable, Equatable {
 /// and selects the one it lands on (Radix), Space or Return selects the focused one. `.disabled(true)` (or an
 /// option's `isDisabled`) fades it to 45 % with the not-allowed cursor.
 public struct HzRadioGroup: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let options: [HzRadioOption]
     @Binding var selection: String?
     let orientation: Axis
@@ -59,9 +60,9 @@ public struct HzRadioGroup: View {
     public var body: some View {
         Group {
             if orientation == .horizontal {
-                HzChipFlow(spacing: T.Space.s24, lineSpacing: T.Space.s12) { radios }
+                HzChipFlow(spacing: hz(T.Space.s24), lineSpacing: hz(T.Space.s12)) { radios }
             } else {
-                VStack(alignment: .leading, spacing: T.Space.s12) { radios }
+                VStack(alignment: .leading, spacing: hz(T.Space.s12)) { radios }
             }
         }
         .hzRovingFocus(roving)
@@ -89,6 +90,7 @@ public struct HzRadioGroup: View {
 
 /// One radio row of an `HzRadioGroup`.
 private struct HzRadio: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let option: HzRadioOption
     let isSelected: Bool
     let select: () -> Void
@@ -97,15 +99,15 @@ private struct HzRadio: View {
     var body: some View {
         HzPressable(isEnabled: !option.isDisabled, state: option.state, rovingID: option.value, action: select) {
             interaction in
-            HStack(alignment: .top, spacing: T.Space.s8) {
+            HStack(alignment: .top, spacing: hz(T.Space.s8)) {
                 HzRadioCircle(isSelected: isSelected, interaction: interaction, animated: option.state == nil)
                     .padding(.top, 1) // web: mt-px
-                VStack(alignment: .leading, spacing: T.Space.s2) {
-                    HzWrappedText(option.label, style: HzDesktopTextStyle(T.Typography.md))
+                VStack(alignment: .leading, spacing: hz(T.Space.s2)) {
+                    HzWrappedText(option.label, style: HzDesktopTextStyle(hz.type.md))
                         .foregroundStyle(theme.colors.fg)
                         .hzAuditTag("radio.label")
                     if let description = option.description, !description.isEmpty {
-                        HzWrappedText(description, style: HzDesktopTextStyle(T.Typography.sm))
+                        HzWrappedText(description, style: HzDesktopTextStyle(hz.type.sm))
                             .foregroundStyle(theme.colors.fgSubtle)
                     }
                 }
@@ -121,6 +123,7 @@ private struct HzRadio: View {
 
 /// The 16 circle of a radio: the ringed well off, the ink fill with a 6 dot on.
 struct HzRadioCircle: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let isSelected: Bool
     let interaction: HzInteraction
     var animated = true
@@ -135,11 +138,11 @@ struct HzRadioCircle: View {
             : .color(interaction.isHovered ? theme.colors.well.hzMix(theme.colors.fg, selfShare: 0.88) : theme.colors.well)
         let motion = animated && !reduceMotion
         Circle().fill(theme.colors.onInk.hzBrightness(k))
-            .frame(width: 6, height: 6)
+            .frame(width: hz(6), height: hz(6))
             .hzAuditTag("radio.dot", radius: 3)
             .scaleEffect(isSelected ? 1 : 0)
             .animation(motion ? .timingCurve(0.34, 1.56, 0.64, 1, duration: T.Motion.d2) : nil, value: isSelected)
-            .frame(width: 16, height: 16)
+            .frame(width: hz(16), height: hz(16))
             .hzBoxShadow(shadows, fill: fill, in: Circle())
             .hzAuditTag("radio.circle", radius: 8)
             .hzFocusRing(interaction.isFocused, in: Circle())

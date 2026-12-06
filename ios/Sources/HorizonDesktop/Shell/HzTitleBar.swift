@@ -8,6 +8,7 @@ import AppKit
 /// The pill chip of the title bar and the run control (web `CHIP`): 28 tall, 12 sideways, 8 between its parts, text
 /// base medium, 14pt icons; the hover tint when it has no tone of its own.
 struct HzShellChip<Content: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let label: String
     let tint: Color?
     let foreground: Color?
@@ -26,10 +27,10 @@ struct HzShellChip<Content: View>: View {
 
     var body: some View {
         HzPressable(action: action) { interaction in
-            HStack(spacing: T.Space.s8) { content }
+            HStack(spacing: hz(T.Space.s8)) { content }
                 .hzAuditTag("chip.content")
-                .padding(.horizontal, T.Space.s12)
-                .frame(height: 28) // web: h-7
+                .padding(.horizontal, hz(T.Space.s12))
+                .frame(height: hz(28)) // web: h-7
                 .foregroundStyle(foreground ?? theme.colors.fg)
                 .background(Capsule().fill(tint ?? (interaction.isHovered ? theme.colors.hover : .clear)))
                 .hzFocusRing(interaction.isFocused, in: Capsule())
@@ -64,6 +65,7 @@ public enum HzRunStatus: String, Sendable, CaseIterable {
 /// status tone with a pulsing dot, Rerun and a danger Stop. Building: the same with an indeterminate bar under the chip
 /// and no Rerun. The chip opens a menu of `configurations` (a radio group).
 public struct HzRunControl: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let configurations: [String]
     let external: Binding<String>?
     let status: HzRunStatus
@@ -99,12 +101,12 @@ public struct HzRunControl: View {
         let all = current.isEmpty || configurations.contains(current) ? configurations : [current] + configurations
         let items: [HzMenuItem] = [.radio("configurations", selection: selection,
                                           options: all.map { HzMenuOption($0, $0) })]
-        HStack(spacing: T.Space.s4) {
+        HStack(spacing: hz(T.Space.s4)) {
             HzDropdownMenu(items: items, isPresented: $menuOpen) { toggle in chip(toggle) }
                 .overlay(alignment: .bottom) {
                     if status == .building {
                         HzProgressBar(value: nil, tone: .warning, size: .xs, label: "Building \(current)")
-                            .padding(.horizontal, T.Space.s16)
+                            .padding(.horizontal, hz(T.Space.s16))
                             .allowsHitTesting(false)
                     }
                 }
@@ -127,10 +129,10 @@ public struct HzRunControl: View {
                            tint: tone?.tint(theme.colors), foreground: tone?.foreground(theme.colors),
                            action: toggle) {
             if let tone {
-                Circle().fill(tone.fill(theme.colors)).frame(width: 6, height: 6)
+                Circle().fill(tone.fill(theme.colors)).frame(width: hz(6), height: hz(6))
                     .hzRingPulse(true, color: tone.glyph(theme.colors))
             }
-            HzLabel(current, HzShellChip<EmptyView>.textStyle)
+            HzLabel(current, hz(HzShellChip<EmptyView>.textStyle))
             HzIconView(.chevronDown, size: 14).foregroundStyle(theme.colors.fgSubtle)
         }
     }
@@ -147,6 +149,7 @@ public struct HzRunControl: View {
 /// The default keys are Ask Apollo (glowing, pressed, with an AI live dot while `aiActive`), Search and Settings,
 /// after a danger Stop key and a groove when `onStop` is set. `actions` replaces them.
 public struct HzTitleBar<RunWidget: View, Actions: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let project: String?
     let branch: String?
     let platform: HzWindowPlatform
@@ -190,18 +193,18 @@ public struct HzTitleBar<RunWidget: View, Actions: View>: View {
     public static var height: CGFloat { 44 }
 
     public var body: some View {
-        HStack(spacing: T.Space.s6) {
+        HStack(spacing: hz(T.Space.s6)) {
             if platform == .mac {
-                trafficLights.padding(.trailing, T.Space.s12)
+                trafficLights.padding(.trailing, hz(T.Space.s12))
             }
             if let project {
                 HzShellChip(label: "Project \(project)", action: onProjectClick) {
                     Text(HzAvatar.initials(project))
                         .hzFont(HzDesktopTextStyle(size: 9, lineHeight: 9, weight: T.Typography.Weight.semibold))
                         .foregroundStyle(theme.colors.onFill)
-                        .frame(width: 18, height: 18) // web: size-4.5
-                        .background(RoundedRectangle(cornerRadius: T.Radius.chip).fill(theme.colors.cat2))
-                    HzLabel(project, HzShellChip<EmptyView>.textStyle)
+                        .frame(width: hz(18), height: hz(18)) // web: size-4.5
+                        .background(RoundedRectangle(cornerRadius: hz.radius.chip).fill(theme.colors.cat2))
+                    HzLabel(project, hz(HzShellChip<EmptyView>.textStyle))
                     HzIconView(.chevronsUpDown, size: 14).foregroundStyle(theme.colors.fgSubtle)
                 }
                 .hzAuditTag("titlebar.project")
@@ -209,21 +212,21 @@ public struct HzTitleBar<RunWidget: View, Actions: View>: View {
             if let branch {
                 HzShellChip(label: "Branch \(branch)", foreground: theme.colors.fgMuted, action: onBranchClick) {
                     HzIconView(.gitBranch, size: 14)
-                    HzLabel(branch, HzShellChip<EmptyView>.textStyle)
+                    HzLabel(branch, hz(HzShellChip<EmptyView>.textStyle))
                 }
             }
             Spacer(minLength: 0)
             runWidget
-            HStack(spacing: T.Space.s4) {
+            HStack(spacing: hz(T.Space.s4)) {
                 if Actions.self == EmptyView.self { defaultKeys } else { actions }
             }
             .hzAuditTag("titlebar.keys")
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Window actions")
-            if platform != .mac { windowButtons.padding(.leading, T.Space.s4) }
+            if platform != .mac { windowButtons.padding(.leading, hz(T.Space.s4)) }
         }
         .hzAuditTag("titlebar.content")
-        .padding(.horizontal, T.Space.s12)
+        .padding(.horizontal, hz(T.Space.s12))
         .frame(height: Self.height)
         .frame(maxWidth: .infinity)
         .background {

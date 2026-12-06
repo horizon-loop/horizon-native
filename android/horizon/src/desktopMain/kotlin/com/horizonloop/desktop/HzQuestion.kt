@@ -359,7 +359,7 @@ fun HzDecisionCard(
         val narrow = maxWidth < HzAgentNarrow
         Column(
             Modifier.fillMaxWidth().testTag(HzQuestionTags.Root).semantics { contentDescription = title }
-                .hzDepth(HzTheme.shadows.elevation1, androidx.compose.foundation.shape.RoundedCornerShape(com.horizonloop.desktop.tokens.HzDesktopTokens.Radius.card), c.surface)
+                .hzDepth(HzTheme.shadows.elevation1, androidx.compose.foundation.shape.RoundedCornerShape(HzTheme.radius.card), c.surface)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

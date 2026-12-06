@@ -69,6 +69,7 @@ public enum HzEditorTabsLogic {
 /// Keyboard: one Tab stop; Left and Right move focus between tabs, Return or Space opens the focused one, Delete or
 /// Backspace closes it (focus moves to its neighbour), and ⌘W closes the active tab anywhere in the window.
 public struct HzEditorTabs<Actions: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let tabs: [HzEditorTab]
     let externalActive: Binding<String>?
     let onClose: ((String) -> Void)?
@@ -100,13 +101,13 @@ public struct HzEditorTabs<Actions: View>: View {
     public static var height: CGFloat { 40 }
 
     public var body: some View {
-        HStack(spacing: T.Space.s4) {
+        HStack(spacing: hz(T.Space.s4)) {
             strip
             if Actions.self != EmptyView.self {
-                HStack(spacing: T.Space.s2) { actions }.hzAuditTag("tabs.actions")
+                HStack(spacing: hz(T.Space.s2)) { actions }.hzAuditTag("tabs.actions")
             }
         }
-        .padding(.horizontal, T.Space.s6)
+        .padding(.horizontal, hz(T.Space.s6))
         .frame(height: Self.height)
         .frame(maxWidth: .infinity)
         .background { closeShortcut }
@@ -139,14 +140,14 @@ public struct HzEditorTabs<Actions: View>: View {
         // web: the scroller is as tall as its tabs (30) and clips what lies outside them, the selected tab's key
         // ring and shadow included.
         .frame(maxWidth: .infinity)
-        .frame(height: 30)
+        .frame(height: hz(30))
         .clipped()
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Open files")
     }
 
     private var row: some View {
-        HStack(spacing: T.Space.s2) {
+        HStack(spacing: hz(T.Space.s2)) {
             ForEach(tabs) { tab in
                 tabView(tab).id(tab.id)
             }
@@ -176,19 +177,19 @@ public struct HzEditorTabs<Actions: View>: View {
 
     private func tabView(_ tab: HzEditorTab) -> some View {
         let selected = tab.id == active
-        let shape = RoundedRectangle(cornerRadius: T.Radius.control)
-        let style = HzDesktopTextStyle(T.Typography.base)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.control)
+        let style = HzDesktopTextStyle(hz.type.base)
         return HzPressable(rovingID: tab.id, action: { activate(tab.id) }) { interaction in
             let lit = interaction.isHovered || interaction.isFocused
-            HStack(spacing: 7) { // web: gap-[7px]
-                HzFileIcon(tab.fileKind, size: 14)
+            HStack(spacing: hz(7)) { // web: gap-[7px]
+                HzFileIcon(tab.fileKind, size: hz(14))
                 HzLabel(tab.label, style, oblique: tab.isPreview)
                     .hzAuditTag("editor.tab.\(tab.id).label")
             }
             .hzAuditTag("editor.tab.\(tab.id).content")
-            .padding(.leading, T.Space.s12)
-            .padding(.trailing, 28) // web: pr-7, the trailing slot's room
-            .frame(height: 30)
+            .padding(.leading, hz(T.Space.s12))
+            .padding(.trailing, hz(28)) // web: pr-7, the trailing slot's room
+            .frame(height: hz(30))
             .foregroundStyle(selected || interaction.isHovered ? theme.colors.fg : theme.colors.fgMuted)
             .background {
                 if selected {
@@ -197,9 +198,9 @@ public struct HzEditorTabs<Actions: View>: View {
                     shape.fill(theme.colors.hover2)
                 }
             }
-            .overlay(alignment: .trailing) { slot(tab, selected: selected, lit: lit).padding(.trailing, T.Space.s6) }
+            .overlay(alignment: .trailing) { slot(tab, selected: selected, lit: lit).padding(.trailing, hz(T.Space.s6)) }
             .hzFocusRing(interaction.isFocused, in: shape)
-            .hzAuditTag("editor.tab.\(tab.id)", radius: T.Radius.control)
+            .hzAuditTag("editor.tab.\(tab.id)", radius: hz.radius.control)
         }
         .onKeyPress(keys: [.delete, .deleteForward]) { _ in
             guard tab.isClosable, onClose != nil else { return .ignored }
@@ -215,13 +216,13 @@ public struct HzEditorTabs<Actions: View>: View {
         if tab.isPinned {
             HzIconView(.pin, size: 12) // web: size-4 with p-0.5
                 .foregroundStyle(theme.colors.fgSubtle)
-                .frame(width: 16, height: 16)
+                .frame(width: hz(16), height: hz(16))
                 .accessibilityHidden(true)
         } else if onClose != nil && (lit || HzEditorTabsLogic.showsCloseAtRest(tab, selected: selected)) {
             HzEditorTabClose(label: tab.label) { onClose?(tab.id) }
         } else if tab.isDirty {
-            Circle().fill(theme.colors.fgSubtle).frame(width: 6, height: 6)
-                .frame(width: 16, height: 16)
+            Circle().fill(theme.colors.fgSubtle).frame(width: hz(6), height: hz(6))
+                .frame(width: hz(16), height: hz(16))
                 .accessibilityHidden(true)
         }
     }
@@ -263,6 +264,7 @@ extension HzEditorTabs where Actions == EmptyView {
 
 /// The 16pt close button in a tab's slot: chip radius, a 12pt X, subtle; hover tints it.
 private struct HzEditorTabClose: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let label: String
     let action: () -> Void
     @Environment(\.hzDesktopTheme) private var theme
@@ -271,8 +273,8 @@ private struct HzEditorTabClose: View {
         HzPressable(focusable: false, action: action) { interaction in
             HzIconView(.close, size: 12)
                 .foregroundStyle(interaction.isHovered ? theme.colors.fg : theme.colors.fgSubtle)
-                .frame(width: 16, height: 16)
-                .background(RoundedRectangle(cornerRadius: T.Radius.chip)
+                .frame(width: hz(16), height: hz(16))
+                .background(RoundedRectangle(cornerRadius: hz.radius.chip)
                     .fill(interaction.isHovered ? theme.colors.hover2 : .clear))
         }
         .accessibilityLabel("Close \(label)")
@@ -317,31 +319,32 @@ public struct HzPathBarSegment: Sendable, Equatable {
 /// muted with the last segment (the current location) in the foreground, segments 6 apart after 12pt chevrons. Not
 /// interactive.
 public struct HzPathBar: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let segments: [HzPathBarSegment]
     @Environment(\.hzDesktopTheme) private var theme
 
     public init(_ segments: [HzPathBarSegment]) { self.segments = segments }
 
     public var body: some View {
-        HStack(spacing: T.Space.s6) {
+        HStack(spacing: hz(T.Space.s6)) {
             ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
                 if index > 0 {
                     HzIconView(.chevronRight, size: 12).foregroundStyle(theme.colors.fgSubtle)
                 }
-                HStack(spacing: T.Space.s6) {
+                HStack(spacing: hz(T.Space.s6)) {
                     if let icon = segment.icon {
                         HzIconView(icon, size: 14)
                     } else if let kind = segment.kind {
-                        HzFileIcon(kind, size: 14)
+                        HzFileIcon(kind, size: hz(14))
                     }
-                    HzLabel(segment.label, HzDesktopTextStyle(T.Typography.sm))
+                    HzLabel(segment.label, HzDesktopTextStyle(hz.type.sm))
                 }
                 .foregroundStyle(index == segments.count - 1 ? theme.colors.fg : theme.colors.fgMuted)
             }
         }
         .hzAuditTag("pathbar.content")
-        .padding(.horizontal, T.Space.s16)
-        .frame(height: 28, alignment: .center) // web: h-7, the border-y inside it
+        .padding(.horizontal, hz(T.Space.s16))
+        .frame(height: hz(28), alignment: .center) // web: h-7, the border-y inside it
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .top) { theme.colors.lineSoft.frame(height: 1) }
         .overlay(alignment: .bottom) { theme.colors.lineSoft.frame(height: 1) }

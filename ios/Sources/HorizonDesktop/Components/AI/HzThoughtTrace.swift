@@ -100,6 +100,7 @@ public enum HzThoughtTraceLogic {
 /// "Thought for 8s", a chevron that turns when open) over one of four bodies: a status list on a hairline rail,
 /// italic reasoning, source chips or a code box. Return / Space on the focused header collapse and expand it.
 public struct HzThoughtTrace: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let data: HzThoughtTraceData
     let externalCollapsed: Binding<Bool>?
     let onCollapsedChange: ((Bool) -> Void)?
@@ -129,7 +130,7 @@ public struct HzThoughtTrace: View {
     private var isCollapsed: Bool { externalCollapsed?.wrappedValue ?? ownCollapsed }
     private var settled: Bool { HzThoughtTraceLogic.isSettled(data) }
 
-    private static let text = HzDesktopTextStyle(T.Typography.base)
+    private var text: HzDesktopTextStyle { HzDesktopTextStyle(hz.type.base) }
 
     private func toggle() {
         let next = !isCollapsed
@@ -140,7 +141,7 @@ public struct HzThoughtTrace: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s8) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s8)) {
             header
             if HzThoughtTraceLogic.showsBody(data.variant, collapsed: isCollapsed) {
                 Group {
@@ -151,7 +152,7 @@ public struct HzThoughtTrace: View {
                     case .coding: coding
                     }
                 }
-                .padding(.leading, data.variant == .steps ? 0 : T.Space.s6)
+                .padding(.leading, data.variant == .steps ? 0 : hz(T.Space.s6))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -163,7 +164,7 @@ public struct HzThoughtTrace: View {
 
     private var header: some View {
         HzPressable(action: toggle) { interaction in
-            HStack(spacing: T.Space.s6) {
+            HStack(spacing: hz(T.Space.s6)) {
                 sparkle.hzAuditTag("thought.header.icon")
                 Group {
                     if settled {
@@ -172,17 +173,17 @@ public struct HzThoughtTrace: View {
                         Text(HzThoughtTraceLogic.label(data)).hzAIShimmer()
                     }
                 }
-                .hzFont(Self.text.weighted(T.Typography.Weight.medium))
+                .hzFont(text.weighted(T.Typography.Weight.medium))
                 .fixedSize()
                 .hzAuditTag("thought.header.label")
                 HzIconView(.chevronDown, size: 16)
                     .foregroundStyle(theme.colors.fgSubtle)
                     .rotationEffect(.degrees(isCollapsed ? 0 : 180))
             }
-            .padding(.trailing, T.Space.s6)
-            .frame(height: 28)
+            .padding(.trailing, hz(T.Space.s6))
+            .frame(height: hz(28))
             .contentShape(Rectangle())
-            .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: T.Radius.control))
+            .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: hz.radius.control))
             .hzAuditTag("thought.header")
         }
         .fixedSize()
@@ -206,14 +207,14 @@ public struct HzThoughtTrace: View {
 
     /// web: `ml-1.5 border-l border-hz-line-strong pl-4`, steps 10 apart; a 16 icon slot 8 before the label.
     private var steps: some View {
-        VStack(alignment: .leading, spacing: T.Space.s10) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s10)) {
             ForEach(data.steps) { step in
-                HStack(alignment: .top, spacing: T.Space.s8) {
-                    stepIcon(step.status).frame(width: 16, height: 16).hzAuditTag("thought.step.icon")
+                HStack(alignment: .top, spacing: hz(T.Space.s8)) {
+                    stepIcon(step.status).frame(width: hz(16), height: hz(16)).hzAuditTag("thought.step.icon")
                     VStack(alignment: .leading, spacing: 0) {
                         stepLabel(step)
                         if let detail = step.detail {
-                            HzInlineText(spans: [.text(detail)], style: HzDesktopTextStyle(T.Typography.sm),
+                            HzInlineText(spans: [.text(detail)], style: HzDesktopTextStyle(hz.type.sm),
                                          color: \.fgMuted)
                         }
                     }
@@ -224,17 +225,17 @@ public struct HzThoughtTrace: View {
                 .accessibilityLabel("\(step.status.spoken): \(step.label)" + (step.detail.map { ", \($0)" } ?? ""))
             }
         }
-        .padding(.leading, T.Space.s16 + 1) // web: pl-4 inside the 1px border
+        .padding(.leading, hz(T.Space.s16) + 1) // web: pl-4 inside the 1px border
         .overlay(alignment: .leading) { theme.colors.lineStrong.frame(width: 1) }
-        .padding(.leading, T.Space.s6)
+        .padding(.leading, hz(T.Space.s6))
         .hzAuditTag("thought.steps")
     }
 
     @ViewBuilder private func stepLabel(_ step: HzThoughtStep) -> some View {
         switch step.status {
-        case .active: HzInlineText(spans: [.text(step.label)], style: Self.text, color: nil).hzAIShimmer()
-        case .done: HzInlineText(spans: [.text(step.label)], style: Self.text, color: \.fg)
-        case .pending: HzInlineText(spans: [.text(step.label)], style: Self.text, color: \.fgMuted)
+        case .active: HzInlineText(spans: [.text(step.label)], style: text, color: nil).hzAIShimmer()
+        case .done: HzInlineText(spans: [.text(step.label)], style: text, color: \.fg)
+        case .pending: HzInlineText(spans: [.text(step.label)], style: text, color: \.fgMuted)
         }
     }
 
@@ -242,13 +243,13 @@ public struct HzThoughtTrace: View {
         switch status {
         case .active: HzSpinner(size: 14, tone: .ai)
         case .done: HzIconView(.check, size: 16).foregroundStyle(theme.colors.success)
-        case .pending: Circle().fill(theme.colors.fgSubtle).frame(width: 6, height: 6)
+        case .pending: Circle().fill(theme.colors.fgSubtle).frame(width: hz(6), height: hz(6))
         }
     }
 
     /// web: md italic muted prose, clamped to 4 lines while collapsed, with the caret while it streams.
     private var reasoning: some View {
-        let style = HzDesktopTextStyle(T.Typography.md)
+        let style = HzDesktopTextStyle(hz.type.md)
         return HzInlineText(spans: [.emphasis([.text(data.reasoning)])], style: style, color: \.fgMuted,
                             caret: settled ? nil : data.reasoning.isEmpty, fadeTail: !settled)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -258,15 +259,15 @@ public struct HzThoughtTrace: View {
 
     /// web: "N sources" (sm muted) over 24 tall pill chips (hover-2, 10 sideways, globe 14), 6 apart.
     private var search: some View {
-        VStack(alignment: .leading, spacing: T.Space.s8) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s8)) {
             Text("\(data.sources.count) \(data.sources.count == 1 ? "source" : "sources")")
-                .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                .hzFont(HzDesktopTextStyle(hz.type.sm))
                 .foregroundStyle(theme.colors.fgMuted)
-            HzChipFlow(spacing: T.Space.s6) {
+            HzChipFlow(spacing: hz(T.Space.s6)) {
                 ForEach(Array(data.sources.enumerated()), id: \.offset) { _, source in
-                    HzSourceChip(url: source.url, horizontalPadding: T.Space.s10) {
+                    HzSourceChip(url: source.url, horizontalPadding: hz(T.Space.s10)) {
                         HzIconView(source.icon, size: 14).foregroundStyle(theme.colors.fgSubtle)
-                        Text(source.title).hzFont(HzDesktopTextStyle(T.Typography.sm)).lineLimit(1)
+                        Text(source.title).hzFont(HzDesktopTextStyle(hz.type.sm)).lineLimit(1)
                             .truncationMode(.tail)
                     }
                 }
@@ -276,7 +277,7 @@ public struct HzThoughtTrace: View {
 
     /// web: a code box on the inset well (card radius, 12 × 8), kotlin colours, the caret while it types.
     private var coding: some View {
-        let style = HzDesktopTextStyle(family: .mono, size: T.Typography.sm.size, lineHeight: 20)
+        let style = HzDesktopTextStyle(family: .mono, size: hz.type.sm.size, lineHeight: 20)
         let lines = HzSyntax.highlight(data.code, language: .kotlin)
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
@@ -291,16 +292,17 @@ public struct HzThoughtTrace: View {
                 .frame(height: style.lineHeight)
             }
         }
-        .padding(.horizontal, T.Space.s12)
-        .padding(.vertical, T.Space.s8)
+        .padding(.horizontal, hz(T.Space.s12))
+        .padding(.vertical, hz(T.Space.s8))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.colors.inset, in: RoundedRectangle(cornerRadius: T.Radius.card))
+        .background(theme.colors.inset, in: RoundedRectangle(cornerRadius: hz.radius.card))
     }
 }
 
 /// A source pill (web `SourceChip`): a link (pointer, hover tint, focus ring, opens in the browser) when the URL is
 /// safe, a plain chip otherwise. 24 tall, at most 224 wide, hover-2 fill, sm text, 6 between its parts.
 struct HzSourceChip<Content: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let url: String?
     let horizontalPadding: CGFloat
     let content: Content
@@ -314,11 +316,11 @@ struct HzSourceChip<Content: View>: View {
     }
 
     private func chip(hovered: Bool) -> some View {
-        HStack(spacing: T.Space.s6) { content }
+        HStack(spacing: hz(T.Space.s6)) { content }
             .foregroundStyle(theme.colors.fg)
             .padding(.horizontal, horizontalPadding)
-            .frame(height: 24)
-            .frame(maxWidth: 224)
+            .frame(height: hz(24))
+            .frame(maxWidth: hz(224))
             .fixedSize()
             .background(Capsule().fill(hovered ? theme.colors.hover : theme.colors.hover2))
     }

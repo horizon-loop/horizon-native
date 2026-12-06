@@ -46,6 +46,7 @@ struct DesktopTextArea: View {
 /// `NumberField`: HzTextField with the unit and stacked stepper chevrons; Return commits the typed value, the
 /// chevrons step; values clamp to `min` / `max` (web defaults 0 and 100).
 struct DesktopNumberField: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @State private var local: Double?
     @State private var draft: String?
@@ -70,7 +71,7 @@ struct DesktopNumberField: View {
                         draft = nil
                     }) {
             if let unit = node.string(for: "unit") {
-                Text(unit).hzFont(HzDesktopTextStyle(T.Typography.sm)).foregroundStyle(theme.colors.fgSubtle).fixedSize()
+                Text(unit).hzFont(HzDesktopTextStyle(hz.type.sm)).foregroundStyle(theme.colors.fgSubtle).fixedSize()
             }
             VStack(spacing: 0) {
                 chevron(.chevronUp, label: "Increase", enabled: value.wrappedValue < high) {
@@ -82,7 +83,7 @@ struct DesktopNumberField: View {
                     value.wrappedValue = clamp(value.wrappedValue - step)
                 }
             }
-            .padding(.trailing, -T.Space.s6)
+            .padding(.trailing, -hz(T.Space.s6))
         }
         .disabled(node.a2uiDisabled)
         .accessibilityValue(Self.format(value.wrappedValue, step: step))
@@ -99,8 +100,8 @@ struct DesktopNumberField: View {
         HzPressable(isEnabled: enabled, focusable: false, action: action) { interaction in
             HzIconView(icon, size: 12)
                 .foregroundStyle(interaction.isHovered ? theme.colors.fg : theme.colors.fgSubtle)
-                .frame(width: 20, height: 14)
-                .background(RoundedRectangle(cornerRadius: T.Radius.chip)
+                .frame(width: hz(20), height: hz(14))
+                .background(RoundedRectangle(cornerRadius: hz.radius.chip)
                     .fill(interaction.isHovered ? theme.colors.hover : .clear))
                 .opacity(enabled ? 1 : 0.45)
         }
@@ -172,6 +173,7 @@ struct DesktopRadioGroup: View {
 /// `TagInput`: removable tags and a bare text field in a sunken well; Return or comma adds, Delete on an empty
 /// field removes the last tag. While focused, the unused suggestions show under it as small buttons.
 struct DesktopTagInput: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @State private var local: [String]?
     @State private var text = ""
@@ -194,24 +196,24 @@ struct DesktopTagInput: View {
             text = ""
             if !tag.isEmpty, !full, !taken(tag) { tags.wrappedValue.append(tag) }
         }
-        let shape = RoundedRectangle(cornerRadius: T.Radius.field)
-        VStack(alignment: .leading, spacing: T.Space.s6) {
-            A2UIFlowLayout(spacing: T.Space.s6) {
+        let shape = RoundedRectangle(cornerRadius: hz.radius.field)
+        VStack(alignment: .leading, spacing: hz(T.Space.s6)) {
+            A2UIFlowLayout(spacing: hz(T.Space.s6)) {
                 ForEach(tags.wrappedValue, id: \.self) { tag in
                     DesktopTagChip(label: tag, onRemove: disabled ? nil : { tags.wrappedValue.removeAll { $0 == tag } })
                 }
                 input(placeholder: tags.wrappedValue.isEmpty ? (node.string(for: "placeholder") ?? "Add tag…") : "",
                       add: add, removeLast: { if !tags.wrappedValue.isEmpty { tags.wrappedValue.removeLast() } })
             }
-            .padding(.horizontal, T.Space.s12)
-            .padding(.vertical, T.Space.s6)
+            .padding(.horizontal, hz(T.Space.s12))
+            .padding(.vertical, hz(T.Space.s6))
             .frame(maxWidth: .infinity, minHeight: T.Size.field, alignment: .leading)
             .hzBoxShadow(wellShadows, fill: .color(focused ? theme.colors.surface : theme.colors.well), in: shape)
             .contentShape(shape)
             .onTapGesture { focused = true }
             .hzDisabledLook(disabled)
             if focused, !offered.isEmpty {
-                A2UIFlowLayout(spacing: T.Space.s6) {
+                A2UIFlowLayout(spacing: hz(T.Space.s6)) {
                     ForEach(offered, id: \.self) { suggestion in
                         HzButton(suggestion, variant: .soft, size: .sm, leading: .plus) { add(suggestion) }
                     }
@@ -236,16 +238,16 @@ struct DesktopTagInput: View {
 
     @ViewBuilder
     private func input(placeholder: String, add: @escaping (String) -> Void, removeLast: @escaping () -> Void) -> some View {
-        let style = HzDesktopTextStyle(T.Typography.md)
+        let style = HzDesktopTextStyle(hz.type.md)
         if isStatic {
-            Text(placeholder).hzFont(style).foregroundStyle(theme.colors.fgSubtle).frame(minWidth: 64, alignment: .leading)
+            Text(placeholder).hzFont(style).foregroundStyle(theme.colors.fgSubtle).frame(minWidth: hz(64), alignment: .leading)
         } else {
             TextField("", text: $text, prompt: Text(placeholder).foregroundColor(theme.colors.fgSubtle))
                 .textFieldStyle(.plain)
                 .font(style.font)
                 .focused($focused)
                 .focusEffectDisabled()
-                .frame(minWidth: 64, maxWidth: 200)
+                .frame(minWidth: hz(64), maxWidth: hz(200))
                 .onSubmit { add(text); focused = true }
                 .onChange(of: text) { _, new in if new.hasSuffix(",") { add(new) } }
                 .onKeyPress(.delete) {
@@ -260,6 +262,7 @@ struct DesktopTagInput: View {
 /// `FileDrop`: a dashed drop zone (idle, dragging, uploading with an accent progress line, done, error). Dropping
 /// files or clicking to browse fires `onFiles` with the files' names, sizes and types attached as `files`.
 struct DesktopFileDrop: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let node: Node
     @State private var targeted = false
     @Environment(\.hzDesktopTheme) private var theme
@@ -270,22 +273,22 @@ struct DesktopFileDrop: View {
         let disabled = node.a2uiDisabled
         let locked = disabled || status == "uploading"
         let shown = targeted && status == "idle" && !disabled ? "dragging" : status
-        let shape = RoundedRectangle(cornerRadius: T.Radius.card)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card)
         Button { if !locked { browse() } } label: {
-            VStack(spacing: T.Space.s4) {
+            VStack(spacing: hz(T.Space.s4)) {
                 HzIconView(shown == "done" ? .success : shown == "error" ? .error : .upload, size: 20)
                     .foregroundStyle(iconColor(shown))
                 if let title = node.string(for: "title") {
-                    Text(title).hzFont(HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.medium))
+                    Text(title).hzFont(HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.medium))
                         .foregroundStyle(theme.colors.fg)
                 }
                 if let hint = node.string(for: "hint") {
-                    Text(hint).hzFont(HzDesktopTextStyle(T.Typography.sm)).foregroundStyle(theme.colors.fgSubtle)
+                    Text(hint).hzFont(HzDesktopTextStyle(hz.type.sm)).foregroundStyle(theme.colors.fgSubtle)
                 }
             }
             .multilineTextAlignment(.center)
-            .padding(.horizontal, T.Space.s16)
-            .padding(.vertical, T.Space.s24)
+            .padding(.horizontal, hz(T.Space.s16))
+            .padding(.vertical, hz(T.Space.s24))
             .frame(maxWidth: .infinity)
             .background(fill(shown))
             .overlay(alignment: .bottom) {
@@ -297,7 +300,7 @@ struct DesktopFileDrop: View {
                             theme.colors.accent.frame(width: proxy.size.width * progress)
                         }
                     }
-                    .frame(height: 2)
+                    .frame(height: hz(2))
                 }
             }
             .clipShape(shape)

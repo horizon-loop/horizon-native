@@ -91,7 +91,7 @@ private fun HzTone.icon(): HzIcon = when (this) {
 @Composable
 fun HzToast(toast: HzToastData, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val c = HzTheme.colors
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     Box(
         modifier
             .testTag(HzToastTags.Toast)

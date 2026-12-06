@@ -29,6 +29,7 @@ public enum HzSheetLayout {
 /// close button when dismissible; the body scrolls, 20 sideways and below, text md; an optional footer bar on the
 /// panel colour with a hairline on top, 16 in, its actions trailing 8 apart.
 public struct HzSheetPanel<Content: View, Footer: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let side: HzSheetSide
     let title: String?
     let description: String?
@@ -56,7 +57,7 @@ public struct HzSheetPanel<Content: View, Footer: View>: View {
     }
 
     private var shape: UnevenRoundedRectangle {
-        let r = T.Radius.window
+        let r = hz.radius.window
         switch side {
         case .right: return UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: r)
         case .left: return UnevenRoundedRectangle(bottomTrailingRadius: r, topTrailingRadius: r)
@@ -69,18 +70,18 @@ public struct HzSheetPanel<Content: View, Footer: View>: View {
             header
             HzScrollArea {
                 content
-                    .hzFont(HzDesktopTextStyle(T.Typography.md))
+                    .hzFont(HzDesktopTextStyle(hz.type.md))
                     .foregroundStyle(theme.colors.fg)
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                     .hzAuditTag("sheet.body.content")
-                    .padding(.horizontal, T.Space.s20)
-                    .padding(.bottom, T.Space.s20)
+                    .padding(.horizontal, hz(T.Space.s20))
+                    .padding(.bottom, hz(T.Space.s20))
                     .hzAuditTag("sheet.body")
             }
             .frame(maxHeight: side == .bottom ? nil : .infinity)
             if Footer.self != EmptyView.self {
-                HStack(spacing: T.Space.s8) { footer }
-                    .padding(T.Space.s16)
+                HStack(spacing: hz(T.Space.s8)) { footer }
+                    .padding(hz(T.Space.s16))
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .hzBoxShadow([theme.hairline(dy: 1)], fill: .color(theme.colors.panel), in: Rectangle())
                     .hzAuditTag("sheet.footer")
@@ -89,7 +90,7 @@ public struct HzSheetPanel<Content: View, Footer: View>: View {
         .environment(\.hzInitialFocus, focusClaim)
         .clipShape(shape)
         .hzBoxShadow(theme.shadows.elevation4, fill: .color(theme.colors.dialog), in: shape)
-        .hzAuditTag("sheet", radius: T.Radius.window)
+        .hzAuditTag("sheet", radius: hz.radius.window)
         .focusable(interactions: .edit)
         .focused($panelFocused)
         .focusEffectDisabled()
@@ -107,16 +108,16 @@ public struct HzSheetPanel<Content: View, Footer: View>: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: T.Space.s12) {
-            VStack(alignment: .leading, spacing: T.Space.s4) {
+        HStack(alignment: .top, spacing: hz(T.Space.s12)) {
+            VStack(alignment: .leading, spacing: hz(T.Space.s4)) {
                 if let title {
-                    HzWrappedText(title, style: HzDesktopTextStyle(T.Typography.lg,
+                    HzWrappedText(title, style: HzDesktopTextStyle(hz.type.lg,
                                                                    weight: T.Typography.Weight.semibold))
                         .foregroundStyle(theme.colors.fg)
                         .accessibilityAddTraits(.isHeader)
                 }
                 if let description {
-                    HzWrappedText(description, style: HzDesktopTextStyle(T.Typography.md))
+                    HzWrappedText(description, style: HzDesktopTextStyle(hz.type.md))
                         .foregroundStyle(theme.colors.fgMuted)
                 }
             }
@@ -127,9 +128,9 @@ public struct HzSheetPanel<Content: View, Footer: View>: View {
             }
         }
         .hzAuditTag("sheet.header.content")
-        .padding(.horizontal, T.Space.s20)
-        .padding(.top, T.Space.s20)
-        .padding(.bottom, T.Space.s12)
+        .padding(.horizontal, hz(T.Space.s20))
+        .padding(.top, hz(T.Space.s20))
+        .padding(.bottom, hz(T.Space.s12))
         .hzAuditTag("sheet.header")
     }
 }

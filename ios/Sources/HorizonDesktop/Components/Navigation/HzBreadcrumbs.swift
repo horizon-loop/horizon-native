@@ -23,6 +23,7 @@ public struct HzBreadcrumbItem: Identifiable {
 /// than `maxItems` fold their middle into a "More path segments" menu, keeping the first crumb and the last
 /// `maxItems − 2`.
 public struct HzBreadcrumbs: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     public enum Size: String, Sendable, CaseIterable { case sm, md }
 
     let items: [HzBreadcrumbItem]
@@ -48,7 +49,7 @@ public struct HzBreadcrumbs: View {
     }
 
     public var body: some View {
-        HStack(spacing: T.Space.s2) {
+        HStack(spacing: hz(T.Space.s2)) {
             ForEach(Array(slots.enumerated()), id: \.offset) { index, slot in
                 if index > 0 {
                     HzIconView(.chevronRight, size: 14).foregroundStyle(theme.colors.fgSubtle)
@@ -71,12 +72,12 @@ public struct HzBreadcrumbs: View {
     }
 
     @ViewBuilder private func crumb(_ item: HzBreadcrumbItem, last: Bool) -> some View {
-        let style = HzDesktopTextStyle(size == .sm ? T.Typography.sm : T.Typography.base,
+        let style = HzDesktopTextStyle(size == .sm ? hz.type.sm : hz.type.base,
                                        weight: last && size == .md ? T.Typography.Weight.medium
                                            : T.Typography.Weight.regular)
-        let iconWidth: CGFloat = item.icon == nil ? 0 : 14 + T.Space.s6
-        let fits = style.width(of: item.label) + iconWidth + 2 * T.Space.s6 <= 192 // web: max-w-48
-        let content = HStack(spacing: T.Space.s6) {
+        let iconWidth: CGFloat = item.icon == nil ? 0 : 14 + hz(T.Space.s6)
+        let fits = style.width(of: item.label) + iconWidth + 2 * hz(T.Space.s6) <= 192 // web: max-w-48
+        let content = HStack(spacing: hz(T.Space.s6)) {
             if let icon = item.icon { HzIconView(icon, size: 14) }
             if fits {
                 HzLabel(item.label, style)
@@ -84,9 +85,9 @@ public struct HzBreadcrumbs: View {
                 Text(item.label).hzFont(style).lineLimit(1).truncationMode(.tail)
             }
         }
-        .padding(.horizontal, T.Space.s6)
-        .frame(maxWidth: fits ? nil : 192)
-        .frame(height: 24)
+        .padding(.horizontal, hz(T.Space.s6))
+        .frame(maxWidth: fits ? nil : hz(192))
+        .frame(height: hz(24))
         if last {
             content
                 .foregroundStyle(size == .sm ? theme.colors.fgMuted : theme.colors.fg)
@@ -96,9 +97,9 @@ public struct HzBreadcrumbs: View {
             HzPressable(action: action) { interaction in
                 content
                     .foregroundStyle(interaction.isHovered ? theme.colors.fg : theme.colors.fgMuted)
-                    .background(RoundedRectangle(cornerRadius: T.Radius.chip)
+                    .background(RoundedRectangle(cornerRadius: hz.radius.chip)
                         .fill(interaction.isHovered ? theme.colors.hover2 : .clear))
-                    .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                    .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: hz.radius.chip))
             }
             .accessibilityLabel(item.label)
         } else {

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,10 +26,16 @@ import com.horizonloop.mobile.tokens.HzTokens
 
 enum class HzButtonVariant { Primary, Secondary, Ghost, Danger, Accent, Ai }
 
-/** Button heights: 52 regular, 36 small (Compose widens the touch target of the small one to 48). */
-enum class HzButtonSize(val height: Dp, val padding: Dp, val gap: Dp) {
-    Regular(HzTokens.Size.button, HzTokens.Space.xxl, HzTokens.Space.sm),
-    Small(HzTokens.Size.buttonSmall, HzTokens.Space.lg, 6.dp),
+/** Button heights: 52 regular, 36 small (Compose widens the touch target of the small one to 48); at the theme's scale. */
+enum class HzButtonSize {
+    Regular, Small;
+
+    val height: Dp
+        @Composable @ReadOnlyComposable get() = if (this == Regular) HzTheme.size.button else HzTheme.size.buttonSmall
+    val padding: Dp
+        @Composable @ReadOnlyComposable get() = if (this == Regular) HzTheme.space.xxl else HzTheme.space.lg
+    val gap: Dp
+        @Composable @ReadOnlyComposable get() = if (this == Regular) HzTheme.space.sm else 6.dp
 }
 
 /** Test tags shared by the components, used by the padding audits: a container is `hz-tray`, its items `hz-key`. */
@@ -86,7 +93,7 @@ fun HzButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(LocalHzContentColor provides variant.contentColor()) {
-            if (leadingIcon != null) HzIcon(leadingIcon, Modifier.testTag(HzTags.Label), size = HzTokens.Size.iconSmall)
+            if (leadingIcon != null) HzIcon(leadingIcon, Modifier.testTag(HzTags.Label), size = HzTheme.size.iconSmall)
             HzText(text, Modifier.testTag(HzTags.Label), style = textStyle, maxLines = 1)
         }
     }
@@ -101,12 +108,12 @@ fun HzIconButton(
     modifier: Modifier = Modifier,
     on: Boolean = false,
     enabled: Boolean = true,
-    iconSize: Dp = HzTokens.Size.icon,
+    iconSize: Dp = HzTheme.size.icon,
     tint: Color = HzTheme.colors.fg,
 ) {
     Box(
         modifier = modifier
-            .size(HzTokens.Size.iconButton)
+            .size(HzTheme.size.iconButton)
             .semantics { this.contentDescription = contentDescription }
             .hzClickable(CircleShape, enabled = enabled, role = Role.Button, onClick = onClick)
             .then(if (on) Modifier.hzDepth(HzTheme.depths.raised, CircleShape) else Modifier),

@@ -162,7 +162,7 @@ fun HzAppFrame(
         return false
     }
 
-    val panelShape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val panelShape = RoundedCornerShape(HzTheme.radius.card)
 
     @Composable
     fun Slot(r: Region, tag: String, fill: Color, hide: (() -> Unit)?, content: @Composable () -> Unit) {
@@ -180,7 +180,7 @@ fun HzAppFrame(
         }
     }
 
-    val windowShape = RoundedCornerShape(HzDesktopTokens.Radius.window)
+    val windowShape = RoundedCornerShape(HzTheme.radius.window)
     Column(
         modifier
             .testTag(HzAppFrameTags.Frame)

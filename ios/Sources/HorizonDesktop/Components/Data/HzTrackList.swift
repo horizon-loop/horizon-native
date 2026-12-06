@@ -90,6 +90,7 @@ public struct HzTrackItem: Identifiable, Sendable, Equatable {
 /// `selected` fill. Click selects, double-click activates. Keyboard (one Tab stop: the focused, else selected, else
 /// first row): Up/Down, Home/End move (clamped, disabled rows skipped), Space selects, Return selects and activates.
 public struct HzTrackList: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let items: [HzTrackItem]
     let externalValue: Binding<String?>?
     let dense: Bool
@@ -161,23 +162,23 @@ public struct HzTrackList: View {
     }
 
     private func row(_ item: HzTrackItem) -> some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.key)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.key)
         let isSelected = selected == item.id
-        return HStack(spacing: T.Space.s10) {
+        return HStack(spacing: hz(T.Space.s10)) {
             Group {
                 if let icon = item.icon { HzIconView(icon, size: 16) } else { HzIconView(.folder, size: 16) }
             }
             .foregroundStyle(theme.colors.fgSubtle)
             .hzAuditTag("tracklist.icon")
             Text(item.label)
-                .hzFont(HzDesktopTextStyle(T.Typography.md))
+                .hzFont(HzDesktopTextStyle(hz.type.md))
                 .foregroundStyle(theme.colors.fg)
                 .lineLimit(1)
                 .layoutPriority(1)
                 .hzAuditTag("tracklist.label")
             if let description = item.description {
                 Text(description)
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm))
                     .foregroundStyle(theme.colors.fgSubtle)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -186,13 +187,13 @@ public struct HzTrackList: View {
             }
             if let trailing = item.trailing {
                 Text(trailing)
-                    .hzFont(HzDesktopTextStyle(T.Typography.xs))
+                    .hzFont(HzDesktopTextStyle(hz.type.xs))
                     .foregroundStyle(theme.colors.fgSubtle)
                     .fixedSize()
                     .hzAuditTag("tracklist.trailing")
             }
         }
-        .padding(.horizontal, T.Space.s10)
+        .padding(.horizontal, hz(T.Space.s10))
         .frame(height: dense ? sizes.row : sizes.listRow)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { if isSelected { shape.fill(theme.colors.selected) } }
@@ -201,7 +202,7 @@ public struct HzTrackList: View {
                 Color.clear.hzRaisedHighlight(in: shape).matchedGeometryEffect(id: "hz.glide", in: glide)
             }
         }
-        .hzAuditTag("tracklist.row", radius: T.Radius.key)
+        .hzAuditTag("tracklist.row", radius: hz.radius.key)
         .hzFocusRing(hasFocus && keyboardFocus && tabStop == item.id, in: shape)
         .hzDisabledLook(item.disabled)
         .contentShape(Rectangle())

@@ -39,6 +39,7 @@ public enum HzStatusPillStatus: String, Sendable, CaseIterable {
 /// the status glyph (16, stroke 1.8; syncing turns every 2.4s, at rest under reduced motion and in still renders)
 /// and "LABEL · DETAIL" in `hz-caps` at 12.5 on 16 with 0.14em tracking, muted (`ai`: the AI shimmer).
 public struct HzStatusPill: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let status: HzStatusPillStatus
     let label: String?
     let detail: String?
@@ -57,7 +58,7 @@ public struct HzStatusPill: View {
 
     public var body: some View {
         let text = HzStatusPillStatus.text(label: label, detail: detail)
-        HStack(spacing: T.Space.s10) {
+        HStack(spacing: hz(T.Space.s10)) {
             glyph.hzAuditTag("statuspill.icon")
             Group {
                 if status == .ai {
@@ -71,9 +72,9 @@ public struct HzStatusPill: View {
             .hzExactWidth(Self.textStyle.width(of: text))
             .hzAuditTag("statuspill.label")
         }
-        .padding(.leading, T.Space.s12)
-        .padding(.trailing, T.Space.s16)
-        .frame(height: 34)
+        .padding(.leading, hz(T.Space.s12))
+        .padding(.trailing, hz(T.Space.s16))
+        .frame(height: hz(34))
         .hzKeycap(in: Capsule())
         .fixedSize()
         .hzAuditTag("statuspill", radius: 17)

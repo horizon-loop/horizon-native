@@ -2,6 +2,7 @@ package com.horizonloop.desktop
 
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -33,15 +34,15 @@ import androidx.compose.ui.unit.TextUnit
 import com.horizonloop.desktop.tokens.HzDesktopTokens
 import com.horizonloop.desktop.tokens.HzTextStep
 
-/** Shorthands for the type tokens. */
+/** Shorthands for the type tokens: the steps of the current theme's scale (web `text-hz-*`), and the weights. */
 object HzType {
-    val xs: HzTextStep get() = HzDesktopTokens.Type.xs
-    val sm: HzTextStep get() = HzDesktopTokens.Type.sm
-    val base: HzTextStep get() = HzDesktopTokens.Type.base
-    val md: HzTextStep get() = HzDesktopTokens.Type.md
-    val lg: HzTextStep get() = HzDesktopTokens.Type.lg
-    val xl: HzTextStep get() = HzDesktopTokens.Type.xl
-    val xxl: HzTextStep get() = HzDesktopTokens.Type.xxl
+    val xs: HzTextStep @Composable @ReadOnlyComposable get() = LocalHzTheme.current.type.xs
+    val sm: HzTextStep @Composable @ReadOnlyComposable get() = LocalHzTheme.current.type.sm
+    val base: HzTextStep @Composable @ReadOnlyComposable get() = LocalHzTheme.current.type.base
+    val md: HzTextStep @Composable @ReadOnlyComposable get() = LocalHzTheme.current.type.md
+    val lg: HzTextStep @Composable @ReadOnlyComposable get() = LocalHzTheme.current.type.lg
+    val xl: HzTextStep @Composable @ReadOnlyComposable get() = LocalHzTheme.current.type.xl
+    val xxl: HzTextStep @Composable @ReadOnlyComposable get() = LocalHzTheme.current.type.xxl
     val regular: FontWeight get() = HzDesktopTokens.Type.Weight.regular
     val medium: FontWeight get() = HzDesktopTokens.Type.Weight.medium
     val semibold: FontWeight get() = HzDesktopTokens.Type.Weight.semibold

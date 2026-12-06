@@ -85,7 +85,7 @@ object HzChatTags {
 @Composable
 fun HzAttachmentChip(attachment: HzAttachment, modifier: Modifier = Modifier, onRemove: (() -> Unit)? = null, enabled: Boolean = true) {
     val c = HzTheme.colors
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.key)
+    val shape = RoundedCornerShape(HzTheme.radius.key)
     Row(
         modifier
             .testTag(HzChatTags.Chip)
@@ -181,7 +181,7 @@ fun HzThoughtTrace(
         Row(
             Modifier
                 .height(28.dp)
-                .hzFocusRing(look.focused, RoundedCornerShape(HzDesktopTokens.Radius.control), c.focusRing)
+                .hzFocusRing(look.focused, RoundedCornerShape(HzTheme.radius.control), c.focusRing)
                 .clickable(source, indication = null, role = Role.Button) { setCollapsed(!isCollapsed) }
                 .semantics { stateDescription = if (isCollapsed) "collapsed" else "expanded" }
                 .padding(end = 6.dp),
@@ -291,7 +291,7 @@ internal fun HzSourceChip(title: String, url: String?, leadingIcon: HzIcon? = nu
 private fun HzCodeBlockBare(code: String) {
     val c = HzTheme.colors
     val lines = remember(code) { hzHighlight(code, HzCodeLanguage.Kotlin) }
-    Column(Modifier.fillMaxWidth().background(c.inset, RoundedCornerShape(HzDesktopTokens.Radius.card)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxWidth().background(c.inset, RoundedCornerShape(HzTheme.radius.card)).padding(horizontal = 12.dp, vertical = 8.dp)) {
         val style = hzCodeLineStyle(c.fg)
         for (l in lines) {
             BasicText(
@@ -370,7 +370,7 @@ data class HzChatMessageData(
 @Composable
 fun HzInlineAlert(tone: HzTone, title: String?, modifier: Modifier = Modifier, icon: HzIcon? = null, content: @Composable ColumnScope.() -> Unit = {}) {
     val c = HzTheme.colors
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     val ring = if (tone == HzTone.Neutral) c.line else tone.hue(c).copy(alpha = 0.25f)
     Row(
         modifier
@@ -432,7 +432,7 @@ fun HzChatMessage(
                     }
                 }
                 if (!message.content.isNullOrEmpty()) {
-                    val r = HzDesktopTokens.Radius
+                    val r = HzTheme.radius
                     Box(
                         Modifier.testTag(HzChatTags.Bubble).widthIn(max = max)
                             .background(c.hover2, RoundedCornerShape(r.card, r.card, r.chip, r.card))
@@ -447,7 +447,7 @@ fun HzChatMessage(
         HzChatRole.Tool -> Column(modifier.fillMaxWidth().testTag(HzChatTags.Message).padding(start = 36.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (message.toolCalls.isNotEmpty()) HzToolRunGroup(message.toolCalls)
             if (!message.content.isNullOrEmpty()) {
-                Box(Modifier.fillMaxWidth().background(c.inset, RoundedCornerShape(HzDesktopTokens.Radius.key)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                Box(Modifier.fillMaxWidth().background(c.inset, RoundedCornerShape(HzTheme.radius.key)).padding(horizontal = 12.dp, vertical = 8.dp)) {
                     HzText(message.content, step = HzType.sm, color = c.fgMuted, mono = true)
                 }
             }
@@ -588,7 +588,7 @@ private fun ChatEmpty(name: String, suggestions: List<String>, onSuggestion: (St
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(40.dp).background(c.hover2, RoundedCornerShape(HzDesktopTokens.Radius.card)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).background(c.hover2, RoundedCornerShape(HzTheme.radius.card)), contentAlignment = Alignment.Center) {
             HzIcon(HzIcons.Sparkles, size = 20.dp, color = c.fgMuted)
         }
         HzText("Ask $name", step = HzType.md, color = c.fg, weight = HzType.semibold)

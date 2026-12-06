@@ -88,6 +88,7 @@ public enum HzFileKind: String, Sendable, CaseIterable {
 /// File or folder icon (web `FileIcon`): a tinted Lucide glyph for structural kinds, a 15 × 15 monogram badge
 /// (7px bold, on the kind's categorical colour, chip radius, top highlight) for languages.
 public struct HzFileIcon: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let kind: HzFileKind
     let size: CGFloat
     @Environment(\.hzDesktopTheme) private var theme
@@ -103,9 +104,9 @@ public struct HzFileIcon: View {
                 Text(mono)
                     .hzFont(HzDesktopTextStyle(size: 7, lineHeight: 7, weight: 700, tracking: -0.02)) // web: text-[7px]
                     .foregroundStyle(theme.colors.fgOnAccent)
-                    .frame(width: 15, height: 15) // web: 15 × 15 badge
+                    .frame(width: hz(15), height: hz(15)) // web: 15 × 15 badge
                     .hzBoxShadow(theme.shadows.hi, fill: .color(kind.color(theme.colors)),
-                                 in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                                 in: RoundedRectangle(cornerRadius: hz.radius.chip))
             } else {
                 HzIconView(kind.glyph, size: size).foregroundStyle(kind.color(theme.colors))
             }

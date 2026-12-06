@@ -99,14 +99,14 @@ fun HzPopover(
                     withFrameNanos { } // focus targets attach with the first frame's layout
                     focus.requestFocus()
                 }
-                val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+                val shape = RoundedCornerShape(HzTheme.radius.card)
                 Column(
                     modifier
                         .testTag(HzTags.Tray)
                         .width(width)
                         .onGloballyPositioned { panel = it.boundsInWindow() }
                         .hzOverlayPopIn()
-                        .then(if (arrow) Modifier.hzPopoverArrow(anchor, panel, c.overlay) else Modifier)
+                        .then(if (arrow) Modifier.hzPopoverArrow(anchor, panel, c.overlay, HzTheme.radius.card) else Modifier)
                         .hzDepth(HzTheme.shadows.elevation3, shape, c.overlay)
                         .semantics {
                             paneTitle = contentDescription
@@ -127,13 +127,13 @@ fun HzPopover(
  * The Radix arrow: a 14 x 7 triangle outside the panel edge that faces the [anchor], centred on the anchor's centre
  * (kept clear of the card corners), drawn over the panel's ring shadow.
  */
-private fun Modifier.hzPopoverArrow(anchor: Rect, panel: Rect, color: androidx.compose.ui.graphics.Color): Modifier =
+private fun Modifier.hzPopoverArrow(anchor: Rect, panel: Rect, color: androidx.compose.ui.graphics.Color, radius: androidx.compose.ui.unit.Dp): Modifier =
     drawWithContent {
         drawContent()
         if (panel == Rect.Zero || anchor == Rect.Zero) return@drawWithContent
         val w = ARROW_W.toPx()
         val h = ARROW_H.toPx()
-        val r = HzDesktopTokens.Radius.card.toPx()
+        val r = radius.toPx()
         // Window → local: the panel's window origin is this box's (0, 0).
         val a = anchor.translate(-panel.left, -panel.top)
         val edge = when {

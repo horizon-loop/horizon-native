@@ -274,8 +274,8 @@ fun HzBlueprint(
                 .then(if (full) Modifier.fillMaxHeight() else Modifier)
                 .testTag(HzBlueprintTags.Root)
                 .semantics { contentDescription = title }
-                .hzAgentCard(shape = if (full) RoundedCornerShape(0.dp) else RoundedCornerShape(HzDesktopTokens.Radius.card))
-                .clip(if (full) RoundedCornerShape(0.dp) else RoundedCornerShape(HzDesktopTokens.Radius.card)),
+                .hzAgentCard(shape = if (full) RoundedCornerShape(0.dp) else RoundedCornerShape(HzTheme.radius.card))
+                .clip(if (full) RoundedCornerShape(0.dp) else RoundedCornerShape(HzTheme.radius.card)),
         ) {
             if (narrow) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -411,7 +411,7 @@ private fun Breadcrumb(crumbs: List<HzBlueprintGroup>, onUp: () -> Unit, onLevel
         val look = hzLook(source)
         HzText(
             text,
-            Modifier.hzFocusRing(look.focused, RoundedCornerShape(HzDesktopTokens.Radius.chip), c.focusRing)
+            Modifier.hzFocusRing(look.focused, RoundedCornerShape(HzTheme.radius.chip), c.focusRing)
                 .hoverable(source).clickable(source, null, role = Role.Button, onClick = onClick),
             HzType.sm, if (look.hovered) c.fg else c.fgMuted, maxLines = 1,
         )
@@ -610,17 +610,17 @@ private fun Diagram(
     val c = HzTheme.colors
     for (g in layout.groups.filter { !it.collapsed }) {
         val outer = g.depth <= 1
-        val shape = RoundedCornerShape(if (outer) HzDesktopTokens.Radius.tray else HzDesktopTokens.Radius.card)
+        val shape = RoundedCornerShape(if (outer) HzTheme.radius.tray else HzTheme.radius.card)
         Box(
             Modifier.at(g.box).testTag(HzBlueprintTags.Group)
-                .then(if (outer) Modifier.hzWell(shape) else Modifier.background(c.surface.copy(alpha = c.surface.alpha * 0.45f), shape).dashedBorder(c.lineStrong, HzDesktopTokens.Radius.card))
+                .then(if (outer) Modifier.hzWell(shape) else Modifier.background(c.surface.copy(alpha = c.surface.alpha * 0.45f), shape).dashedBorder(c.lineStrong, HzTheme.radius.card))
                 .pointerInput(g.vid) { detectTapGestures(onDoubleTap = { onOpen(g.group.id) }) },
         ) {
             val source = remember { MutableInteractionSource() }
             val look = hzLook(source)
             Row(
                 Modifier.align(if (narrow) Alignment.TopEnd else Alignment.TopStart).padding(top = 9.dp, start = 12.dp, end = 12.dp)
-                    .hzFocusRing(look.focused, RoundedCornerShape(HzDesktopTokens.Radius.chip), c.focusRing)
+                    .hzFocusRing(look.focused, RoundedCornerShape(HzTheme.radius.chip), c.focusRing)
                     .then(focusProps(g.vid, HzBox(g.box.x, g.box.y, minOf(g.box.w, 160f), 28f)))
                     .clickable(source, null, role = Role.Button) { onOpen(g.group.id) }
                     .semantics(mergeDescendants = true) { contentDescription = "Open ${g.group.label}, ${g.nodes} ${if (g.nodes == 1) "node" else "nodes"}" },
@@ -634,7 +634,7 @@ private fun Diagram(
     }
     Edges(layout, fv, Modifier.requiredSize(layout.width.dp, layout.height.dp))
     for (g in layout.groups.filter { it.collapsed }) {
-        val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+        val shape = RoundedCornerShape(HzTheme.radius.card)
         val source = remember(g.vid) { MutableInteractionSource() }
         val look = hzLook(source)
         Row(
@@ -658,7 +658,7 @@ private fun Diagram(
         }
     }
     for (n in layout.nodes) {
-        val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+        val shape = RoundedCornerShape(HzTheme.radius.card)
         val source = remember(n.vid) { MutableInteractionSource() }
         val look = hzLook(source)
         val external = n.node.kind == HzBlueprintKind.External
@@ -671,7 +671,7 @@ private fun Diagram(
                 .then(
                     when {
                         lit -> Modifier.hzDepth(currentShadow(), shape, if (external) Color.Transparent else c.surface)
-                        external -> Modifier.dashedBorder(c.lineStrong, HzDesktopTokens.Radius.card)
+                        external -> Modifier.dashedBorder(c.lineStrong, HzTheme.radius.card)
                         else -> Modifier.hzDepth(ring + if (look.hovered) HzTheme.shadows.elevation2 else HzTheme.shadows.elevation1, shape, c.surface)
                     },
                 )
@@ -686,7 +686,7 @@ private fun Diagram(
             horizontalArrangement = Arrangement.spacedBy(9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(28.dp).background(chipBg, RoundedCornerShape(HzDesktopTokens.Radius.key)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(28.dp).background(chipBg, RoundedCornerShape(HzTheme.radius.key)), contentAlignment = Alignment.Center) {
                 HzIcon(icon, size = 16.dp, color = chipFg)
             }
             Column(Modifier.weight(1f)) {
@@ -719,7 +719,7 @@ private fun Diagram(
                 .layoutCentred()
                 .alpha(if (st == HzFlowEdgeState.Next) 0.75f else 1f)
                 .height(18.dp)
-                .hzDepth(listOf(HzShadowLayer(0.dp, 0.dp, 0.dp, 1.dp, ring, false)), RoundedCornerShape(HzDesktopTokens.Radius.chip), bg)
+                .hzDepth(listOf(HzShadowLayer(0.dp, 0.dp, 0.dp, 1.dp, ring, false)), RoundedCornerShape(HzTheme.radius.chip), bg)
                 .padding(horizontal = 6.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -833,7 +833,7 @@ private fun Minimap(layout: HzBlueprintLayout, view: HzBlueprintView, vw: Float,
     val oy = (h - layout.height * s) / 2
     Box(
         modifier.size(w.dp, h.dp)
-            .hzAgentCard(c.line, RoundedCornerShape(HzDesktopTokens.Radius.control))
+            .hzAgentCard(c.line, RoundedCornerShape(HzTheme.radius.control))
             .pointerInput(layout, s) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
@@ -844,6 +844,7 @@ private fun Minimap(layout: HzBlueprintLayout, view: HzBlueprintView, vw: Float,
     ) {
         val strong = c.lineStrong
         val accent = c.accent
+        val chipRadius = HzTheme.radius.chip
         Canvas(Modifier.fillMaxSize()) {
             val d = density
             for (b in layout.outline) {
@@ -857,7 +858,7 @@ private fun Minimap(layout: HzBlueprintLayout, view: HzBlueprintView, vw: Float,
             drawRoundRect(
                 accent, Offset((ox + vx * s - 1) * d + bw / 2, (oy + vy * s - 1) * d + bw / 2),
                 Size((max(6f, fw * s) + 2) * d - bw, (max(6f, fh * s) + 2) * d - bw),
-                androidx.compose.ui.geometry.CornerRadius(HzDesktopTokens.Radius.chip.toPx() - bw / 2), style = Stroke(bw),
+                androidx.compose.ui.geometry.CornerRadius(chipRadius.toPx() - bw / 2), style = Stroke(bw),
             )
         }
     }

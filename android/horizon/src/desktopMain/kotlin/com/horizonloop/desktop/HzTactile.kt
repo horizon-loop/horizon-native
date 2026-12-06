@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
@@ -33,15 +34,21 @@ object HzTags {
     const val Item = "hz-item"
 }
 
-/** Web `Tray` padding: `sm` 6, `md` 8. */
-enum class HzTrayPadding(val value: androidx.compose.ui.unit.Dp) { Sm(6.dp), Md(8.dp) }
+/** Web `Tray` padding: `sm` 6 (`p-1.5`), `md` the scale's tray padding (`p-hz-tray-pad`: 8; small 4). */
+enum class HzTrayPadding {
+    Sm, Md;
+
+    val value: androidx.compose.ui.unit.Dp
+        @Composable @ReadOnlyComposable get() = if (this == Sm) 6.dp else HzTheme.trayPad
+}
 
 /** Web `Tray` radius: `Key` card 12, `Tray` 16, `Full` a pill (one-row toolbars of round keys). */
 enum class HzTrayRadius { Key, Tray, Full }
 
+@Composable @ReadOnlyComposable
 internal fun HzTrayRadius.shape(): Shape = when (this) {
-    HzTrayRadius.Key -> RoundedCornerShape(HzDesktopTokens.Radius.card)
-    HzTrayRadius.Tray -> RoundedCornerShape(HzDesktopTokens.Radius.tray)
+    HzTrayRadius.Key -> RoundedCornerShape(HzTheme.radius.card)
+    HzTrayRadius.Tray -> RoundedCornerShape(HzTheme.radius.tray)
     HzTrayRadius.Full -> CircleShape
 }
 
@@ -107,7 +114,7 @@ enum class HzKbdSize { Sm, Md }
 /** Keyboard shortcut as keycaps (web `Kbd`): one keycap per key, 2 apart, xs mono muted on the key gradient. */
 @Composable
 fun HzKbd(keys: List<String>, modifier: Modifier = Modifier, size: HzKbdSize = HzKbdSize.Sm) {
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.chip)
+    val shape = RoundedCornerShape(HzTheme.radius.chip)
     val h = if (size == HzKbdSize.Sm) 18.dp else 26.dp
     val pad = if (size == HzKbdSize.Sm) 4.dp else 6.dp
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {

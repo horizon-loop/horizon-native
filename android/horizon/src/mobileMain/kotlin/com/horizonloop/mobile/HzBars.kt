@@ -45,9 +45,9 @@ fun HzNavBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(HzTokens.Size.navBar)
-            .padding(horizontal = HzTokens.Space.sm),
-        horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.xs),
+            .height(HzTheme.size.navBar)
+            .padding(horizontal = HzTheme.space.sm),
+        horizontalArrangement = Arrangement.spacedBy(HzTheme.space.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) HzIconButton(HzIcons.ChevronLeft, "Back", onBack)
@@ -77,11 +77,11 @@ fun HzTabBar(items: List<HzTabItem>, selectedIndex: Int, onSelect: (Int) -> Unit
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(HzTokens.Size.tabBar)
+            .height(HzTheme.size.tabBar)
             .testTag(HzTags.Tray)
             .hzDepth(HzTheme.depths.tray, CircleShape)
-            .padding(HzTokens.Size.tabBarPadding),
-        horizontalArrangement = Arrangement.spacedBy(HzTokens.Size.tabBarGap),
+            .padding(HzTheme.size.tabBarPadding),
+        horizontalArrangement = Arrangement.spacedBy(HzTheme.size.tabBarGap),
     ) {
         items.forEachIndexed { i, item ->
             val selected = i == selectedIndex
@@ -114,7 +114,7 @@ fun HzTabBar(items: List<HzTabItem>, selectedIndex: Int, onSelect: (Int) -> Unit
 fun HzBadge(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .sizeIn(minWidth = HzTokens.Size.badge, minHeight = HzTokens.Size.badge)
+            .sizeIn(minWidth = HzTheme.size.badge, minHeight = HzTheme.size.badge)
             .background(HzTheme.colors.risk, CircleShape)
             .padding(horizontal = 5.dp),
         contentAlignment = Alignment.Center,
@@ -139,14 +139,14 @@ fun HzToast(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = HzTokens.Size.toast)
+            .heightIn(min = HzTheme.size.toast)
             .testTag(HzTags.Tray)
             .hzDepth(HzTheme.depths.tray, CircleShape)
-            .padding(start = HzTokens.Space.lg, top = HzTokens.Space.sm, end = HzTokens.Space.sm, bottom = HzTokens.Space.sm),
-        horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+            .padding(start = HzTheme.space.lg, top = HzTheme.space.sm, end = HzTheme.space.sm, bottom = HzTheme.space.sm),
+        horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) HzIcon(icon, size = HzTokens.Size.iconSmall, tint = iconTint)
+        if (icon != null) HzIcon(icon, size = HzTheme.size.iconSmall, tint = iconTint)
         HzText(text, Modifier.weight(1f), style = HzType.subheadStrong, maxLines = 1)
         if (actionLabel != null) {
             HzButton(actionLabel, onAction, variant = HzButtonVariant.Ghost, size = HzButtonSize.Small)
@@ -170,16 +170,16 @@ fun HzComposer(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(HzTokens.Size.composer)
+            .height(HzTheme.size.composer)
             .testTag(HzTags.Tray)
             .hzDepth(HzTheme.depths.tray, CircleShape)
-            .padding(HzTokens.Size.composerPadding),
-        horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.xs),
+            .padding(HzTheme.size.composerPadding),
+        horizontalArrangement = Arrangement.spacedBy(HzTheme.space.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HzIconButton(HzIcons.Paperclip, "Attach", onAttach, Modifier.testTag(HzTags.Key))
         HzField(state, placeholder, Modifier.weight(1f).testTag(HzTags.Key), pill = true)
-        HzIconButton(HzIcons.ArrowUp, "Send", onSend, Modifier.testTag(HzTags.Key), iconSize = HzTokens.Size.iconSmall)
+        HzIconButton(HzIcons.ArrowUp, "Send", onSend, Modifier.testTag(HzTags.Key), iconSize = HzTheme.size.iconSmall)
     }
 }
 
@@ -192,11 +192,11 @@ fun HzActionBar(modifier: Modifier = Modifier, content: @Composable RowScope.() 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(HzTokens.Size.actionBar)
+            .height(HzTheme.size.actionBar)
             .testTag(HzTags.Tray)
             .hzDepth(HzTheme.depths.tray, CircleShape)
-            .padding(HzTokens.Size.actionBarPadding),
-        horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+            .padding(HzTheme.size.actionBarPadding),
+        horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )

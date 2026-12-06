@@ -7,6 +7,7 @@ import SwiftUI
 /// value's baseline; under it a fluid 32 tall sparkline. Parts are 8 apart. `tone` colours the sparkline and the
 /// change; without one the sparkline follows the change's sign (up or flat success, down danger).
 public struct HzStat: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let label: String?
     let value: String
     let delta: Double?
@@ -33,31 +34,31 @@ public struct HzStat: View {
         tone ?? ((delta ?? 0) >= 0 ? .success : .danger)
     }
 
-    private static let valueStyle = HzDesktopTextStyle(T.Typography.xxl, weight: T.Typography.Weight.semibold)
-    private static let unitStyle = HzDesktopTextStyle(T.Typography.sm)
-    private static let pillStyle = HzDesktopTextStyle(T.Typography.xs, weight: T.Typography.Weight.medium)
+    private var valueStyle: HzDesktopTextStyle { HzDesktopTextStyle(hz.type.xxl, weight: T.Typography.Weight.semibold) }
+    private var unitStyle: HzDesktopTextStyle { HzDesktopTextStyle(hz.type.sm) }
+    private var pillStyle: HzDesktopTextStyle { HzDesktopTextStyle(hz.type.xs, weight: T.Typography.Weight.medium) }
 
     /// How far below the value row's top a box whose text baseline sits `baseline` below its own top goes so that
     /// the baselines meet (CSS `items-baseline`).
-    private static func baselineOffset(_ baseline: CGFloat) -> CGFloat {
+    private func baselineOffset(_ baseline: CGFloat) -> CGFloat {
         HzCSSLineMetrics(valueStyle).cssBaseline - baseline
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s8) {
-            HStack(spacing: T.Space.s6) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s8)) {
+            HStack(spacing: hz(T.Space.s6)) {
                 if let icon { HzIconView(icon, size: 14) }
-                if let label { Text(label).lineLimit(1).hzFont(.caps()) }
+                if let label { Text(label).lineLimit(1).hzFont(.caps(hz.type.xs)) }
             }
             .foregroundStyle(theme.colors.fgSubtle)
             .hzAuditTag("stat.label")
-            HStack(alignment: .top, spacing: T.Space.s8) {
-                Text(value).font(Self.valueStyle.tabularFont).hzFont(Self.valueStyle)
+            HStack(alignment: .top, spacing: hz(T.Space.s8)) {
+                Text(value).font(valueStyle.tabularFont).hzFont(valueStyle)
                     .foregroundStyle(theme.colors.fg)
                     .lineLimit(1)
                 if let unit {
-                    Text(unit).hzFont(Self.unitStyle).foregroundStyle(theme.colors.fgMuted)
-                        .padding(.top, Self.baselineOffset(HzCSSLineMetrics(Self.unitStyle).cssBaseline))
+                    Text(unit).hzFont(unitStyle).foregroundStyle(theme.colors.fgMuted)
+                        .padding(.top, baselineOffset(HzCSSLineMetrics(unitStyle).cssBaseline))
                 }
                 Spacer(minLength: 0)
                 if let delta {
@@ -65,9 +66,9 @@ public struct HzStat: View {
                     // baseline is its bottom edge (16 below the pill's top: centred in 20); without one the text,
                     // its 14 line box centred (3 down).
                     let first = HzDeltaDirection(delta) == .flat
-                        ? 3 + HzCSSLineMetrics(Self.pillStyle).cssBaseline : 16
+                        ? 3 + HzCSSLineMetrics(pillStyle).cssBaseline : 16
                     HzDeltaPill(delta: delta, tone: tone)
-                        .padding(.top, Self.baselineOffset(first))
+                        .padding(.top, baselineOffset(first))
                 }
             }
             .hzAuditTag("stat.value")

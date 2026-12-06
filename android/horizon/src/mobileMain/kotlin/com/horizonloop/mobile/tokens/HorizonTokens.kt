@@ -73,6 +73,186 @@ enum class HzFontFamily { Sans, Mono }
 @Immutable data class HzTypeStyle(val family: HzFontFamily, val size: TextUnit, val lineHeight: TextUnit,
     val weight: FontWeight, val tracking: TextUnit, val uppercase: Boolean)
 
+/** One UI scale's spacing (regular: `HzTokens.Space`). */
+@Immutable data class HzSpaceSet(
+    val xxs: Dp,
+    val xs: Dp,
+    val sm: Dp,
+    val md: Dp,
+    val lg: Dp,
+    val xl: Dp,
+    val xxl: Dp,
+    val xxxl: Dp,
+    val screenMargin: Dp,
+    val sheetMargin: Dp,
+    val sectionGap: Dp,
+    val labelTop: Dp,
+    val labelBottom: Dp,
+) {
+    /** Every length over [k]: the same window size in a layout whose dp is [k] window dp (`HzScaledDensity`). */
+    operator fun div(k: Float) = HzSpaceSet(
+        xxs / k,
+        xs / k,
+        sm / k,
+        md / k,
+        lg / k,
+        xl / k,
+        xxl / k,
+        xxxl / k,
+        screenMargin / k,
+        sheetMargin / k,
+        sectionGap / k,
+        labelTop / k,
+        labelBottom / k,
+    )
+}
+
+/** One UI scale's sizes (regular: `HzTokens.Size`). */
+@Immutable data class HzSizeSet(
+    val minTarget: Dp,
+    val button: Dp,
+    val buttonSmall: Dp,
+    val iconButton: Dp,
+    val row: Dp,
+    val rowLead: Dp,
+    val field: Dp,
+    val fieldPill: Dp,
+    val segmented: Dp,
+    val chip: Dp,
+    val tag: Dp,
+    val tabBar: Dp,
+    val tabBarInset: Dp,
+    val tabBarPadding: Dp,
+    val tabBarGap: Dp,
+    val segmentedPadding: Dp,
+    val segmentedGap: Dp,
+    val composer: Dp,
+    val composerPadding: Dp,
+    val actionBar: Dp,
+    val actionBarPadding: Dp,
+    val toast: Dp,
+    val badge: Dp,
+    val dot: Dp,
+    val leadLarge: Dp,
+    val switchWidth: Dp,
+    val switchHeight: Dp,
+    val switchPadding: Dp,
+    val switchKnob: Dp,
+    val switchKnobWidth: Dp,
+    val grabWidth: Dp,
+    val grabHeight: Dp,
+    val icon: Dp,
+    val iconSmall: Dp,
+    val iconXSmall: Dp,
+    val strokeWidth: Float,
+    val navBar: Dp,
+    val contentBottomInset: Dp,
+) {
+    /** Every length over [k]: the same window size in a layout whose dp is [k] window dp (`HzScaledDensity`). */
+    operator fun div(k: Float) = HzSizeSet(
+        minTarget / k,
+        button / k,
+        buttonSmall / k,
+        iconButton / k,
+        row / k,
+        rowLead / k,
+        field / k,
+        fieldPill / k,
+        segmented / k,
+        chip / k,
+        tag / k,
+        tabBar / k,
+        tabBarInset / k,
+        tabBarPadding / k,
+        tabBarGap / k,
+        segmentedPadding / k,
+        segmentedGap / k,
+        composer / k,
+        composerPadding / k,
+        actionBar / k,
+        actionBarPadding / k,
+        toast / k,
+        badge / k,
+        dot / k,
+        leadLarge / k,
+        switchWidth / k,
+        switchHeight / k,
+        switchPadding / k,
+        switchKnob / k,
+        switchKnobWidth / k,
+        grabWidth / k,
+        grabHeight / k,
+        icon / k,
+        iconSmall / k,
+        iconXSmall / k,
+        strokeWidth,
+        navBar / k,
+        contentBottomInset / k,
+    )
+}
+
+/** One UI scale's corner radii (regular: `HzTokens.Radius`). */
+@Immutable data class HzRadiusSet(
+    val rowLead: Dp,
+    val field: Dp,
+    val card: Dp,
+    val sheet: Dp,
+    val switchTrack: Dp,
+    val switchKnob: Dp,
+    val bubble: Dp,
+    val bubbleTail: Dp,
+    val code: Dp,
+    val pill: Dp,
+    val leadLarge: Dp,
+) {
+    /** Every length over [k]: the same window size in a layout whose dp is [k] window dp (`HzScaledDensity`). */
+    operator fun div(k: Float) = HzRadiusSet(
+        rowLead / k,
+        field / k,
+        card / k,
+        sheet / k,
+        switchTrack / k,
+        switchKnob / k,
+        bubble / k,
+        bubbleTail / k,
+        code / k,
+        pill / k,
+        leadLarge / k,
+    )
+}
+
+/** One UI scale's type styles (regular: `HzTokens.Type`). */
+@Immutable data class HzTypeSet(
+    val largeTitle: HzTypeStyle,
+    val title: HzTypeStyle,
+    val navTitle: HzTypeStyle,
+    val headline: HzTypeStyle,
+    val body: HzTypeStyle,
+    val bodyStrong: HzTypeStyle,
+    val subhead: HzTypeStyle,
+    val footnote: HzTypeStyle,
+    val chip: HzTypeStyle,
+    val caption: HzTypeStyle,
+    val tab: HzTypeStyle,
+    val sectionLabel: HzTypeStyle,
+    val code: HzTypeStyle,
+    val codeLarge: HzTypeStyle,
+    val buttonSmall: HzTypeStyle,
+    val badge: HzTypeStyle,
+    val navTitleStacked: HzTypeStyle,
+    val navSubtitle: HzTypeStyle,
+    val subheadStrong: HzTypeStyle,
+)
+
+/**
+ * One UI scale (web `HorizonProvider scale`): [unit] is the web's spacing unit over regular's; space and sizes
+ * scale by it (touch targets never below `minTarget`), radii follow the web's radius tiers, small and large change
+ * the type steps the web changes. Colours, depth and motion are the same at every scale.
+ */
+@Immutable data class HzScaleTokens(
+    val unit: Float, val space: HzSpaceSet, val size: HzSizeSet, val radius: HzRadiusSet, val type: HzTypeSet,
+)
+
 object HzTokens {
     val darkColors = HzColors(
         bg = Color(0xFF0C0C0D),  // oklch(15.5% 0.003 264)
@@ -349,4 +529,89 @@ object HzTokens {
     }
     const val fontSans = "Geist"
     const val fontMono = "Geist Mono"
+
+    /** The UI scales (web `HorizonProvider scale`): small, regular (the values above) and large. */
+    object Scale {
+        val small = HzScaleTokens(
+            unit = 0.875f,
+            space = HzSpaceSet(xxs = 2.dp, xs = 4.dp, sm = 7.dp, md = 11.dp, lg = 14.dp, xl = 18.dp, xxl = 21.dp, xxxl = 28.dp, screenMargin = 14.dp, sheetMargin = 18.dp, sectionGap = 21.dp, labelTop = 21.dp, labelBottom = 7.dp),
+            size = HzSizeSet(minTarget = 44.dp, button = 46.dp, buttonSmall = 32.dp, iconButton = 44.dp, row = 49.dp, rowLead = 28.dp, field = 46.dp, fieldPill = 44.dp, segmented = 44.dp, chip = 32.dp, tag = 21.dp, tabBar = 56.dp, tabBarInset = 14.dp, tabBarPadding = 5.dp, tabBarGap = 4.dp, segmentedPadding = 3.dp, segmentedGap = 2.dp, composer = 53.dp, composerPadding = 7.dp, actionBar = 60.dp, actionBarPadding = 7.dp, toast = 46.dp, badge = 16.dp, dot = 5.dp, leadLarge = 39.dp, switchWidth = 33.dp, switchHeight = 19.dp, switchPadding = 3.dp, switchKnob = 14.dp, switchKnobWidth = 18.dp, grabWidth = 32.dp, grabHeight = 4.dp, icon = 19.dp, iconSmall = 16.dp, iconXSmall = 14.dp, strokeWidth = 1.75f, navBar = 44.dp, contentBottomInset = 84.dp),
+            radius = HzRadiusSet(rowLead = 8.dp, field = 11.dp, card = 12.dp, sheet = 18.dp, switchTrack = 9.5.dp, switchKnob = 7.dp, bubble = 15.dp, bubbleTail = 5.dp, code = 11.dp, pill = 999.dp, leadLarge = 11.dp),
+            type = HzTypeSet(
+                largeTitle = HzTypeStyle(HzFontFamily.Sans, 32.sp, 38.sp, FontWeight(700), -0.64.sp, false),
+                title = HzTypeStyle(HzFontFamily.Sans, 22.sp, 28.sp, FontWeight(700), -0.22.sp, false),
+                navTitle = HzTypeStyle(HzFontFamily.Sans, 17.sp, 22.sp, FontWeight(600), 0.sp, false),
+                headline = HzTypeStyle(HzFontFamily.Sans, 16.sp, 22.sp, FontWeight(600), 0.sp, false),
+                body = HzTypeStyle(HzFontFamily.Sans, 16.sp, 22.sp, FontWeight(400), 0.sp, false),
+                bodyStrong = HzTypeStyle(HzFontFamily.Sans, 16.sp, 22.sp, FontWeight(500), 0.sp, false),
+                subhead = HzTypeStyle(HzFontFamily.Sans, 15.sp, 20.sp, FontWeight(400), 0.sp, false),
+                footnote = HzTypeStyle(HzFontFamily.Sans, 13.sp, 18.sp, FontWeight(400), 0.sp, false),
+                chip = HzTypeStyle(HzFontFamily.Sans, 13.sp, 14.sp, FontWeight(500), 0.sp, false),
+                caption = HzTypeStyle(HzFontFamily.Sans, 12.sp, 16.sp, FontWeight(500), 0.sp, false),
+                tab = HzTypeStyle(HzFontFamily.Sans, 11.sp, 13.sp, FontWeight(500), 0.sp, false),
+                sectionLabel = HzTypeStyle(HzFontFamily.Mono, 12.sp, 16.sp, FontWeight(500), 0.72.sp, true),
+                code = HzTypeStyle(HzFontFamily.Mono, 13.sp, 20.sp, FontWeight(400), 0.sp, false),
+                codeLarge = HzTypeStyle(HzFontFamily.Mono, 15.sp, 22.sp, FontWeight(500), 0.sp, false),
+                buttonSmall = HzTypeStyle(HzFontFamily.Sans, 13.sp, 18.sp, FontWeight(600), 0.sp, false),
+                badge = HzTypeStyle(HzFontFamily.Sans, 11.sp, 18.sp, FontWeight(600), 0.sp, false),
+                navTitleStacked = HzTypeStyle(HzFontFamily.Sans, 16.sp, 20.sp, FontWeight(600), 0.sp, false),
+                navSubtitle = HzTypeStyle(HzFontFamily.Sans, 12.sp, 16.sp, FontWeight(400), 0.sp, false),
+                subheadStrong = HzTypeStyle(HzFontFamily.Sans, 15.sp, 20.sp, FontWeight(500), 0.sp, false),
+            ),
+        )
+        val regular = HzScaleTokens(
+            unit = 1f,
+            space = HzSpaceSet(xxs = 2.dp, xs = 4.dp, sm = 8.dp, md = 12.dp, lg = 16.dp, xl = 20.dp, xxl = 24.dp, xxxl = 32.dp, screenMargin = 16.dp, sheetMargin = 20.dp, sectionGap = 24.dp, labelTop = 24.dp, labelBottom = 8.dp),
+            size = HzSizeSet(minTarget = 44.dp, button = 52.dp, buttonSmall = 36.dp, iconButton = 44.dp, row = 56.dp, rowLead = 32.dp, field = 52.dp, fieldPill = 44.dp, segmented = 44.dp, chip = 36.dp, tag = 24.dp, tabBar = 64.dp, tabBarInset = 16.dp, tabBarPadding = 6.dp, tabBarGap = 4.dp, segmentedPadding = 3.dp, segmentedGap = 2.dp, composer = 60.dp, composerPadding = 8.dp, actionBar = 68.dp, actionBarPadding = 8.dp, toast = 52.dp, badge = 18.dp, dot = 6.dp, leadLarge = 44.dp, switchWidth = 38.dp, switchHeight = 22.dp, switchPadding = 3.dp, switchKnob = 16.dp, switchKnobWidth = 20.dp, grabWidth = 36.dp, grabHeight = 5.dp, icon = 22.dp, iconSmall = 18.dp, iconXSmall = 16.dp, strokeWidth = 1.75f, navBar = 44.dp, contentBottomInset = 96.dp),
+            radius = HzRadiusSet(rowLead = 10.dp, field = 14.dp, card = 16.dp, sheet = 28.dp, switchTrack = 11.dp, switchKnob = 8.dp, bubble = 20.dp, bubbleTail = 6.dp, code = 14.dp, pill = 999.dp, leadLarge = 14.dp),
+            type = HzTypeSet(
+                largeTitle = HzTypeStyle(HzFontFamily.Sans, 32.sp, 38.sp, FontWeight(700), -0.64.sp, false),
+                title = HzTypeStyle(HzFontFamily.Sans, 22.sp, 28.sp, FontWeight(700), -0.22.sp, false),
+                navTitle = HzTypeStyle(HzFontFamily.Sans, 17.sp, 22.sp, FontWeight(600), 0.sp, false),
+                headline = HzTypeStyle(HzFontFamily.Sans, 16.sp, 22.sp, FontWeight(600), 0.sp, false),
+                body = HzTypeStyle(HzFontFamily.Sans, 16.sp, 22.sp, FontWeight(400), 0.sp, false),
+                bodyStrong = HzTypeStyle(HzFontFamily.Sans, 16.sp, 22.sp, FontWeight(500), 0.sp, false),
+                subhead = HzTypeStyle(HzFontFamily.Sans, 15.sp, 20.sp, FontWeight(400), 0.sp, false),
+                footnote = HzTypeStyle(HzFontFamily.Sans, 14.sp, 20.sp, FontWeight(400), 0.sp, false),
+                chip = HzTypeStyle(HzFontFamily.Sans, 14.sp, 16.sp, FontWeight(500), 0.sp, false),
+                caption = HzTypeStyle(HzFontFamily.Sans, 12.sp, 16.sp, FontWeight(500), 0.sp, false),
+                tab = HzTypeStyle(HzFontFamily.Sans, 11.sp, 13.sp, FontWeight(500), 0.sp, false),
+                sectionLabel = HzTypeStyle(HzFontFamily.Mono, 12.sp, 16.sp, FontWeight(500), 0.72.sp, true),
+                code = HzTypeStyle(HzFontFamily.Mono, 13.sp, 20.sp, FontWeight(400), 0.sp, false),
+                codeLarge = HzTypeStyle(HzFontFamily.Mono, 15.sp, 22.sp, FontWeight(500), 0.sp, false),
+                buttonSmall = HzTypeStyle(HzFontFamily.Sans, 14.sp, 20.sp, FontWeight(600), 0.sp, false),
+                badge = HzTypeStyle(HzFontFamily.Sans, 11.sp, 18.sp, FontWeight(600), 0.sp, false),
+                navTitleStacked = HzTypeStyle(HzFontFamily.Sans, 16.sp, 20.sp, FontWeight(600), 0.sp, false),
+                navSubtitle = HzTypeStyle(HzFontFamily.Sans, 12.sp, 16.sp, FontWeight(400), 0.sp, false),
+                subheadStrong = HzTypeStyle(HzFontFamily.Sans, 15.sp, 20.sp, FontWeight(500), 0.sp, false),
+            ),
+        )
+        val large = HzScaleTokens(
+            unit = 1.125f,
+            space = HzSpaceSet(xxs = 2.dp, xs = 5.dp, sm = 9.dp, md = 14.dp, lg = 18.dp, xl = 23.dp, xxl = 27.dp, xxxl = 36.dp, screenMargin = 18.dp, sheetMargin = 23.dp, sectionGap = 27.dp, labelTop = 27.dp, labelBottom = 9.dp),
+            size = HzSizeSet(minTarget = 50.dp, button = 59.dp, buttonSmall = 41.dp, iconButton = 50.dp, row = 63.dp, rowLead = 36.dp, field = 59.dp, fieldPill = 50.dp, segmented = 50.dp, chip = 41.dp, tag = 27.dp, tabBar = 72.dp, tabBarInset = 18.dp, tabBarPadding = 7.dp, tabBarGap = 5.dp, segmentedPadding = 3.dp, segmentedGap = 2.dp, composer = 68.dp, composerPadding = 9.dp, actionBar = 77.dp, actionBarPadding = 9.dp, toast = 59.dp, badge = 20.dp, dot = 7.dp, leadLarge = 50.dp, switchWidth = 43.dp, switchHeight = 25.dp, switchPadding = 3.dp, switchKnob = 18.dp, switchKnobWidth = 23.dp, grabWidth = 41.dp, grabHeight = 6.dp, icon = 25.dp, iconSmall = 20.dp, iconXSmall = 18.dp, strokeWidth = 1.75f, navBar = 50.dp, contentBottomInset = 108.dp),
+            radius = HzRadiusSet(rowLead = 13.dp, field = 18.dp, card = 19.dp, sheet = 32.dp, switchTrack = 12.5.dp, switchKnob = 9.dp, bubble = 23.dp, bubbleTail = 7.dp, code = 16.dp, pill = 999.dp, leadLarge = 16.dp),
+            type = HzTypeSet(
+                largeTitle = HzTypeStyle(HzFontFamily.Sans, 32.sp, 38.sp, FontWeight(700), -0.64.sp, false),
+                title = HzTypeStyle(HzFontFamily.Sans, 22.sp, 28.sp, FontWeight(700), -0.22.sp, false),
+                navTitle = HzTypeStyle(HzFontFamily.Sans, 17.sp, 22.sp, FontWeight(600), 0.sp, false),
+                headline = HzTypeStyle(HzFontFamily.Sans, 16.sp, 22.sp, FontWeight(600), 0.sp, false),
+                body = HzTypeStyle(HzFontFamily.Sans, 16.sp, 22.sp, FontWeight(400), 0.sp, false),
+                bodyStrong = HzTypeStyle(HzFontFamily.Sans, 16.sp, 22.sp, FontWeight(500), 0.sp, false),
+                subhead = HzTypeStyle(HzFontFamily.Sans, 15.sp, 20.sp, FontWeight(400), 0.sp, false),
+                footnote = HzTypeStyle(HzFontFamily.Sans, 15.sp, 22.sp, FontWeight(400), 0.sp, false),
+                chip = HzTypeStyle(HzFontFamily.Sans, 15.sp, 18.sp, FontWeight(500), 0.sp, false),
+                caption = HzTypeStyle(HzFontFamily.Sans, 13.sp, 18.sp, FontWeight(500), 0.sp, false),
+                tab = HzTypeStyle(HzFontFamily.Sans, 12.sp, 15.sp, FontWeight(500), 0.sp, false),
+                sectionLabel = HzTypeStyle(HzFontFamily.Mono, 13.sp, 18.sp, FontWeight(500), 0.78.sp, true),
+                code = HzTypeStyle(HzFontFamily.Mono, 14.sp, 22.sp, FontWeight(400), 0.sp, false),
+                codeLarge = HzTypeStyle(HzFontFamily.Mono, 15.sp, 22.sp, FontWeight(500), 0.sp, false),
+                buttonSmall = HzTypeStyle(HzFontFamily.Sans, 15.sp, 22.sp, FontWeight(600), 0.sp, false),
+                badge = HzTypeStyle(HzFontFamily.Sans, 12.sp, 20.sp, FontWeight(600), 0.sp, false),
+                navTitleStacked = HzTypeStyle(HzFontFamily.Sans, 16.sp, 20.sp, FontWeight(600), 0.sp, false),
+                navSubtitle = HzTypeStyle(HzFontFamily.Sans, 13.sp, 18.sp, FontWeight(400), 0.sp, false),
+                subheadStrong = HzTypeStyle(HzFontFamily.Sans, 15.sp, 20.sp, FontWeight(500), 0.sp, false),
+            ),
+        )
+    }
 }

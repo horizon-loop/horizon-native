@@ -126,7 +126,7 @@ internal fun A2uiComponentScope.MobileButton(props: HzProps, modifier: Modifier)
     // The spinner or a non-text child: the same pill drawn here.
     val depth = kind.depth()
     val iconOnly = child?.component == "Icon" && title == null
-    val iconSize = if (small) HzTokens.Size.iconXSmall else HzTokens.Size.iconSmall
+    val iconSize = if (small) HzTheme.size.iconXSmall else HzTheme.size.iconSmall
     Row(
         m.heightIn(min = size.height)
             .widthIn(min = size.height)
@@ -231,21 +231,21 @@ private fun WellField(
     val decorator: @Composable (@Composable () -> Unit) -> Unit = { inner ->
         Row(
             Modifier.padding(vertical = if (long) 15.dp else 0.dp)
-                .heightIn(min = if (pill) HzTokens.Size.fieldPill else HzTokens.Size.field - if (long) 30.dp else 0.dp),
+                .heightIn(min = if (pill) HzTheme.size.fieldPill else HzTheme.size.field - if (long) 30.dp else 0.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = if (long) Alignment.Top else Alignment.CenterVertically,
         ) {
-            if (leading != null) NamedIcon(leading, size = HzTokens.Size.iconSmall, tint = colors.muted)
+            if (leading != null) NamedIcon(leading, size = HzTheme.size.iconSmall, tint = colors.muted)
             Box(Modifier.weight(1f), contentAlignment = if (long) Alignment.TopStart else Alignment.CenterStart) {
                 if (state.text.isEmpty()) HzText(placeholder, style = style, color = colors.muted, maxLines = 1)
                 inner()
             }
             if (clearable && state.text.isNotEmpty()) {
                 Box(
-                    Modifier.size(HzTokens.Size.minTarget).offset(x = 12.dp)
+                    Modifier.size(HzTheme.size.minTarget).offset(x = 12.dp)
                         .hzClickable(null, onClickLabel = "Clear") { state.setTextAndPlaceCursorAtEnd("") },
                     contentAlignment = Alignment.Center,
-                ) { HzIcon(HzIcons.CircleX, size = HzTokens.Size.iconSmall, tint = colors.muted) }
+                ) { HzIcon(HzIcons.CircleX, size = HzTheme.size.iconSmall, tint = colors.muted) }
             }
         }
     }
@@ -278,15 +278,15 @@ private fun WellField(
 internal fun A2uiComponentScope.MobileCheckBox(props: HzProps, modifier: Modifier) {
     val on = props.flag("value")
     val disabled = props.flag("disabled")
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.xs)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.xs)) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = HzTokens.Size.row)
+                .heightIn(min = HzTheme.size.row)
                 .hzToggleable(on, null, enabled = !disabled, role = Role.Checkbox) { props.write("value", it) }
-                .padding(vertical = HzTokens.Space.sm)
+                .padding(vertical = HzTheme.space.sm)
                 .then(if (disabled) Modifier.alpha(0.5f) else Modifier),
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CheckMark(on)
@@ -327,8 +327,8 @@ internal fun A2uiComponentScope.MobileChoicePicker(props: HzProps, modifier: Mod
         }
         if (props.string("displayStyle") == "chips") {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
-                verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+                horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
+                verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
             ) {
                 for ((label, value) in shown) HzChip(label, value in selection, { toggle(value) })
             }
@@ -341,7 +341,7 @@ internal fun A2uiComponentScope.MobileChoicePicker(props: HzProps, modifier: Mod
                         Modifier.semantics { stateDescription = if (on) "Selected" else "Not selected" },
                         onClick = { toggle(value) },
                         trailing = if (on) {
-                            { HzIcon(HzIcons.Check, size = HzTokens.Size.iconSmall, tint = HzTheme.colors.accent) }
+                            { HzIcon(HzIcons.Check, size = HzTheme.size.iconSmall, tint = HzTheme.colors.accent) }
                         } else {
                             null
                         },
@@ -374,7 +374,7 @@ internal fun A2uiComponentScope.MobileSlider(props: HzProps, modifier: Modifier)
     FieldFrame(props.string("label"), props.error(), modifier) {
         Row(
             Modifier.fillMaxWidth().then(if (disabled) Modifier.alpha(0.5f) else Modifier),
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SliderTrack(current, min, max, step, marks, fill, !disabled, Modifier.weight(1f)) {
@@ -438,7 +438,7 @@ private fun SliderTrack(
     val depths = HzTheme.depths
     Box(
         modifier
-            .height(HzTokens.Size.minTarget)
+            .height(HzTheme.size.minTarget)
             .onSizeChanged { width = it.width }
             .semantics { stateDescription = formatSliderValue(value, step) }
             .then(
@@ -484,21 +484,21 @@ internal fun A2uiComponentScope.MobileDateTimeInput(props: HzProps, modifier: Mo
     val locale = remember { DateLocale.system() }
     val display = if (value.isEmpty()) null else locale.format(kind, value) ?: value
     val label = props.string("label")
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.xs)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.xs)) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = HzTokens.Size.row),
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+            Modifier.fillMaxWidth().heightIn(min = HzTheme.size.row),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             HzText(label.orEmpty(), Modifier.weight(1f), style = HzType.bodyStrong, color = HzTheme.colors.fg)
             Box(
                 Modifier
-                    .heightIn(min = HzTokens.Size.minTarget)
+                    .heightIn(min = HzTheme.size.minTarget)
                     .hzClickable(CircleShape, onClickLabel = label) { open = true },
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
-                    Modifier.height(HzTokens.Size.chip).hzDepth(HzTheme.depths.raised, CircleShape)
+                    Modifier.height(HzTheme.size.chip).hzDepth(HzTheme.depths.raised, CircleShape)
                         .padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -520,7 +520,7 @@ internal fun A2uiComponentScope.MobileDateTimeInput(props: HzProps, modifier: Mo
         val max = Moment.parse(props.string("max"), now)
         Column(
             Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(HzTokens.Space.lg),
+            verticalArrangement = Arrangement.spacedBy(HzTheme.space.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             MomentPicker(kind, initial, min, max) { props.write("value", it.iso(kind)) }

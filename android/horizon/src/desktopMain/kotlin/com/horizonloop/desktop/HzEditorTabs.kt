@@ -201,7 +201,7 @@ private fun HzEditorTabView(
     val look = hzLook(source)
     var focused by remember { mutableStateOf(false) }
     val group = look.hovered || focused
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.control)
+    val shape = RoundedCornerShape(HzTheme.radius.control)
     val reveal = remember { BringIntoViewRequester() }
     LaunchedEffect(selected) { if (selected) runCatching { reveal.bringIntoView() } }
     val fg = if (selected || look.hovered) c.fg else c.fgMuted
@@ -266,7 +266,7 @@ private fun HzEditorTabView(
                 slot
                     .testTag(HzEditorTabsTags.Close)
                     .alpha(if (visible) 1f else 0f)
-                    .background(if (closeHovered) c.hover2 else Color.Transparent, RoundedCornerShape(HzDesktopTokens.Radius.chip))
+                    .background(if (closeHovered) c.hover2 else Color.Transparent, RoundedCornerShape(HzTheme.radius.chip))
                     .hoverable(source)
                     .focusProperties { canFocus = false }
                     .clickable(closeSource, indication = null, onClick = onClose)

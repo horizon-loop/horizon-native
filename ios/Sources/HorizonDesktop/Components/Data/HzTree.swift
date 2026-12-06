@@ -85,6 +85,7 @@ extension HzTreeNode {
 /// Keyboard (selection follows focus): Up/Down, Home/End, Right opens or enters, Left closes or goes to the parent,
 /// Return activates, Space selects, typing jumps to a matching label.
 public struct HzTree: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let nodes: [HzTreeNode]
     let externalExpanded: Binding<Set<String>>?
     let externalSelected: Binding<String?>?
@@ -164,7 +165,7 @@ public struct HzTree: View {
                 if isOpen(node) {
                     let top = y
                     walk(node.children, depth + 1, node.id)
-                    guides.append(Guide(x: Self.padLeft(depth) + 8, top: top, bottom: y))
+                    guides.append(Guide(x: hz(Self.padLeft(depth) + 8), top: top, bottom: y))
                 }
             }
         }
@@ -188,7 +189,7 @@ public struct HzTree: View {
                 }
             }
         }
-        .padding(T.Space.s6)
+        .padding(hz(T.Space.s6))
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .contentShape(Rectangle())
         .focusable(interactions: .edit)
@@ -206,7 +207,7 @@ public struct HzTree: View {
         let open = isOpen(node)
         let isSel = selected == node.id
         let lit = !node.disabled && (highlighted ?? hovered) == node.id
-        let shape = RoundedRectangle(cornerRadius: T.Radius.chip)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.chip)
         let color: Color = {
             switch node.status {
             case .none: return theme.colors.fg
@@ -217,17 +218,17 @@ public struct HzTree: View {
             case .ignored: return theme.colors.fgSubtle
             }
         }()
-        return HStack(spacing: T.Space.s6) {
+        return HStack(spacing: hz(T.Space.s6)) {
             Group {
                 if !node.children.isEmpty {
                     HzIconView(.chevronRight, size: 12)
                         .foregroundStyle(theme.colors.fgSubtle)
                         .rotationEffect(.degrees(open ? 90 : 0))
-                        .frame(width: 16, height: 16)
+                        .frame(width: hz(16), height: hz(16))
                         .contentShape(Rectangle())
                         .onTapGesture { if !node.disabled { toggle(node.id, !open) } }
                 } else {
-                    Color.clear.frame(width: 16, height: 16)
+                    Color.clear.frame(width: hz(16), height: hz(16))
                 }
             }
             if showsIcons {
@@ -241,19 +242,19 @@ public struct HzTree: View {
                 .hzAuditTag("tree.icon")
             }
             labelText(node).strikethrough(node.status == .deleted).lineLimit(1)
-                .hzFont(HzDesktopTextStyle(T.Typography.base))
+                .hzFont(HzDesktopTextStyle(hz.type.base))
                 .foregroundStyle(color)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .hzAuditTag("tree.label")
             if let meta = node.meta {
-                Text(meta).hzFont(HzDesktopTextStyle(T.Typography.xs)).foregroundStyle(theme.colors.fgSubtle)
+                Text(meta).hzFont(HzDesktopTextStyle(hz.type.xs)).foregroundStyle(theme.colors.fgSubtle)
             }
             if let badge = node.badge {
                 HzBadge(badge, tone: .neutral, size: .sm)
             }
         }
-        .padding(.leading, Self.padLeft(flat.depth))
-        .padding(.trailing, T.Space.s8)
+        .padding(.leading, hz(Self.padLeft(flat.depth)))
+        .padding(.trailing, hz(T.Space.s8))
         .frame(height: sizes.row)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
@@ -264,7 +265,7 @@ public struct HzTree: View {
                 Color.clear.hzRaisedHighlight(in: shape).matchedGeometryEffect(id: "hz.glide", in: glide)
             }
         }
-        .hzAuditTag("tree.row", radius: T.Radius.chip)
+        .hzAuditTag("tree.row", radius: hz.radius.chip)
         .hzFocusRing(isSel && hasFocus && keyboardFocus, in: shape)
         .hzDisabledLook(node.disabled)
         .contentShape(Rectangle())
@@ -298,7 +299,7 @@ public struct HzTree: View {
     private func labelText(_ node: HzTreeNode) -> Text {
         guard !node.labelMatches.isEmpty else { return Text(node.label) }
         let chars = Array(node.label)
-        let strong = HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.semibold).font
+        let strong = HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.semibold).font
         var text = Text("")
         var at = 0
         for r in node.labelMatches {

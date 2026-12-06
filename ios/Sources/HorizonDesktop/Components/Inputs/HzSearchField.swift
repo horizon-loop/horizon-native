@@ -34,6 +34,7 @@ public enum HzSearchFieldLogic {
 /// well and placeholder, focusable, and `onOpen` runs with the query to start from: "" on a click or Return, the
 /// typed character when a printable key is pressed (`HzSearchFieldLogic.openQuery`). Focus alone does nothing.
 public struct HzSearchField: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let placeholder: String
     let text: Binding<String>?
     let shortcut: [String]
@@ -96,7 +97,7 @@ public struct HzSearchField: View {
                 HzIconView(.search, size: 16).foregroundStyle(theme.colors.fgSubtle)
                     .hzAuditTag("field.leading")
                 Text(placeholder)
-                    .hzFont(HzDesktopTextStyle(T.Typography.md))
+                    .hzFont(HzDesktopTextStyle(hz.type.md))
                     .foregroundStyle(theme.colors.fgSubtle)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -104,7 +105,7 @@ public struct HzSearchField: View {
                 trailing("")
             }
             .contentShape(Rectangle())
-            .hzAuditTag("field", radius: T.Radius.field)
+            .hzAuditTag("field", radius: hz.radius.field)
         }
         .focusable(enabled, interactions: .edit)
         .focused($focused)

@@ -50,6 +50,7 @@ extension EnvironmentValues {
 /// 20 sideways and below, text md; footer bar on the panel colour with a hairline on top, 16 in, its actions at the
 /// trailing end 8 apart.
 public struct HzDialogPanel<Content: View, Footer: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let title: String?
     let description: String?
     let size: HzDialogSize
@@ -77,22 +78,22 @@ public struct HzDialogPanel<Content: View, Footer: View>: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.window)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.window)
         VStack(alignment: .leading, spacing: 0) {
             header
             content
                 .foregroundStyle(theme.colors.fg)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .hzAuditTag("dialog.body.content")
-                .padding(.horizontal, T.Space.s20)
-                .padding(.bottom, T.Space.s20)
+                .padding(.horizontal, hz(T.Space.s20))
+                .padding(.bottom, hz(T.Space.s20))
                 .hzAuditTag("dialog.body")
             if Footer.self != EmptyView.self {
-                HStack(spacing: T.Space.s8) {
+                HStack(spacing: hz(T.Space.s8)) {
                     footer
                 }
                 .hzAuditTag("dialog.footer.content")
-                .padding(T.Space.s16)
+                .padding(hz(T.Space.s16))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .hzBoxShadow([theme.hairline(dy: 1)], fill: .color(theme.colors.panel), in: Rectangle())
                 .hzAuditTag("dialog.footer")
@@ -102,7 +103,7 @@ public struct HzDialogPanel<Content: View, Footer: View>: View {
         .environment(\.hzInitialFocus, focusClaim)
         .clipShape(shape)
         .hzBoxShadow(theme.shadows.elevation4, fill: .color(theme.colors.dialog), in: shape)
-        .hzAuditTag("dialog", radius: T.Radius.window)
+        .hzAuditTag("dialog", radius: hz.radius.window)
         .focusable(interactions: .edit)
         .focused($panelFocused)
         .focusEffectDisabled()
@@ -121,16 +122,16 @@ public struct HzDialogPanel<Content: View, Footer: View>: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: T.Space.s12) {
-            VStack(alignment: .leading, spacing: T.Space.s4) {
+        HStack(alignment: .top, spacing: hz(T.Space.s12)) {
+            VStack(alignment: .leading, spacing: hz(T.Space.s4)) {
                 if let title {
-                    HzWrappedText(title, style: HzDesktopTextStyle(T.Typography.lg,
+                    HzWrappedText(title, style: HzDesktopTextStyle(hz.type.lg,
                                                                    weight: T.Typography.Weight.semibold))
                         .foregroundStyle(theme.colors.fg)
                         .accessibilityAddTraits(.isHeader)
                 }
                 if let description {
-                    HzWrappedText(description, style: HzDesktopTextStyle(T.Typography.md))
+                    HzWrappedText(description, style: HzDesktopTextStyle(hz.type.md))
                         .foregroundStyle(theme.colors.fgMuted)
                 }
             }
@@ -140,9 +141,9 @@ public struct HzDialogPanel<Content: View, Footer: View>: View {
             }
         }
         .hzAuditTag("dialog.header.content")
-        .padding(.horizontal, T.Space.s20)
-        .padding(.top, T.Space.s20)
-        .padding(.bottom, T.Space.s12)
+        .padding(.horizontal, hz(T.Space.s20))
+        .padding(.top, hz(T.Space.s20))
+        .padding(.bottom, hz(T.Space.s12))
         .hzAuditTag("dialog.header")
     }
 }

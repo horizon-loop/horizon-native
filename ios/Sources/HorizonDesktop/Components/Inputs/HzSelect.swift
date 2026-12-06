@@ -35,6 +35,7 @@ public struct HzSelectOption: Identifiable, Hashable, Sendable {
 /// typeahead, Escape closes and focus returns to the trigger. Reads validation from `HzFormField`; disabled through
 /// `.disabled(_:)`. `isPresented` controls the list from outside (mocks pin it open).
 public struct HzSelect: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let options: [HzSelectOption]
     @Binding var selection: String
     let placeholder: String
@@ -82,7 +83,7 @@ public struct HzSelect: View {
                                         isEnabled: enabled).forcing(state)
         HzFieldWell(size: size, interaction: interaction, validation: validation ?? formValidation) {
             Text(current?.label ?? placeholder)
-                .hzFont(HzDesktopTextStyle(T.Typography.md))
+                .hzFont(HzDesktopTextStyle(hz.type.md))
                 .foregroundStyle(current == nil ? theme.colors.fgSubtle : theme.colors.fg)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -92,7 +93,7 @@ public struct HzSelect: View {
                 .foregroundStyle(theme.colors.fgSubtle)
                 .hzAuditTag("select.chevron")
         }
-        .hzAuditTag("select", radius: T.Radius.field)
+        .hzAuditTag("select", radius: hz.radius.field)
         .contentShape(Rectangle())
         .onHover { hovered = $0 }
         .hzCursor(enabled ? .arrow : .notAllowed)
@@ -138,6 +139,7 @@ public struct HzSelect: View {
 
 /// The open list of a select: a raised tray of option rows and group labels.
 struct HzSelectList: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let options: [HzSelectOption]
     let selection: String
     @Binding var highlighted: String?
@@ -169,7 +171,7 @@ struct HzSelectList: View {
     /// The list's natural height: rows, group labels (caps line + 8 + 4) and the tray's 8 on each side.
     private var naturalHeight: CGFloat {
         let labels = groups.filter { $0.name != nil }.count
-        return CGFloat(options.count) * sizes.listRow + CGFloat(labels) * (T.Typography.xs.lineHeight + 12) + 16
+        return CGFloat(options.count) * sizes.listRow + CGFloat(labels) * (hz.type.xs.lineHeight + 12) + 16
     }
 
     private var rows: some View {
@@ -177,11 +179,11 @@ struct HzSelectList: View {
             ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                 if let name = group.name {
                     Text(name)
-                        .hzFont(.caps(T.Typography.xs))
+                        .hzFont(.caps(hz.type.xs))
                         .foregroundStyle(theme.colors.fgSubtle)
-                        .padding(.horizontal, T.Space.s10)
-                        .padding(.top, T.Space.s8)
-                        .padding(.bottom, T.Space.s4)
+                        .padding(.horizontal, hz(T.Space.s10))
+                        .padding(.top, hz(T.Space.s8))
+                        .padding(.bottom, hz(T.Space.s4))
                         .accessibilityAddTraits(.isHeader)
                 }
                 ForEach(group.options) { option in row(option).id(option.value) }
@@ -204,13 +206,13 @@ struct HzSelectList: View {
                             if let value { proxy.scrollTo(value) }
                         }
                 }
-                .padding(T.Space.s8)
+                .padding(hz(T.Space.s8))
             } else {
-                rows.padding(T.Space.s8)
+                rows.padding(hz(T.Space.s8))
             }
         }
-        .hzTray(in: RoundedRectangle(cornerRadius: T.Radius.tray))
-        .hzAuditTag("select.list", radius: T.Radius.tray)
+        .hzTray(in: RoundedRectangle(cornerRadius: hz.radius.tray))
+        .hzAuditTag("select.list", radius: hz.radius.tray)
         .focusable(interactions: .edit)
         .focused($focused)
         .focusEffectDisabled()
@@ -251,13 +253,13 @@ struct HzSelectList: View {
     private func row(_ option: HzSelectOption) -> some View {
         let isHighlighted = highlighted == option.value && !option.isDisabled
         let isSelected = option.value == selection
-        return HStack(spacing: T.Space.s8) {
+        return HStack(spacing: hz(T.Space.s8)) {
             if let icon = option.icon {
                 HzIconView(icon, size: 16).foregroundStyle(theme.colors.fgSubtle)
             }
-            Text(option.label).hzFont(HzDesktopTextStyle(T.Typography.md)).lineLimit(1)
+            Text(option.label).hzFont(HzDesktopTextStyle(hz.type.md)).lineLimit(1)
             if let description = option.description {
-                Text(description).hzFont(HzDesktopTextStyle(T.Typography.sm)).foregroundStyle(theme.colors.fgSubtle)
+                Text(description).hzFont(HzDesktopTextStyle(hz.type.sm)).foregroundStyle(theme.colors.fgSubtle)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
@@ -266,11 +268,11 @@ struct HzSelectList: View {
             }
         }
         .foregroundStyle(theme.colors.fg)
-        .padding(.horizontal, T.Space.s10)
+        .padding(.horizontal, hz(T.Space.s10))
         .frame(height: sizes.listRow)
         .background {
             if isHighlighted {
-                Color.clear.hzRaisedHighlight(in: RoundedRectangle(cornerRadius: T.Radius.key))
+                Color.clear.hzRaisedHighlight(in: RoundedRectangle(cornerRadius: hz.radius.key))
             }
         }
         .contentShape(Rectangle())
@@ -281,7 +283,7 @@ struct HzSelectList: View {
         }
         .onTapGesture { if !option.isDisabled { pick(option.value) } }
         .hzCursor(option.isDisabled ? .notAllowed : .arrow)
-        .hzAuditTag("select.row.\(option.value)", radius: T.Radius.key)
+        .hzAuditTag("select.row.\(option.value)", radius: hz.radius.key)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }

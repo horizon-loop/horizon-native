@@ -18,6 +18,7 @@ public enum HzBadgeSize: String, Sendable, CaseIterable {
 /// tone's tint with its text colour; solid is the tone's fill with the on-fill text; outline is a 1pt tone ring with
 /// the tone's text. The `ai` tone keeps body text and shows its hue on the icon only.
 public struct HzBadge: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let text: String
     let tone: HzTone
     let variant: HzBadgeVariant
@@ -48,21 +49,21 @@ public struct HzBadge: View {
     }
 
     public var body: some View {
-        HStack(spacing: T.Space.s4) {
+        HStack(spacing: hz(T.Space.s4)) {
             if let icon {
                 HzIconView(icon, size: size.icon)
                     .foregroundStyle(tone == .ai && variant != .solid ? tone.glyph(theme.colors) : foreground)
                     .hzAuditTag("badge.icon")
             }
             Text(text)
-                .hzFont(HzDesktopTextStyle(T.Typography.xs, weight: T.Typography.Weight.medium))
+                .hzFont(HzDesktopTextStyle(hz.type.xs, weight: T.Typography.Weight.medium))
                 .lineLimit(1)
                 .fixedSize()
                 .hzAuditTag("badge.label")
         }
         .foregroundStyle(foreground)
-        .padding(.horizontal, size.padding)
-        .frame(height: size.height)
+        .padding(.horizontal, hz(size.padding))
+        .frame(height: hz(size.height))
         .background {
             switch variant {
             case .solid:
@@ -76,7 +77,7 @@ public struct HzBadge: View {
             }
         }
         .fixedSize()
-        .hzAuditTag("badge", radius: size.height / 2)
+        .hzAuditTag("badge", radius: hz(size.height) / 2)
         .accessibilityElement(children: .combine)
     }
 }

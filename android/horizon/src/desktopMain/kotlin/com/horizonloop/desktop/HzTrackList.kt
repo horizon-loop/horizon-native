@@ -76,7 +76,7 @@ fun HzTrackList(
     val glide = remember { HzGlide() }
     val tabId = listOf(roving.focusId, sel).firstOrNull { it != null && it in enabledIds } ?: enabledIds.firstOrNull()
     HzRovingEffect(roving)
-    val key = RoundedCornerShape(HzDesktopTokens.Radius.key)
+    val key = RoundedCornerShape(HzTheme.radius.key)
     val c = HzTheme.colors
     Box(
         modifier

@@ -199,7 +199,7 @@ private fun DialogOverlay(
         withFrameNanos { } // focus targets attach with the first frame's layout
         if (!bodyFocus.requestFocus()) panelFocus.requestFocus()
     }
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.window)
+    val shape = RoundedCornerShape(HzTheme.radius.window)
     BoxWithConstraints(
         Modifier
             .fillMaxSize()

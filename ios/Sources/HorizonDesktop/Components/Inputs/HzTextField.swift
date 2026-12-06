@@ -32,6 +32,7 @@ extension EnvironmentValues {
 /// field radius (8), 12 sideways; hovered it darkens toward the foreground (92 % well), focused it lifts to the
 /// surface with the focus glow; a validation colour adds a 2px ring. Heights: sm 26, md 34 (`field`), lg 40.
 public struct HzFieldWell<Content: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let size: HzControlSize
     let interaction: HzInteraction
     let validation: HzValidation
@@ -56,14 +57,14 @@ public struct HzFieldWell<Content: View>: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.field)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.field)
         let focused = interaction.isFocused
         let fill = focused ? theme.colors.surface
             : interaction.isHovered ? theme.colors.well.hzMix(theme.colors.fg, selfShare: 0.92) : theme.colors.well
         var shadows = focused ? theme.shadows.focus : theme.shadows.well
         if let ring = validation.color(theme) { shadows.insert(theme.ring(ring, width: 2), at: 0) }
-        return HStack(spacing: T.Space.s8) { content }
-            .padding(.horizontal, T.Space.s12)
+        return HStack(spacing: hz(T.Space.s8)) { content }
+            .padding(.horizontal, hz(T.Space.s12))
             .frame(height: Self.height(size, sizes))
             .hzBoxShadow(shadows, fill: .color(fill), in: shape)
             .foregroundStyle(theme.colors.fg)
@@ -78,6 +79,7 @@ public struct HzFieldWell<Content: View>: View {
 /// Editing uses the system text field (caret, selection, input methods, undo); at rest the value is drawn as
 /// HorizonUI text, so focus, hover and the static `state` look are the web's.
 public struct HzTextField<Trailing: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let placeholder: String
     @Binding var text: String
     let size: HzControlSize
@@ -113,7 +115,7 @@ public struct HzTextField<Trailing: View>: View {
     }
 
     private var style: HzDesktopTextStyle {
-        HzDesktopTextStyle(T.Typography.md, family: mono ? .mono : .sans)
+        HzDesktopTextStyle(hz.type.md, family: mono ? .mono : .sans)
     }
 
     public var body: some View {
@@ -135,7 +137,7 @@ public struct HzTextField<Trailing: View>: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { focused = true }
-            .hzAuditTag("field", radius: T.Radius.field)
+            .hzAuditTag("field", radius: hz.radius.field)
         }
         // A dialog hands initial focus to its first field.
         .onAppear { if !isStatic && enabled && initialFocus?.claim() == true { focused = true } }
@@ -171,7 +173,7 @@ public struct HzTextField<Trailing: View>: View {
         }) { interaction in
             HzIconView(.close, size: 12)
                 .foregroundStyle(interaction.isHovered ? theme.colors.fg : theme.colors.fgSubtle)
-                .frame(width: 20, height: 20)
+                .frame(width: hz(20), height: hz(20))
                 .background(Circle().fill(interaction.isHovered ? theme.colors.hover : .clear))
                 .hzFocusRing(interaction.isFocused, in: Circle())
         }
@@ -192,6 +194,7 @@ extension HzTextField where Trailing == EmptyView {
 /// required, the hint xs subtle, the message xs in the validation tone with its icon; 6 between parts. Horizontal
 /// puts the label in a 144 column, 12 from the field.
 public struct HzFormField<Content: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     public enum Orientation: Sendable { case vertical, horizontal }
 
     let label: String?
@@ -217,12 +220,12 @@ public struct HzFormField<Content: View>: View {
     public var body: some View {
         Group {
             if orientation == .horizontal {
-                HStack(alignment: .top, spacing: T.Space.s12) {
-                    if label != nil { labelBlock.frame(width: 144, alignment: .leading).padding(.top, T.Space.s8) }
+                HStack(alignment: .top, spacing: hz(T.Space.s12)) {
+                    if label != nil { labelBlock.frame(width: hz(144), alignment: .leading).padding(.top, hz(T.Space.s8)) }
                     fieldColumn
                 }
             } else {
-                VStack(alignment: .leading, spacing: T.Space.s6) {
+                VStack(alignment: .leading, spacing: hz(T.Space.s6)) {
                     if label != nil { labelBlock }
                     fieldColumn
                 }
@@ -232,10 +235,10 @@ public struct HzFormField<Content: View>: View {
     }
 
     private var labelBlock: some View {
-        VStack(alignment: .leading, spacing: T.Space.s2) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s2)) {
             if let label {
                 (Text(label) + (isRequired ? Text(" *").foregroundColor(theme.colors.danger) : Text("")))
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm, weight: T.Typography.Weight.medium))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm, weight: T.Typography.Weight.medium))
                     .foregroundStyle(theme.colors.fg)
             }
             if let hint { hintText(hint) }
@@ -243,13 +246,13 @@ public struct HzFormField<Content: View>: View {
     }
 
     private var fieldColumn: some View {
-        VStack(alignment: .leading, spacing: T.Space.s6) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s6)) {
             content
             if label == nil, let hint { hintText(hint) }
             if let message {
-                HStack(spacing: T.Space.s4) {
+                HStack(spacing: hz(T.Space.s4)) {
                     if let icon = messageIcon { HzIconView(icon, size: 12) }
-                    Text(message).hzFont(HzDesktopTextStyle(T.Typography.xs))
+                    Text(message).hzFont(HzDesktopTextStyle(hz.type.xs))
                 }
                 .foregroundStyle(messageColor)
             }
@@ -258,7 +261,7 @@ public struct HzFormField<Content: View>: View {
     }
 
     private func hintText(_ hint: String) -> some View {
-        Text(hint).hzFont(HzDesktopTextStyle(T.Typography.xs)).foregroundStyle(theme.colors.fgSubtle)
+        Text(hint).hzFont(HzDesktopTextStyle(hz.type.xs)).foregroundStyle(theme.colors.fgSubtle)
     }
 
     private var messageIcon: HzIcon? {

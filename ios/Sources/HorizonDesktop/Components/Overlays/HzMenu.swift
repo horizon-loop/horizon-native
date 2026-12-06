@@ -161,6 +161,7 @@ private func hzMenuLayout(_ items: [HzMenuItem]) -> (nodes: [HzMenuNode], rows: 
 /// Space activates, Right opens a submenu and Left closes it, Escape closes the whole menu, typing jumps to the next
 /// row starting with the typed text. Activating a row runs it and closes the menu.
 public struct HzMenuPanel: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let items: [HzMenuItem]
     let takesFocus: Bool
     let onDismiss: (_ byKeyboard: Bool) -> Void
@@ -223,28 +224,28 @@ public struct HzMenuPanel: View {
                     row(rows[index], index: index, highlighted: shown == index, rows: rows)
                 case .separator(let id):
                     HzGroove(.horizontal)
-                        .padding(.horizontal, T.Space.s10)
-                        .padding(.vertical, 8.5) // web: my-[8.5px], one groove line centred in an 18px block
+                        .padding(.horizontal, hz(T.Space.s10))
+                        .padding(.vertical, hz(8.5)) // web: my-[8.5px], one groove line centred in an 18px block
                         .hzAuditTag("menu.separator.\(id)")
                 case .label(let id, let text):
                     Text(text)
-                        .hzFont(.caps(T.Typography.xs))
+                        .hzFont(.caps(hz.type.xs))
                         .foregroundStyle(theme.colors.fgSubtle)
-                        .padding(.horizontal, T.Space.s10)
-                        .padding(.top, T.Space.s8)
-                        .padding(.bottom, T.Space.s4)
+                        .padding(.horizontal, hz(T.Space.s10))
+                        .padding(.top, hz(T.Space.s8))
+                        .padding(.bottom, hz(T.Space.s4))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .hzAuditTag("menu.label.\(id)")
                 }
             }
         }
-        .frame(minWidth: 240 - 2 * T.Space.s8, alignment: .leading) // web: min-w-[240px] (border box)
+        .frame(minWidth: hz(240) - 2 * hz.trayPad, alignment: .leading) // web: min-w-[240px] (border box)
         .animation(isStatic || reduceMotion ? nil : T.Motion.out.animation(duration: T.Motion.d2), value: shown)
-        .padding(T.Space.s8)
+        .padding(hz.trayPad)
         .fixedSize()
         .foregroundStyle(theme.colors.fg)
-        .hzTray(in: HzTrayShape(radius: .tray))
-        .hzAuditTag("menu", radius: T.Radius.tray)
+        .hzTray(in: HzTrayShape(radius: .tray, metrics: hz))
+        .hzAuditTag("menu", radius: hz.radius.tray)
         .contentShape(Rectangle())
         .onHover { inside in
             if !inside && openSubmenu == nil { highlighted = nil }
@@ -262,26 +263,26 @@ public struct HzMenuPanel: View {
 
     @ViewBuilder
     private func row(_ row: HzMenuRow, index: Int, highlighted isHighlighted: Bool, rows: [HzMenuRow]) -> some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.key)
-        HStack(spacing: T.Space.s8) {
+        let shape = RoundedRectangle(cornerRadius: hz.radius.key)
+        HStack(spacing: hz(T.Space.s8)) {
             lead(row)
             Text(row.label)
-                .hzFont(HzDesktopTextStyle(T.Typography.md))
+                .hzFont(HzDesktopTextStyle(hz.type.md))
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let shortcut = row.shortcut {
                 Text(shortcut)
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm, family: .mono))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm, family: .mono))
                     .foregroundStyle(theme.colors.fgSubtle)
-                    .padding(.leading, T.Space.s24)
+                    .padding(.leading, hz(T.Space.s24))
             }
             if row.submenu != nil {
                 HzIconView(.chevronRight, size: 16).foregroundStyle(theme.colors.fgSubtle)
             }
         }
         .hzAuditTag("menu.row.\(index).content")
-        .padding(.horizontal, T.Space.s10)
+        .padding(.horizontal, hz(T.Space.s10))
         .frame(maxWidth: .infinity, minHeight: sizes.listRow, maxHeight: sizes.listRow, alignment: .leading)
         .foregroundStyle(row.isDanger ? theme.colors.dangerFg : theme.colors.fg)
         .background {
@@ -289,14 +290,14 @@ public struct HzMenuPanel: View {
                 Color.clear.hzRaisedHighlight(in: shape).matchedGeometryEffect(id: "highlight", in: glide)
             }
         }
-        .hzAuditTag("menu.row.\(index)", radius: T.Radius.key)
+        .hzAuditTag("menu.row.\(index)", radius: hz.radius.key)
         .hzDisabledLook(row.isDisabled)
         .contentShape(Rectangle())
         .onHover { inside in hover(index, inside: inside, rows: rows) }
         .onTapGesture { activate(index, rows: rows, byKeyboard: false) }
         .hzCursor(row.isDisabled ? .notAllowed : .arrow)
         .hzOverlay(id: "menu.sub.\(row.key)", isPresented: submenuBinding(row),
-                   placement: HzOverlayPlacement(.submenu, offset: T.Space.s4, alignOffset: -T.Space.s8),
+                   placement: HzOverlayPlacement(.submenu, offset: hz(T.Space.s4), alignOffset: -hz(T.Space.s8)),
                    modality: .attached) {
             HzMenuPanel(items: row.submenu ?? [], highlightsFirst: submenuTakesFocus, takesFocus: submenuTakesFocus,
                         onDismiss: onDismiss, onCloseSubmenu: {
@@ -327,7 +328,7 @@ public struct HzMenuPanel: View {
             ZStack { if on { HzIconView(.check, size: 16).foregroundStyle(theme.colors.fg) } }
                 .frame(width: slot.width, height: slot.height)
         case .radio(let on):
-            ZStack { if on { Circle().fill(theme.colors.fg).frame(width: 6, height: 6) } }
+            ZStack { if on { Circle().fill(theme.colors.fg).frame(width: hz(6), height: hz(6)) } }
                 .frame(width: slot.width, height: slot.height)
         }
     }

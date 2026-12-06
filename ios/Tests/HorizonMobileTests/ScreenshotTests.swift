@@ -1,4 +1,5 @@
 #if os(iOS)
+import HorizonCore
 import HorizonMobile
 import HorizonMobileGallery
 import SwiftUI
@@ -49,8 +50,21 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
-    private func render(_ shot: GalleryShot, theme: HzTheme) throws -> UIImage {
+    /// `scale-<screen>-<scale>.png`: the components board, light, at every `HzScale`. The regular shot matches
+    /// `components-light.png`.
+    func testRenderScales() throws {
+        try FileManager.default.createDirectory(at: Self.outputDirectory, withIntermediateDirectories: true)
+        let shot = try XCTUnwrap(GalleryShot.allCases.first { $0.rawValue == "components" })
+        for scale in HzScale.allCases {
+            let image = try render(shot, theme: .light, scale: scale)
+            let url = Self.outputDirectory.appendingPathComponent("scale-\(shot.rawValue)-\(scale.rawValue).png")
+            try XCTUnwrap(image.pngData()).write(to: url)
+        }
+    }
+
+    private func render(_ shot: GalleryShot, theme: HzTheme, scale: HzScale = .regular) throws -> UIImage {
         let content = shot.view
+            .hzScale(scale)
             .safeAreaPadding(shot.safeArea)
             .frame(width: shot.size.width, height: shot.size.height, alignment: .top)
             .background(theme.colors.bg)

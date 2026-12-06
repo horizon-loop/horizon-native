@@ -121,6 +121,7 @@ public enum HzToolRunLogic {
 /// it (click, Return or Space) shows the arguments (mono key / value grid), the error and the result in a code block
 /// (a diff result tints its lines).
 public struct HzToolRun: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let call: HzToolRunData
     let externalOpen: Binding<Bool>?
     let onOpenChange: ((Bool) -> Void)?
@@ -139,8 +140,8 @@ public struct HzToolRun: View {
 
     private var isOpen: Bool { externalOpen?.wrappedValue ?? ownOpen }
 
-    private static let caps = HzDesktopTextStyle.caps()
-    private static let mono = HzDesktopTextStyle(T.Typography.sm, family: .mono)
+    private var caps: HzDesktopTextStyle { HzDesktopTextStyle.caps(hz.type.xs) }
+    private var mono: HzDesktopTextStyle { HzDesktopTextStyle(hz.type.sm, family: .mono) }
 
     private func toggle() {
         let next = !isOpen
@@ -151,7 +152,7 @@ public struct HzToolRun: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s6) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s6)) {
             trigger
             if isOpen { details.transition(.opacity) }
         }
@@ -161,17 +162,17 @@ public struct HzToolRun: View {
 
     private var trigger: some View {
         HzPressable(action: toggle) { interaction in
-            HStack(spacing: T.Space.s8) {
-                HzIconView(HzToolRunLogic.icon(call.tool), size: 16)
+            HStack(spacing: hz(T.Space.s8)) {
+                HzIconView(HzToolRunLogic.icon(call.tool), size: hz(16))
                     .foregroundStyle(theme.colors.fgMuted)
                     .hzAuditTag("toolrun.icon")
                 title
                 statusMark
                 if let ms = call.durationMs {
                     Text(HzToolRunLogic.formatDuration(ms))
-                        .font(HzFontRegistry.font(postScriptName: HzDesktopTextStyle(T.Typography.sm).postScriptName,
-                                                  size: T.Typography.sm.size, features: ["tnum"]))
-                        .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                        .font(HzFontRegistry.font(postScriptName: HzDesktopTextStyle(hz.type.sm).postScriptName,
+                                                  size: hz.type.sm.size, features: ["tnum"]))
+                        .hzFont(HzDesktopTextStyle(hz.type.sm))
                         .foregroundStyle(theme.colors.fgSubtle)
                         .fixedSize()
                 }
@@ -180,13 +181,13 @@ public struct HzToolRun: View {
                     .rotationEffect(.degrees(isOpen ? 90 : 0))
                     .hzAuditTag("toolrun.chevron")
             }
-            .padding(.horizontal, T.Space.s10)
-            .frame(height: 36)
+            .padding(.horizontal, hz(T.Space.s10))
+            .frame(height: hz(36))
             .frame(maxWidth: .infinity)
             .hzKeycap(hovered: interaction.isHovered, down: interaction.isPressed,
-                      in: RoundedRectangle(cornerRadius: T.Radius.key))
-            .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: T.Radius.key))
-            .hzAuditTag("toolrun.row", radius: T.Radius.key)
+                      in: RoundedRectangle(cornerRadius: hz.radius.key))
+            .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: hz.radius.key))
+            .hzAuditTag("toolrun.row", radius: hz.radius.key)
         }
         .accessibilityLabel(HzToolRunLogic.spoken(call))
         .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
@@ -196,7 +197,7 @@ public struct HzToolRun: View {
     /// width (three times it), so the text shows its first third.
     @ViewBuilder private var title: some View {
         let text = Text(call.title ?? call.tool)
-            .hzFont(HzDesktopTextStyle(T.Typography.base))
+            .hzFont(HzDesktopTextStyle(hz.type.base))
             .lineLimit(1)
             .truncationMode(.tail)
         if call.status == .running {
@@ -207,7 +208,7 @@ public struct HzToolRun: View {
                 .init(color: c.fgMuted, location: 1),
             ], startPoint: .leading, endPoint: UnitPoint(x: 3, y: 0.5))
             .mask(alignment: .leading) { text }
-            .frame(maxWidth: .infinity, maxHeight: T.Typography.base.lineHeight)
+            .frame(maxWidth: .infinity, maxHeight: hz.type.base.lineHeight)
             .hzAuditTag("toolrun.title")
         } else {
             text.foregroundStyle(theme.colors.fg)
@@ -222,21 +223,21 @@ public struct HzToolRun: View {
         case .success: HzIconView(.check, size: 14).foregroundStyle(HzTone.success.foreground(theme.colors))
         case .error: HzIconView(.error, size: 14).foregroundStyle(HzTone.danger.foreground(theme.colors))
         case .denied: HzIconView(.ban, size: 14).foregroundStyle(HzTone.neutral.foreground(theme.colors))
-        case .pending: Circle().fill(theme.colors.fgSubtle).frame(width: 6, height: 6)
+        case .pending: Circle().fill(theme.colors.fgSubtle).frame(width: hz(6), height: hz(6))
         }
     }
 
     /// web: `flex-col gap-2.5 px-1 pb-1 pt-1`: Args, the error, Result (or "No details.").
     private var details: some View {
-        VStack(alignment: .leading, spacing: T.Space.s10) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s10)) {
             if !call.args.isEmpty {
-                VStack(alignment: .leading, spacing: T.Space.s4) {
+                VStack(alignment: .leading, spacing: hz(T.Space.s4)) {
                     heading("Args")
-                    Grid(alignment: .topLeading, horizontalSpacing: T.Space.s12, verticalSpacing: T.Space.s2) {
+                    Grid(alignment: .topLeading, horizontalSpacing: hz(T.Space.s12), verticalSpacing: hz(T.Space.s2)) {
                         ForEach(Array(call.args.enumerated()), id: \.offset) { _, arg in
                             GridRow {
-                                Text(arg.key).hzFont(Self.mono).foregroundStyle(theme.colors.fgMuted).fixedSize()
-                                Text(arg.value).hzFont(Self.mono).foregroundStyle(theme.colors.fg)
+                                Text(arg.key).hzFont(mono).foregroundStyle(theme.colors.fgMuted).fixedSize()
+                                Text(arg.value).hzFont(mono).foregroundStyle(theme.colors.fg)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
@@ -249,16 +250,16 @@ public struct HzToolRun: View {
             }
             if let error = call.error {
                 Text(error)
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm))
                     .foregroundStyle(theme.colors.dangerFg)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, T.Space.s12)
-                    .padding(.vertical, T.Space.s8)
+                    .padding(.horizontal, hz(T.Space.s12))
+                    .padding(.vertical, hz(T.Space.s8))
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(theme.colors.dangerTint, in: RoundedRectangle(cornerRadius: T.Radius.field))
+                    .background(theme.colors.dangerTint, in: RoundedRectangle(cornerRadius: hz.radius.field))
             }
             if let result = call.result, !result.isEmpty {
-                VStack(alignment: .leading, spacing: T.Space.s4) {
+                VStack(alignment: .leading, spacing: hz(T.Space.s4)) {
                     heading("Result")
                     HzCodeBlock(code: result, language: call.resultKind.language,
                                 variant: call.resultKind == .diff ? .diff : .code, maxHeight: 240, label: "Result")
@@ -267,15 +268,15 @@ public struct HzToolRun: View {
                 .accessibilityLabel("Output")
             }
             if call.args.isEmpty && call.error == nil && (call.result ?? "").isEmpty {
-                Text("No details.").hzFont(HzDesktopTextStyle(T.Typography.sm)).foregroundStyle(theme.colors.fgMuted)
+                Text("No details.").hzFont(HzDesktopTextStyle(hz.type.sm)).foregroundStyle(theme.colors.fgMuted)
             }
         }
-        .padding(T.Space.s4)
+        .padding(hz(T.Space.s4))
         .hzAuditTag("toolrun.details")
     }
 
     private func heading(_ text: String) -> some View {
-        Text(text).hzFont(Self.caps).foregroundStyle(theme.colors.fgSubtle).accessibilityAddTraits(.isHeader)
+        Text(text).hzFont(caps).foregroundStyle(theme.colors.fgSubtle).accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -283,6 +284,7 @@ public struct HzToolRun: View {
 /// open), "N in progress" and "N failed" badges beside it, opening to the `HzToolRun` rows 6 apart. Opens by default
 /// while a call is in flight.
 public struct HzToolRunGroup: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let calls: [HzToolRunData]
     let externalOpen: Binding<Bool>?
     let onOpenChange: ((Bool) -> Void)?
@@ -312,23 +314,23 @@ public struct HzToolRunGroup: View {
 
     public var body: some View {
         let active = HzToolRunLogic.activeCount(calls), failed = HzToolRunLogic.failedCount(calls)
-        VStack(alignment: .leading, spacing: T.Space.s6) {
-            HStack(spacing: T.Space.s6) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s6)) {
+            HStack(spacing: hz(T.Space.s6)) {
                 HzPressable(action: toggle) { interaction in
-                    HStack(spacing: T.Space.s6) {
+                    HStack(spacing: hz(T.Space.s6)) {
                         HzIconView(.tool, size: 14).foregroundStyle(theme.colors.fgMuted)
                             .hzAuditTag("toolgroup.icon")
                         Text(HzToolRunLogic.groupLabel(calls))
-                            .hzFont(HzDesktopTextStyle(T.Typography.sm, weight: T.Typography.Weight.medium))
+                            .hzFont(HzDesktopTextStyle(hz.type.sm, weight: T.Typography.Weight.medium))
                             .foregroundStyle(theme.colors.fg)
                             .fixedSize()
                         HzIconView(.chevronRight, size: 14).foregroundStyle(theme.colors.fgSubtle)
                             .rotationEffect(.degrees(isOpen ? 90 : 0))
                             .hzAuditTag("toolgroup.chevron")
                     }
-                    .padding(.leading, T.Space.s10)
-                    .padding(.trailing, T.Space.s8)
-                    .frame(height: 28)
+                    .padding(.leading, hz(T.Space.s10))
+                    .padding(.trailing, hz(T.Space.s8))
+                    .frame(height: hz(28))
                     .hzKeycap(hovered: interaction.isHovered, down: interaction.isPressed, in: Capsule())
                     .hzFocusRing(interaction.isFocused, in: Capsule())
                     .hzAuditTag("toolgroup.trigger", radius: 14)
@@ -340,10 +342,10 @@ public struct HzToolRunGroup: View {
                 if failed > 0 { HzBadge("\(failed) failed", tone: .danger, size: .sm) }
             }
             if isOpen {
-                VStack(alignment: .leading, spacing: T.Space.s6) {
+                VStack(alignment: .leading, spacing: hz(T.Space.s6)) {
                     ForEach(calls) { HzToolRun($0) }
                 }
-                .padding(.top, T.Space.s2)
+                .padding(.top, hz(T.Space.s2))
                 .transition(.opacity)
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Tool calls")

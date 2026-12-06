@@ -100,7 +100,7 @@ fun HzModelList(models: List<HzModelOption>, current: String, onChoose: (String)
     var active by remember(models, current) { mutableStateOf(maxOf(0, models.indexOfFirst { it.id == current })) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.key)
+    val shape = RoundedCornerShape(HzTheme.radius.key)
     Column(
         modifier
             .testTag(HzModelPickerTags.List)

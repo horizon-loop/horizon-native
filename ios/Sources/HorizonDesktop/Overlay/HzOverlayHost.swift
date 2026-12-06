@@ -102,15 +102,31 @@ extension View {
 
     /// Shows `content` in the nearest `hzOverlayHost()` while `isPresented`, placed against this view's bounds.
     /// `order` stacks entries of one host (higher on top; dialogs use 100, tooltips 200). Dismissal (outside click
-    /// for `.dismissOnOutsideClick`, the scrim for dismissible `.scrim`) sets `isPresented` to false.
+    /// for `.dismissOnOutsideClick`, the scrim for dismissible `.scrim`) sets `isPresented` to false. The content
+    /// keeps this view's UI scale (`hzDesktopScale`), wherever the host is.
     public func hzOverlay<Content: View>(id: String, isPresented: Binding<Bool>, placement: HzOverlayPlacement,
                                          modality: HzOverlayModality = .dismissOnOutsideClick, order: Int = 0,
                                          @ViewBuilder content: @escaping () -> Content) -> some View {
-        anchorPreference(key: HzOverlayKey.self, value: .bounds) { anchor in
+        modifier(HzOverlayPublisher(id: id, isPresented: isPresented, placement: placement, modality: modality,
+                                    order: order, overlay: content))
+    }
+}
+
+private struct HzOverlayPublisher<Overlay: View>: ViewModifier {
+    let id: String
+    let isPresented: Binding<Bool>
+    let placement: HzOverlayPlacement
+    let modality: HzOverlayModality
+    let order: Int
+    let overlay: () -> Overlay
+    @Environment(\.hzDesktopScale) private var scale
+
+    func body(content: Content) -> some View {
+        content.anchorPreference(key: HzOverlayKey.self, value: .bounds) { anchor in
             guard isPresented.wrappedValue else { return [] }
             return [HzOverlayEntry(id: id, anchor: anchor, placement: placement, modality: modality,
-                                   dismiss: { isPresented.wrappedValue = false }, content: AnyView(content()),
-                                   order: order)]
+                                   dismiss: { isPresented.wrappedValue = false },
+                                   content: AnyView(overlay().hzDesktopScale(scale)), order: order)]
         }
     }
 }

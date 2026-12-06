@@ -49,12 +49,12 @@ fun HzSegmented(
     modifier: Modifier = Modifier,
     textStyle: TextStyle = HzType.chip,
 ) {
-    val pad = HzTokens.Size.segmentedPadding
-    val gap = HzTokens.Size.segmentedGap
+    val pad = HzTheme.size.segmentedPadding
+    val gap = HzTheme.size.segmentedGap
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
-            .height(HzTokens.Size.segmented)
+            .height(HzTheme.size.segmented)
             .testTag(HzTags.Tray)
             .hzDepth(HzTheme.depths.sunken, CircleShape)
             .padding(pad),
@@ -103,7 +103,7 @@ fun HzChip(
 ) {
     Row(
         modifier = modifier
-            .height(HzTokens.Size.chip)
+            .height(HzTheme.size.chip)
             .hzSelectable(selected, CircleShape, Role.Checkbox, onClick)
             .then(
                 if (selected) Modifier.hzDepth(HzTheme.depths.raised, CircleShape)
@@ -133,13 +133,13 @@ fun HzTag(text: String, modifier: Modifier = Modifier, tone: HzTone = HzTone.Neu
     }
     Row(
         modifier = modifier
-            .height(HzTokens.Size.tag)
+            .height(HzTheme.size.tag)
             .background(bg, CircleShape)
             .padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (dot) Box(Modifier.size(HzTokens.Size.dot).background(fg, CircleShape))
+        if (dot) Box(Modifier.size(HzTheme.size.dot).background(fg, CircleShape))
         HzText(text, Modifier.testTag(HzTags.Label), style = HzType.caption, color = fg, maxLines = 1)
     }
 }
@@ -151,14 +151,14 @@ fun HzTag(text: String, modifier: Modifier = Modifier, tone: HzTone = HzTone.Neu
  */
 @Composable
 fun HzSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier) {
-    val track = RoundedCornerShape(HzTokens.Radius.switchTrack)
-    val knob = RoundedCornerShape(HzTokens.Radius.switchKnob)
+    val track = RoundedCornerShape(HzTheme.radius.switchTrack)
+    val knob = RoundedCornerShape(HzTheme.radius.switchKnob)
     val depths = HzTheme.depths
-    val travel = HzTokens.Size.switchWidth - HzTokens.Size.switchPadding * 2 - HzTokens.Size.switchKnobWidth
+    val travel = HzTheme.size.switchWidth - HzTheme.size.switchPadding * 2 - HzTheme.size.switchKnobWidth
     val x by animateDpAsState(if (checked) travel else 0.dp, tween(HzTokens.Motion.baseMs), label = "knob")
     Box(
         modifier
-            .size(HzTokens.Size.switchWidth, HzTokens.Size.switchHeight)
+            .size(HzTheme.size.switchWidth, HzTheme.size.switchHeight)
             .then(
                 if (onCheckedChange != null) {
                     Modifier.hzToggleable(checked, track) { hzSelectionHaptic(); onCheckedChange(it) }
@@ -168,12 +168,12 @@ fun HzSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: 
             )
             .testTag(HzTags.Tray)
             .hzDepth(if (checked) depths.accent else depths.sunken, track)
-            .padding(HzTokens.Size.switchPadding),
+            .padding(HzTheme.size.switchPadding),
     ) {
         Box(
             Modifier
                 .offset { IntOffset(x.roundToPx(), 0) }
-                .size(HzTokens.Size.switchKnobWidth, HzTokens.Size.switchKnob)
+                .size(HzTheme.size.switchKnobWidth, HzTheme.size.switchKnob)
                 .testTag(HzTags.Key)
                 .hzDepth(depths.raised.copy(fill = listOf(HzTheme.colors.knob), stops = listOf(0f)), knob)
                 .hzSwitchGrip(),
@@ -194,24 +194,24 @@ fun HzField(
     textStyle: TextStyle = HzType.body,
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
 ) {
-    val shape = if (pill) CircleShape else RoundedCornerShape(HzTokens.Radius.field)
+    val shape = if (pill) CircleShape else RoundedCornerShape(HzTheme.radius.field)
     val colors = HzTheme.colors
     BasicTextField(
         state = state,
         modifier = modifier
-            .height(if (pill) HzTokens.Size.fieldPill else HzTokens.Size.field)
+            .height(if (pill) HzTheme.size.fieldPill else HzTheme.size.field)
             .hzDepth(HzTheme.depths.sunken, shape),
         lineLimits = lineLimits,
         textStyle = textStyle.merge(color = colors.fg),
         cursorBrush = SolidColor(colors.accent),
         decorator = { inner ->
             Row(
-                Modifier.fillMaxSize().padding(horizontal = HzTokens.Space.lg),
+                Modifier.fillMaxSize().padding(horizontal = HzTheme.space.lg),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 CompositionLocalProvider(LocalHzContentColor provides colors.muted) {
-                    if (leadingIcon != null) HzIcon(leadingIcon, size = HzTokens.Size.iconSmall)
+                    if (leadingIcon != null) HzIcon(leadingIcon, size = HzTheme.size.iconSmall)
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         if (state.text.isEmpty()) HzText(placeholder, style = textStyle, maxLines = 1)
                         inner()

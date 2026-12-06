@@ -1,12 +1,16 @@
 package com.horizonloop.desktop.gallery
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.horizonloop.core.HzScale
 import com.horizonloop.desktop.HzTheme
 import org.jetbrains.skia.EncodedImageFormat
 import org.junit.Assert.assertEquals
@@ -53,6 +57,32 @@ class GalleryShotsTest {
                     HzTheme(dark = dark, reducedMotion = true) {
                         CompositionLocalProvider(LocalStoryShot provides true) {
                             Box(Modifier.fillMaxSize()) { story.content() }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * `scale-<scale>-<theme>.png`: an open dropdown menu, the button sizes and a tree, each in its story's box (window
+     * dp), drawn at every [HzScale]. The regular row matches the story shots pixel for pixel.
+     */
+    @Test fun rendersMenuButtonsAndTreeAtEveryScale() {
+        if (!wanted("scale-")) return
+        val stories = listOf("dropdown-menu", "button-sizes", "tree").map { id -> allStories.first { it.id == id } }
+        for (scale in HzScale.entries) {
+            for (dark in listOf(false, true)) {
+                shoot("scale-${scale.name.lowercase()}-${theme(dark)}", stories.sumOf { it.width }, stories.maxOf { it.height }) {
+                    Row {
+                        for (story in stories) {
+                            Box(Modifier.size(story.width.dp, story.height.dp)) {
+                                HzTheme(dark = dark, reducedMotion = true, scale = scale) {
+                                    CompositionLocalProvider(LocalStoryShot provides true) {
+                                        Box(Modifier.fillMaxSize()) { story.content() }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

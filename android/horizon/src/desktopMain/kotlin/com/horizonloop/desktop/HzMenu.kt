@@ -353,10 +353,10 @@ private fun HzMenuPanel(items: List<HzMenuItem>, level: HzMenuLevel, controller:
     Box(
         modifier
             .testTag(HzTags.Tray)
-            .hzDepth(HzTheme.shadows.tray, RoundedCornerShape(HzDesktopTokens.Radius.tray), HzTheme.gradients.tray)
+            .hzDepth(HzTheme.shadows.tray, RoundedCornerShape(HzTheme.radius.tray), HzTheme.gradients.tray)
             .onPointerEvent(PointerEventType.Exit) { controller.leave(level) }
             .widthIn(min = 240.dp)
-            .padding(8.dp),
+            .padding(HzTheme.trayPad),
         // The column of rows takes the panel's minimum width (240 less padding) or its widest row.
         propagateMinConstraints = true,
     ) {
@@ -428,7 +428,7 @@ private fun GlideHighlight(level: HzMenuLevel, modifier: Modifier) {
                 .offset { IntOffset(0, top.value.roundToInt()) }
                 .fillMaxWidth()
                 .height(rowHeight)
-                .hzDepth(HzTheme.shadows.key, RoundedCornerShape(HzDesktopTokens.Radius.key), HzTheme.gradients.key),
+                .hzDepth(HzTheme.shadows.key, RoundedCornerShape(HzTheme.radius.key), HzTheme.gradients.key),
         )
     }
 }

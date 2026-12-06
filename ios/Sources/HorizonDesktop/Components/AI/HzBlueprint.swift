@@ -35,6 +35,7 @@ struct HzBlueprintKindLook {
 ///
 /// `flow`, `step` and `level` are controlled when bound.
 public struct HzBlueprint: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let diagram: HzBlueprintDiagram
     let externalFlow: Binding<String>?
     let externalStep: Binding<Int>?
@@ -145,7 +146,7 @@ public struct HzBlueprint: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .clipShape(RoundedRectangle(cornerRadius: isFullscreen ? 0 : T.Radius.card))
+        .clipShape(RoundedRectangle(cornerRadius: isFullscreen ? 0 : hz.radius.card))
         .hzAgentCard()
         .modifier(HzMeasuredWidth(width: $width))
         .overlayPreferenceValue(HzBlueprintZoomKey.self) { anchor in
@@ -157,7 +158,7 @@ public struct HzBlueprint: View {
                     let zoom = touched?.zoom ?? HzBlueprintLogic.fit(layout, viewport: CGSize(
                         width: proxy.size.width, height: isFullscreen ? viewport.height : canvasHeight)).zoom
                     Text(HzBlueprintLogic.percent(zoom))
-                        .hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono))
+                        .hzFont(HzDesktopTextStyle(hz.type.xs, family: .mono))
                         .foregroundStyle(theme.colors.fgMuted)
                         .fixedSize()
                         .frame(width: rect.width, height: rect.height)
@@ -170,7 +171,7 @@ public struct HzBlueprint: View {
             HzBlueprint(diagram, flow: flowBinding, defaultFlow: nil, step: stepBinding, defaultStep: 0,
                         level: levelBinding, defaultLevel: "", height: nil, onNodeClick: onNodeClick,
                         isFullscreen: true)
-                .frame(minWidth: 960, idealWidth: 1200, minHeight: 640, idealHeight: 800)
+                .frame(minWidth: hz(960), idealWidth: hz(1200), minHeight: hz(640), idealHeight: hz(800))
                 .hzDesktopTheme(theme)
         }
         .accessibilityElement(children: .contain)
@@ -180,12 +181,12 @@ public struct HzBlueprint: View {
     // MARK: Header
 
     private func wideHeader(flow: HzBlueprintFlow?) -> some View {
-        HStack(spacing: T.Space.s10) {
+        HStack(spacing: hz(T.Space.s10)) {
             VStack(alignment: .leading, spacing: 0) {
                 title
                 if level.isEmpty {
                     Text(verbatim: HzBlueprintLogic.summary(groups: diagram.groups.count, nodes: diagram.nodes.count))
-                        .hzFont(HzDesktopTextStyle(T.Typography.xs)).foregroundStyle(theme.colors.fgMuted)
+                        .hzFont(HzDesktopTextStyle(hz.type.xs)).foregroundStyle(theme.colors.fgMuted)
                         .lineLimit(1).truncationMode(.tail)
                 } else {
                     breadcrumb
@@ -193,7 +194,7 @@ public struct HzBlueprint: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let flow { flowMenu(flow) }
-            HStack(spacing: T.Space.s2) {
+            HStack(spacing: hz(T.Space.s2)) {
                 hzRoundButton(.minus, label: "Zoom out", variant: .ghost,
                               isEnabled: (touched?.zoom ?? 1) > HzBlueprintLogic.minZoom) {
                     zoom(by: 1 / HzBlueprintLogic.zoomStep)
@@ -205,36 +206,36 @@ public struct HzBlueprint: View {
                 }
                 hzRoundButton(.scan, label: "Fit to view", variant: .ghost) { touched = nil }
             }
-            .padding(.horizontal, T.Space.s2)
+            .padding(.horizontal, hz(T.Space.s2))
             .frame(height: T.Size.controlSm)
             .hzWell(in: Capsule())
             fullscreenButton
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, T.Space.s12)
+        .padding(.horizontal, hz(14))
+        .padding(.vertical, hz(T.Space.s12))
     }
 
     private func narrowHeader(flow: HzBlueprintFlow?) -> some View {
-        VStack(alignment: .leading, spacing: T.Space.s8) {
-            HStack(spacing: T.Space.s8) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s8)) {
+            HStack(spacing: hz(T.Space.s8)) {
                 title.frame(maxWidth: .infinity, alignment: .leading)
                 fullscreenButton
             }
             if !level.isEmpty || flow != nil {
-                HStack(spacing: T.Space.s8) {
+                HStack(spacing: hz(T.Space.s8)) {
                     if !level.isEmpty { breadcrumb }
                     Spacer(minLength: 0)
                     if let flow { flowMenu(flow) }
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, T.Space.s12)
+        .padding(.horizontal, hz(14))
+        .padding(.vertical, hz(T.Space.s12))
     }
 
     private var title: some View {
         Text(verbatim: diagram.title ?? "")
-            .hzFont(HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.semibold))
+            .hzFont(HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.semibold))
             .foregroundStyle(theme.colors.fg)
             .lineLimit(1).truncationMode(.tail)
             .accessibilityAddTraits(.isHeader)
@@ -242,16 +243,16 @@ public struct HzBlueprint: View {
 
     /// Where the header's zoom percent goes (drawn by the card's preference overlay).
     private var percentSlot: some View {
-        Color.clear.frame(minWidth: 32, maxHeight: .infinity).fixedSize(horizontal: true, vertical: false)
+        Color.clear.frame(minWidth: hz(32), maxHeight: .infinity).fixedSize(horizontal: true, vertical: false)
             .anchorPreference(key: HzBlueprintZoomKey.self, value: .bounds) { $0 }
     }
 
     private var breadcrumb: some View {
         let crumbs = HzBlueprintLogic.crumbs(level, in: diagram.groups)
-        let style = HzDesktopTextStyle(T.Typography.sm)
-        return HStack(spacing: 5) {
-            HzRoundIconButton(icon: .chevronLeft, label: "Up one level", size: 20, action: up)
-                .padding(.leading, -T.Space.s4)
+        let style = HzDesktopTextStyle(hz.type.sm)
+        return HStack(spacing: hz(5)) {
+            HzRoundIconButton(icon: .chevronLeft, label: "Up one level", size: hz(20), action: up)
+                .padding(.leading, -hz(T.Space.s4))
             crumbButton("Overview") { setLevel("") }
             ForEach(Array(crumbs.enumerated()), id: \.element.id) { index, group in
                 Text("/").hzFont(style).foregroundStyle(theme.colors.fgSubtle).accessibilityHidden(true)
@@ -270,10 +271,10 @@ public struct HzBlueprint: View {
 
     private func crumbButton(_ label: String, action: @escaping () -> Void) -> some View {
         HzPressable(action: action) { interaction in
-            Text(verbatim: label).hzFont(HzDesktopTextStyle(T.Typography.sm))
+            Text(verbatim: label).hzFont(HzDesktopTextStyle(hz.type.sm))
                 .foregroundStyle(interaction.isHovered ? theme.colors.fg : theme.colors.fgMuted)
                 .lineLimit(1)
-                .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: hz.radius.chip))
         }
         .accessibilityLabel(label)
     }
@@ -286,7 +287,7 @@ public struct HzBlueprint: View {
         return HzButton(flow.label, variant: .secondary, size: .sm, leading: .play, trailing: .chevronDown) {
             flowMenuOpen.toggle()
         }
-        .frame(maxWidth: 224)
+        .frame(maxWidth: hz(224))
         .fixedSize()
         .hzDropdownMenu(isPresented: $flowMenuOpen,
                         items: [HzMenuItem(id: "flows", label: "Flows",
@@ -326,13 +327,13 @@ public struct HzBlueprint: View {
                                                       y: size.height / 2 - y * view.zoom)
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                        .padding(.trailing, T.Space.s12)
-                        .padding(.bottom, T.Space.s10)
+                        .padding(.trailing, hz(T.Space.s12))
+                        .padding(.bottom, hz(T.Space.s10))
                     }
                 } else {
                     zoomPill
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                        .padding(T.Space.s10)
+                        .padding(hz(T.Space.s10))
                 }
             }
             .onChange(of: size, initial: true) { _, new in viewport = new }
@@ -410,7 +411,7 @@ public struct HzBlueprint: View {
 
     private func legend(_ layout: HzBlueprintLayout, flows: Bool) -> some View {
         let kinds = Set(layout.edges.map(\.kind))
-        return HStack(spacing: T.Space.s12) {
+        return HStack(spacing: hz(T.Space.s12)) {
             if kinds.contains(.data) { legendItem("data", dash: [], color: theme.colors.lineStrong, width: 1.5) }
             if kinds.contains(.async) { legendItem("async", dash: [3, 3], color: theme.colors.lineStrong, width: 1.5) }
             if kinds.contains(.dependency) {
@@ -418,35 +419,35 @@ public struct HzBlueprint: View {
             }
             if flows { legendItem("flow", dash: [], color: theme.colors.accent, width: 2) }
         }
-        .hzFont(HzDesktopTextStyle(T.Typography.xs))
+        .hzFont(HzDesktopTextStyle(hz.type.xs))
         .foregroundStyle(theme.colors.fgMuted)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-        .padding(.leading, 14)
-        .padding(.bottom, T.Space.s10)
+        .padding(.leading, hz(14))
+        .padding(.bottom, hz(T.Space.s10))
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
     private func legendItem(_ label: String, dash: [CGFloat], color: Color, width: CGFloat) -> some View {
-        HStack(spacing: 5) {
+        HStack(spacing: hz(5)) {
             Path { path in
                 path.move(to: CGPoint(x: 0, y: width / 2))
                 path.addLine(to: CGPoint(x: 18, y: width / 2))
             }
             .stroke(color, style: StrokeStyle(lineWidth: width, dash: dash))
-            .frame(width: 18, height: width)
+            .frame(width: hz(18), height: width)
             Text(label)
         }
     }
 
     private var zoomPill: some View {
-        HStack(spacing: T.Space.s6) {
-            percentSlot.frame(height: 26)
-            HzRoundIconButton(icon: .scan, label: "Fit to view", size: 22) { touched = nil }
+        HStack(spacing: hz(T.Space.s6)) {
+            percentSlot.frame(height: hz(26))
+            HzRoundIconButton(icon: .scan, label: "Fit to view", size: hz(22)) { touched = nil }
         }
-        .padding(.leading, T.Space.s8)
-        .padding(.trailing, T.Space.s2)
-        .frame(height: 26)
+        .padding(.leading, hz(T.Space.s8))
+        .padding(.trailing, hz(T.Space.s2))
+        .frame(height: hz(26))
         .hzBoxShadow([theme.ring(theme.colors.line)] + theme.shadows.elevation1, fill: .color(theme.colors.surface),
                      in: Capsule())
     }
@@ -497,12 +498,12 @@ public struct HzBlueprint: View {
     // MARK: Step bar
 
     private func dots(_ count: Int, index: Int) -> some View {
-        HStack(spacing: T.Space.s4) {
+        HStack(spacing: hz(T.Space.s4)) {
             ForEach(0..<count, id: \.self) { i in
                 Capsule()
                     .fill(i < index ? theme.colors.accent.opacity(0.5) : i == index ? theme.colors.accent
                         : theme.colors.lineStrong)
-                    .frame(width: i == index ? 16 : 6, height: 6)
+                    .frame(width: i == index ? 16 : 6, height: hz(6))
             }
         }
         .accessibilityHidden(true)
@@ -510,23 +511,23 @@ public struct HzBlueprint: View {
 
     private func stepCount(_ index: Int, of count: Int) -> some View {
         Text("Step \(index + 1) of \(count)")
-            .hzFont(HzDesktopTextStyle(T.Typography.xs, weight: T.Typography.Weight.semibold))
+            .hzFont(HzDesktopTextStyle(hz.type.xs, weight: T.Typography.Weight.semibold))
             .foregroundStyle(theme.colors.accentFg).fixedSize()
     }
 
     @ViewBuilder private func stepChip(_ current: HzBlueprintStep) -> some View {
         if let chip = HzBlueprintLogic.chip(diagram.edges, step: current) {
             Text(verbatim: chip)
-                .hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono, weight: T.Typography.Weight.medium))
+                .hzFont(HzDesktopTextStyle(hz.type.xs, family: .mono, weight: T.Typography.Weight.medium))
                 .foregroundStyle(theme.colors.accentFg).fixedSize()
-                .padding(.horizontal, 7)
-                .frame(height: 18)
+                .padding(.horizontal, hz(7))
+                .frame(height: hz(18))
                 .background(Capsule().fill(theme.colors.accentTint))
         }
     }
 
     private func wideSteps(_ steps: [HzBlueprintStep], index: Int, current: HzBlueprintStep) -> some View {
-        HStack(spacing: T.Space.s10) {
+        HStack(spacing: hz(T.Space.s10)) {
             hzRoundButton(.chevronLeft, label: "Previous step", variant: .secondary, isEnabled: index > 0) {
                 go(index - 1, steps: steps)
             }
@@ -535,27 +536,27 @@ public struct HzBlueprint: View {
             }
             dots(steps.count, index: index)
             stepCount(index, of: steps.count)
-            Text(verbatim: current.text).hzFont(HzDesktopTextStyle(T.Typography.sm))
+            Text(verbatim: current.text).hzFont(HzDesktopTextStyle(hz.type.sm))
                 .foregroundStyle(theme.colors.fg)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.updatesFrequently)
             stepChip(current)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, T.Space.s10)
+        .padding(.horizontal, hz(14))
+        .padding(.vertical, hz(T.Space.s10))
         .hzHairlineTop()
     }
 
     private func narrowSteps(_ steps: [HzBlueprintStep], index: Int, current: HzBlueprintStep) -> some View {
-        VStack(alignment: .leading, spacing: T.Space.s8) {
-            HStack(spacing: T.Space.s8) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s8)) {
+            HStack(spacing: hz(T.Space.s8)) {
                 dots(steps.count, index: index)
                 stepCount(index, of: steps.count)
                 Spacer(minLength: 0)
                 stepChip(current)
             }
-            HzWrappedText(current.text, style: HzDesktopTextStyle(T.Typography.sm)).foregroundStyle(theme.colors.fg)
-            HStack(spacing: T.Space.s8) {
+            HzWrappedText(current.text, style: HzDesktopTextStyle(hz.type.sm)).foregroundStyle(theme.colors.fg)
+            HStack(spacing: hz(T.Space.s8)) {
                 HzButton("Back", variant: .secondary, size: .lg, fullWidth: true, leading: .chevronLeft) {
                     go(index - 1, steps: steps)
                 }
@@ -566,9 +567,9 @@ public struct HzBlueprint: View {
                 .disabled(index >= steps.count - 1)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.top, T.Space.s12)
-        .padding(.bottom, 14)
+        .padding(.horizontal, hz(14))
+        .padding(.top, hz(T.Space.s12))
+        .padding(.bottom, hz(14))
     }
 }
 
@@ -613,6 +614,7 @@ enum HzBlueprintFocus {
 /// dashed line-strong, surface at 45%), its caps label 12 from the left (narrow: right) and 9 from the top. A double
 /// click or the label opens it.
 private struct HzBlueprintGroupWell: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let group: HzBlueprintLayout.LaidGroup
     let narrow: Bool
     let focused: Bool
@@ -621,7 +623,7 @@ private struct HzBlueprintGroupWell: View {
 
     var body: some View {
         let top = group.depth <= 1
-        let shape = RoundedRectangle(cornerRadius: top ? T.Radius.tray : T.Radius.card)
+        let shape = RoundedRectangle(cornerRadius: top ? hz.radius.tray : hz.radius.card)
         ZStack(alignment: narrow ? .topTrailing : .topLeading) {
             if top {
                 Color.clear.hzWell(in: shape)
@@ -630,7 +632,7 @@ private struct HzBlueprintGroupWell: View {
                 shape.inset(by: 0.5).stroke(theme.colors.lineStrong, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
             }
             HzPressable(focusable: false, action: open) { _ in
-                HStack(spacing: T.Space.s6) {
+                HStack(spacing: hz(T.Space.s6)) {
                     Text(verbatim: group.group.label)
                     Text("\(group.count)").fontWeight(.regular).opacity(0.7)
                 }
@@ -638,11 +640,11 @@ private struct HzBlueprintGroupWell: View {
                                            tracking: 0.1, uppercase: true))
                 .foregroundStyle(theme.colors.fgSubtle)
                 .fixedSize()
-                .hzFocusRing(focused, in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                .hzFocusRing(focused, in: RoundedRectangle(cornerRadius: hz.radius.chip))
             }
             .accessibilityLabel("Open \(group.group.label), \(HzBlueprintLogic.nodes(group.nodes))")
-            .padding(.top, 9)
-            .padding(.horizontal, T.Space.s12)
+            .padding(.top, hz(9))
+            .padding(.horizontal, hz(T.Space.s12))
         }
         .frame(width: group.box.width, height: group.box.height)
         .contentShape(shape)
@@ -652,6 +654,7 @@ private struct HzBlueprintGroupWell: View {
 
 /// A closed group on the narrow overview: a node-sized well card with the label, "N nodes" and a chevron.
 private struct HzBlueprintGroupCard: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let group: HzBlueprintLayout.LaidGroup
     let lit: Bool
     let focused: Bool
@@ -659,20 +662,20 @@ private struct HzBlueprintGroupCard: View {
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.card)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card)
         HzPressable(focusable: false, action: open) { interaction in
-            HStack(spacing: 9) {
+            HStack(spacing: hz(9)) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: group.group.label)
-                        .hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
+                        .hzFont(HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.medium))
                         .foregroundStyle(theme.colors.fg).lineLimit(1)
-                    Text(HzBlueprintLogic.nodes(group.nodes)).hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono))
+                    Text(HzBlueprintLogic.nodes(group.nodes)).hzFont(HzDesktopTextStyle(hz.type.xs, family: .mono))
                         .foregroundStyle(theme.colors.fgMuted).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 HzIconView(.chevronRight, size: 14).foregroundStyle(theme.colors.fgSubtle)
             }
-            .padding(.horizontal, T.Space.s10)
+            .padding(.horizontal, hz(T.Space.s10))
             .frame(width: group.box.width, height: group.box.height)
             .hzBoxShadow(lit ? HzBlueprintNodeView.currentShadows(theme) : theme.shadows.well,
                          fill: .color(interaction.isHovered ? theme.colors.hover : theme.colors.well), in: shape)
@@ -687,6 +690,7 @@ private struct HzBlueprintGroupCard: View {
 /// glyph), the label (base medium) over the detail (mono xs muted). The current step's nodes: a 2px accent ring, a
 /// 6px accent halo at 18% and elevation 2.
 struct HzBlueprintNodeView: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let laid: HzBlueprintLayout.LaidNode
     let lit: Bool
     let focused: Bool
@@ -701,25 +705,25 @@ struct HzBlueprintNodeView: View {
     var body: some View {
         let node = laid.node
         let look = HzBlueprintKindLook(node.kind, theme.colors)
-        let shape = RoundedRectangle(cornerRadius: T.Radius.card)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card)
         let external = node.kind == .external
         HzPressable(focusable: false, action: click) { interaction in
-            HStack(spacing: 9) {
+            HStack(spacing: hz(9)) {
                 HzIconView(look.icon, size: 16).foregroundStyle(look.glyph)
-                    .frame(width: 28, height: 28)
-                    .background(RoundedRectangle(cornerRadius: T.Radius.key).fill(look.fill))
+                    .frame(width: hz(28), height: hz(28))
+                    .background(RoundedRectangle(cornerRadius: hz.radius.key).fill(look.fill))
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: node.label)
-                        .hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
+                        .hzFont(HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.medium))
                         .foregroundStyle(theme.colors.fg).lineLimit(1).truncationMode(.tail)
                     if let detail = node.detail {
-                        Text(verbatim: detail).hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono))
+                        Text(verbatim: detail).hzFont(HzDesktopTextStyle(hz.type.xs, family: .mono))
                             .foregroundStyle(theme.colors.fgMuted).lineLimit(1).truncationMode(.tail)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, T.Space.s10)
+            .padding(.horizontal, hz(T.Space.s10))
             .frame(width: laid.box.width, height: laid.box.height)
             .hzBoxShadow(lit ? Self.currentShadows(theme)
                 : external ? [] : [theme.ring(theme.colors.line)]
@@ -740,13 +744,14 @@ struct HzBlueprintNodeView: View {
 /// A port for an edge that leaves the open level: a capsule (dashed line-strong border, surface, 10 sideways, xs
 /// muted), "from X" after a 12 corner arrow, "to Y".
 private struct HzBlueprintPortView: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let port: HzBlueprintLayout.LaidPort
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        HStack(spacing: T.Space.s4) {
+        HStack(spacing: hz(T.Space.s4)) {
             if port.direction == .in { HzIconView(.cornerDownRight, size: 12) }
-            Text(verbatim: port.label).hzFont(HzDesktopTextStyle(T.Typography.xs)).fixedSize()
+            Text(verbatim: port.label).hzFont(HzDesktopTextStyle(hz.type.xs)).fixedSize()
         }
         .foregroundStyle(theme.colors.fgMuted)
         .frame(width: port.box.width, height: port.box.height)
@@ -817,6 +822,7 @@ private struct HzBlueprintEdgeView: View {
 /// An edge's label chip: 18 high, 6 sideways, chip radius, xs, a 1px ring. Off: surface, muted, line; in a flow:
 /// accent text and an accent ring at 35% (current on the accent tint, next at 75% opacity).
 private struct HzBlueprintChip: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let text: String
     let state: HzBlueprintEdgeState
     @Environment(\.hzDesktopTheme) private var theme
@@ -828,11 +834,11 @@ private struct HzBlueprintChip: View {
             .hzFont(HzDesktopTextStyle(family: .sans, size: 11, lineHeight: 18))
             .foregroundStyle(off ? c.fgMuted : c.accentFg)
             .fixedSize()
-            .padding(.horizontal, T.Space.s6)
-            .frame(height: 18)
+            .padding(.horizontal, hz(T.Space.s6))
+            .frame(height: hz(18))
             .hzBoxShadow([theme.ring(off ? c.line : c.accent.opacity(0.35))],
                          fill: .color(state == .current ? c.accentTint : c.surface),
-                         in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                         in: RoundedRectangle(cornerRadius: hz.radius.chip))
             .opacity(state == .next ? 0.75 : 1)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -842,6 +848,7 @@ private struct HzBlueprintChip: View {
 /// The minimap (web `Minimap`): 104 × 60, control radius, surface at 85%, elevation 1 and a line ring; the level's
 /// top items as line-strong blocks at 70% and the visible area as a 1.5 accent frame. A click moves the view there.
 private struct HzBlueprintMinimap: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let layout: HzBlueprintLayout
     let view: HzBlueprintView
     let viewport: CGSize
@@ -860,7 +867,7 @@ private struct HzBlueprintMinimap: View {
                     .frame(width: max(2, box.width * s), height: max(2, box.height * s))
                     .offset(x: ox + box.minX * s, y: oy + box.minY * s)
             }
-            RoundedRectangle(cornerRadius: T.Radius.chip)
+            RoundedRectangle(cornerRadius: hz.radius.chip)
                 .inset(by: 0.75)
                 .stroke(theme.colors.accent, lineWidth: 1.5)
                 .frame(width: max(6, vw * s) + 2, height: max(6, vh * s) + 2)
@@ -868,7 +875,7 @@ private struct HzBlueprintMinimap: View {
         }
         .frame(width: w, height: h, alignment: .topLeading)
         .hzBoxShadow([theme.ring(theme.colors.line)] + theme.shadows.elevation1,
-                     fill: .color(theme.colors.surface.opacity(0.85)), in: RoundedRectangle(cornerRadius: T.Radius.control))
+                     fill: .color(theme.colors.surface.opacity(0.85)), in: RoundedRectangle(cornerRadius: hz.radius.control))
         .contentShape(Rectangle())
         .onTapGesture { point in jump((point.x - ox) / s, (point.y - oy) / s) }
         .accessibilityHidden(true)

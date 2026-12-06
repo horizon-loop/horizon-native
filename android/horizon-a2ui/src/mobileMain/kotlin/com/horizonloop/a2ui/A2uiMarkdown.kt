@@ -159,7 +159,7 @@ internal object A2uiMarkdown {
 @Composable
 internal fun MarkdownBlocks(text: String, modifier: Modifier = Modifier) {
     val colors = HzTheme.colors
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
         for (block in A2uiMarkdown.blocks(text)) {
             when (block) {
                 is A2uiMarkdown.Block.Heading -> MarkdownHeading(block.level, block.text)
@@ -190,7 +190,7 @@ internal fun MarkdownHeading(level: Int, text: String, modifier: Modifier = Modi
 @Composable
 private fun MarkdownItem(marker: String, text: String) {
     val colors = HzTheme.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
         HzText(marker, style = HzType.body, color = colors.muted)
         HzText(A2uiMarkdown.inline(text, colors), style = HzType.body, color = colors.fg)
     }

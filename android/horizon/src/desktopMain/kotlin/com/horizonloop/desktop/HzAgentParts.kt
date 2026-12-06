@@ -88,7 +88,7 @@ internal val HzAgentNarrow = 512.dp
 @Composable
 internal fun Modifier.hzAgentCard(
     ring: Color = HzTheme.colors.lineSoft,
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(HzDesktopTokens.Radius.card),
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(HzTheme.radius.card),
 ): Modifier = hzDepth(listOf(HzShadowLayer(0.dp, 0.dp, 0.dp, 1.dp, ring, false)) + HzTheme.shadows.elevation1, shape, HzTheme.colors.surface)
 
 /** Web `hz-hairline-t`: a 1px [color] line along the top edge, under the content. */
@@ -150,7 +150,7 @@ private fun HzChipText(text: String, style: TextStyle, code: TextStyle, baseline
                 Box(Modifier.fillMaxSize()) {
                     Box(
                         Modifier.offset(y = ((line - 17f) / 2f).dp).fillMaxWidth().requiredHeight(17.dp)
-                            .background(c.hover2, RoundedCornerShape(HzDesktopTokens.Radius.chip)),
+                            .background(c.hover2, RoundedCornerShape(HzTheme.radius.chip)),
                     )
                     BasicText(
                         run, Modifier.offset(4.dp, drop.dp).wrapContentHeight(Alignment.Top, unbounded = true),
@@ -229,7 +229,7 @@ internal fun HzAgentField(
     val look = hzLook(source, null, enabled)
     Row(
         modifier
-            .hzFieldLook(look, HzValidation.None, enabled, RoundedCornerShape(HzDesktopTokens.Radius.field))
+            .hzFieldLook(look, HzValidation.None, enabled, RoundedCornerShape(HzTheme.radius.field))
             .height(HzTheme.sizes.field)
             .hoverable(source, enabled)
             .padding(start = 10.dp, end = if (trailing != null) 6.dp else 10.dp),
@@ -319,7 +319,7 @@ internal fun HzReplyField(
 @Composable
 internal fun HzPickMark(on: Boolean, multiple: Boolean) {
     val c = HzTheme.colors
-    val shape = if (multiple) RoundedCornerShape(HzDesktopTokens.Radius.chip) else CircleShape
+    val shape = if (multiple) RoundedCornerShape(HzTheme.radius.chip) else CircleShape
     Box(
         Modifier.size(16.dp).then(if (on) Modifier.background(HzTheme.gradients.ink.brush(), shape) else Modifier.hzWell(shape)),
         contentAlignment = Alignment.Center,
@@ -375,7 +375,7 @@ internal fun HzOptionRow(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = if (narrow) 48.dp else 40.dp)
-                .hzFocusRing(look.focused, RoundedCornerShape(HzDesktopTokens.Radius.card), c.focusRing)
+                .hzFocusRing(look.focused, RoundedCornerShape(HzTheme.radius.card), c.focusRing)
                 .hzCursor(if (enabled) HzCursor.Pointer else HzCursor.Default)
                 .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
                 .onPreviewKeyEvent { e ->
@@ -426,7 +426,7 @@ private fun HzTradeOffs(option: HzQuestionOption, narrow: Boolean) {
     ) {
         if (option.description != null) HzText(option.description, step = HzType.sm, color = c.fg)
         if (option.pros.isNotEmpty() || option.cons.isNotEmpty()) {
-            val box = RoundedCornerShape(HzDesktopTokens.Radius.key)
+            val box = RoundedCornerShape(HzTheme.radius.key)
             val lists = @Composable { m: Modifier, pros: Boolean ->
                 val items = if (pros) option.pros else option.cons
                 Column(m) {
@@ -467,7 +467,8 @@ private fun HzTradeOffs(option: HzQuestionOption, narrow: Boolean) {
 /** The box the option rows sit in: a 1px `line` ring outside it, card radius, rows clipped to it. */
 @Composable
 internal fun HzOptionList(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
+    val cardRadius = HzTheme.radius.card
     val line = HzTheme.colors.line
     Column(
         modifier
@@ -478,7 +479,7 @@ internal fun HzOptionList(modifier: Modifier = Modifier, content: @Composable ()
                 val w = 1.dp.toPx()
                 drawRoundRect(
                     line, Offset(-w / 2, -w / 2), Size(size.width + w, size.height + w),
-                    CornerRadius(HzDesktopTokens.Radius.card.toPx() + w / 2),
+                    CornerRadius(cardRadius.toPx() + w / 2),
                     style = Stroke(w),
                 )
             }

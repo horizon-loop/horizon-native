@@ -7,6 +7,7 @@ import SwiftUI
 /// is a button that tints on hover; with a `tooltip` it explains itself on hover and on keyboard focus (a static item
 /// with a tooltip takes focus so keyboard users reach it too).
 public struct HzStatusBarItem<Icon: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let text: String
     let tone: HzTone
     let tooltip: String?
@@ -52,21 +53,21 @@ public struct HzStatusBarItem<Icon: View>: View {
     }
 
     private func cell(foreground: Color, hovered: Bool, focused: Bool) -> some View {
-        HStack(spacing: T.Space.s6) {
+        HStack(spacing: hz(T.Space.s6)) {
             if Icon.self != EmptyView.self {
                 icon
                     .foregroundStyle(tone == .ai ? tone.glyph(theme.colors) : foreground)
                     .hzAuditTag("status.item.icon")
             }
             Group {
-                let label = HzLabel(text, HzDesktopTextStyle(T.Typography.sm, family: mono ? .mono : .sans))
+                let label = HzLabel(text, HzDesktopTextStyle(hz.type.sm, family: mono ? .mono : .sans))
                 if shimmers { label.hzAIShimmer() } else { label }
             }
             .hzAuditTag("status.item.text")
         }
         .foregroundStyle(foreground)
-        .padding(.horizontal, T.Space.s8)
-        .frame(height: 22) // web: h-[22px]
+        .padding(.horizontal, hz(T.Space.s8))
+        .frame(height: hz(22)) // web: h-[22px]
         .background(Capsule().fill(hovered ? theme.colors.hover : .clear))
         .hzFocusRing(focused, in: Capsule())
         .hzAuditTag("status.item", radius: 11)
@@ -111,6 +112,7 @@ public struct HzStatusProgress: Sendable, Equatable {
 /// The window status bar, flat on the canvas (web `StatusBar`): 30 tall, 12 from its ends, `leading` content (a
 /// breadcrumb path), then at the right a running task's progress and the `trailing` items, 2 apart.
 public struct HzStatusBar<Leading: View, Trailing: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let progress: HzStatusProgress?
     let leading: Leading
     let trailing: Trailing
@@ -127,24 +129,24 @@ public struct HzStatusBar<Leading: View, Trailing: View>: View {
     public static var height: CGFloat { 30 }
 
     public var body: some View {
-        HStack(spacing: T.Space.s2) {
+        HStack(spacing: hz(T.Space.s2)) {
             leading
             Spacer(minLength: 0)
             if let progress {
-                HStack(spacing: T.Space.s8) {
-                    HzProgressBar(value: progress.value, size: .xs, label: progress.label).frame(width: 120)
-                    HzLabel(progress.label, HzDesktopTextStyle(T.Typography.sm))
+                HStack(spacing: hz(T.Space.s8)) {
+                    HzProgressBar(value: progress.value, size: .xs, label: progress.label).frame(width: hz(120))
+                    HzLabel(progress.label, HzDesktopTextStyle(hz.type.sm))
                 }
                 .foregroundStyle(theme.colors.fgMuted)
-                .padding(.horizontal, T.Space.s8)
-                .padding(.trailing, T.Space.s4)
+                .padding(.horizontal, hz(T.Space.s8))
+                .padding(.trailing, hz(T.Space.s4))
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.updatesFrequently)
             }
             trailing
         }
         .hzAuditTag("statusbar.content")
-        .padding(.horizontal, T.Space.s12)
+        .padding(.horizontal, hz(T.Space.s12))
         .frame(height: Self.height)
         .frame(maxWidth: .infinity)
         .hzAuditTag("statusbar")

@@ -87,25 +87,25 @@ internal fun A2uiComponentScope.Banner(p: HzProps, modifier: Modifier) {
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = HzTokens.Size.row)
-            .background(tint, RoundedCornerShape(HzTokens.Radius.card))
-            .padding(start = HzTokens.Space.lg, end = if (p.action("onDismiss") != null) 2.dp else HzTokens.Space.md)
-            .padding(vertical = HzTokens.Space.sm),
-        horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+            .heightIn(min = HzTheme.size.row)
+            .background(tint, RoundedCornerShape(HzTheme.radius.card))
+            .padding(start = HzTheme.space.lg, end = if (p.action("onDismiss") != null) 2.dp else HzTheme.space.md)
+            .padding(vertical = HzTheme.space.sm),
+        horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NamedIcon(toneIcon(toneName), size = HzTokens.Size.iconSmall, tint = fg)
+        NamedIcon(toneIcon(toneName), size = HzTheme.size.iconSmall, tint = fg)
         AlertText(p, Modifier.weight(1f))
         p.child("action")?.let { HzChild(it) }
         if (p.action("onDismiss") != null) {
             Box(
                 Modifier
-                    .size(HzTokens.Size.minTarget)
+                    .size(HzTheme.size.minTarget)
                     .semantics { contentDescription = "Dismiss" }
                     .hzClickable(CircleShape) { p.perform("onDismiss") },
                 contentAlignment = Alignment.Center,
             ) {
-                HzIcon(HzIcons.X, size = HzTokens.Size.iconSmall, tint = HzTheme.colors.muted)
+                HzIcon(HzIcons.X, size = HzTheme.size.iconSmall, tint = HzTheme.colors.muted)
             }
         }
     }
@@ -119,11 +119,11 @@ internal fun InlineAlert(p: HzProps, modifier: Modifier) {
     Row(
         modifier
             .fillMaxWidth()
-            .background(tint, RoundedCornerShape(HzTokens.Radius.field))
-            .padding(HzTokens.Space.lg),
-        horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+            .background(tint, RoundedCornerShape(HzTheme.radius.field))
+            .padding(HzTheme.space.lg),
+        horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
     ) {
-        NamedIcon(p.string("icon") ?: toneIcon(toneName), Modifier.padding(top = 2.dp), size = HzTokens.Size.iconSmall, tint = fg)
+        NamedIcon(p.string("icon") ?: toneIcon(toneName), Modifier.padding(top = 2.dp), size = HzTheme.size.iconSmall, tint = fg)
         AlertText(p, Modifier.weight(1f))
     }
 }
@@ -147,7 +147,7 @@ internal fun ProgressBar(p: HzProps, modifier: Modifier) {
     val percent = (value / max * 100).let { kotlin.math.round(it).toInt() }
     Column(
         modifier.fillMaxWidth().semantics { contentDescription = label ?: "Progress" },
-        verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+        verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
     ) {
         if (label != null || showValue) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -195,7 +195,7 @@ internal fun ProgressSteps(p: HzProps, modifier: Modifier) {
         Column(modifier.fillMaxWidth()) {
             steps.forEachIndexed { index, step ->
                 val last = index == steps.lastIndex
-                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
                     Column(
                         Modifier.fillMaxHeight(),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -205,7 +205,7 @@ internal fun ProgressSteps(p: HzProps, modifier: Modifier) {
                         if (!last) Box(Modifier.width(1.5.dp).weight(1f).background(if (done(index)) c.ok else c.hair))
                     }
                     Column(
-                        Modifier.weight(1f).padding(bottom = if (last) 0.dp else HzTokens.Space.lg),
+                        Modifier.weight(1f).padding(bottom = if (last) 0.dp else HzTheme.space.lg),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         HzText(
@@ -235,14 +235,14 @@ internal fun A2uiComponentScope.EmptyState(p: HzProps, modifier: Modifier) {
         modifier
             .fillMaxWidth()
             .padding(
-                horizontal = HzTokens.Space.xxl,
-                vertical = if (small) HzTokens.Space.xxl else HzTokens.Space.xxxl + HzTokens.Space.sm,
+                horizontal = HzTheme.space.xxl,
+                vertical = if (small) HzTheme.space.xxl else HzTheme.space.xxxl + HzTheme.space.sm,
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+        verticalArrangement = Arrangement.spacedBy(HzTheme.space.md),
     ) {
         MobileLead(p.string("icon") ?: "Inbox", large = true)
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(HzTokens.Space.xs)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(HzTheme.space.xs)) {
             HzText(
                 p.string("title") ?: "",
                 style = if (small) HzType.headline else HzType.title,
@@ -253,7 +253,7 @@ internal fun A2uiComponentScope.EmptyState(p: HzProps, modifier: Modifier) {
                 HzText(inline(it), style = HzType.footnote, color = HzTheme.colors.muted, textAlign = TextAlign.Center)
             }
         }
-        p.child("actions")?.let { HzChild(it, Modifier.padding(top = HzTokens.Space.sm)) }
+        p.child("actions")?.let { HzChild(it, Modifier.padding(top = HzTheme.space.sm)) }
     }
 }
 
@@ -278,8 +278,8 @@ internal fun ErrorCard(p: HzProps, modifier: Modifier) {
     var showsStack by remember { mutableStateOf(false) }
     val copy = rememberCopy()
     MobileCardIfNeeded(modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
+        Column(verticalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
                 MobileLead("Error", tone = MobileTone.Risk)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     HzText(p.string("title") ?: "Something went wrong", style = HzType.headline, color = c.fg)
@@ -288,24 +288,24 @@ internal fun ErrorCard(p: HzProps, modifier: Modifier) {
             }
             if (stack != null) {
                 Row(
-                    Modifier.heightIn(min = HzTokens.Size.minTarget).hzClickable(null) { showsStack = !showsStack },
+                    Modifier.heightIn(min = HzTheme.size.minTarget).hzClickable(null) { showsStack = !showsStack },
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    HzIcon(if (showsStack) HzIcons.ChevronDown else HzIcons.ChevronRight, size = HzTokens.Size.iconXSmall, tint = c.muted)
+                    HzIcon(if (showsStack) HzIcons.ChevronDown else HzIcons.ChevronRight, size = HzTheme.size.iconXSmall, tint = c.muted)
                     HzText(if (showsStack) "Hide details" else "Show details", style = HzType.subheadStrong, color = c.muted)
                 }
                 if (showsStack) {
                     HzText(
                         stack,
-                        Modifier.fillMaxWidth().mobileCodeWell().padding(HzTokens.Space.md),
+                        Modifier.fillMaxWidth().mobileCodeWell().padding(HzTheme.space.md),
                         style = HzType.code,
                         color = c.fg,
                         maxLines = 12,
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
                 if (p.action("onRetry") != null) {
                     HzButton(
                         "Retry",
@@ -350,7 +350,7 @@ internal fun A2uiComponentScope.Accordion(p: HzProps, modifier: Modifier) {
             Column {
                 HzRow(
                     title = item.str("title") ?: "",
-                    modifier = if (plain) Modifier.bleed(HzTokens.Space.lg) else Modifier,
+                    modifier = if (plain) Modifier.bleed(HzTheme.space.lg) else Modifier,
                     lead = item.str("icon")?.let { { MobileLead(it) } },
                     trailing = item.str("meta")?.let { meta -> { HzText(meta, style = HzType.footnote, color = c.muted) } },
                     chevron = true,
@@ -361,8 +361,8 @@ internal fun A2uiComponentScope.Accordion(p: HzProps, modifier: Modifier) {
                 )
                 val content = item.str("content")
                 if (isOpen && content != null) {
-                    CompositionLocalProvider(LocalCardInset provides if (plain) null else HzTokens.Space.lg) {
-                        HzChild(content, Modifier.padding(start = if (plain) 0.dp else HzTokens.Space.lg, end = if (plain) 0.dp else HzTokens.Space.lg, bottom = HzTokens.Space.lg))
+                    CompositionLocalProvider(LocalCardInset provides if (plain) null else HzTheme.space.lg) {
+                        HzChild(content, Modifier.padding(start = if (plain) 0.dp else HzTheme.space.lg, end = if (plain) 0.dp else HzTheme.space.lg, bottom = HzTheme.space.lg))
                     }
                 }
             }
@@ -386,7 +386,7 @@ internal fun A2uiComponentScope.Stepper(p: HzProps, modifier: Modifier) {
     fun move(index: Int) {
         if (index in steps.indices) set(index.toDouble())
     }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.lg)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.lg)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             steps.indices.forEach { index ->
                 if (index > 0) Box(Modifier.weight(1f).height(1.5.dp).background(if (index <= current) c.fg else c.hair))
@@ -401,7 +401,7 @@ internal fun A2uiComponentScope.Stepper(p: HzProps, modifier: Modifier) {
             }
         }
         children.getOrNull(current)?.let { HzChild(it) }
-        Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
             HzButton(
                 "Back",
                 onClick = { move(current - 1) },
@@ -491,7 +491,7 @@ internal fun Markdown(p: HzProps, modifier: Modifier) {
     val c = HzTheme.colors
     val blocks = chunks(p.string("source") ?: "")
     val streaming = p.bool("streaming") == true
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
         blocks.forEachIndexed { index, block ->
             val fade = Modifier.alpha(if (streaming && index == blocks.lastIndex) 0.55f else 1f)
             when (block) {
@@ -502,14 +502,14 @@ internal fun Markdown(p: HzProps, modifier: Modifier) {
                 is MdChunk.Table -> MobileRowGroup(fade) {
                     for (row in block.rows) {
                         Column(
-                            Modifier.fillMaxWidth().padding(horizontal = HzTokens.Space.lg, vertical = HzTokens.Space.md),
+                            Modifier.fillMaxWidth().padding(horizontal = HzTheme.space.lg, vertical = HzTheme.space.md),
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             HzText(inline(row.firstOrNull() ?: ""), style = HzType.bodyStrong, color = c.fg)
                             block.header.drop(1).zip(row.drop(1)).forEach { (key, value) ->
                                 Row {
                                     HzText(key, Modifier.alignByBaseline(), style = HzType.footnote, color = c.muted)
-                                    Spacer(Modifier.weight(1f).width(HzTokens.Space.sm))
+                                    Spacer(Modifier.weight(1f).width(HzTheme.space.sm))
                                     HzText(inline(value), Modifier.alignByBaseline(), style = HzType.footnote, color = c.fg)
                                 }
                             }
@@ -563,7 +563,7 @@ internal fun CodeBlock(p: HzProps, modifier: Modifier) {
     val maxLines = p.number("maxHeight")?.let { maxOf((it / 20).toInt(), 1) }
     val copy = rememberCopy()
     val label = p.string("label") ?: filename ?: "Code"
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
         HzCodeBlock(
             filename ?: language ?: "code",
             Modifier.semantics { contentDescription = label },
@@ -582,7 +582,7 @@ internal fun CodeBlock(p: HzProps, modifier: Modifier) {
                 )
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
             HzButton("Copy", onClick = { copy(code) }, variant = HzButtonVariant.Ghost, size = HzButtonSize.Small)
             Spacer(Modifier.weight(1f))
             if (p.action("onInsert") != null) {

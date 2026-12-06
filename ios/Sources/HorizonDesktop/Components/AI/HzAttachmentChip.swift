@@ -45,6 +45,7 @@ private func hzTrimmedDecimal(_ value: Double) -> String {
 /// truncated, at most 224 wide overall), the token count or size (subtle, tabular); 6 apart, 8 sideways. With
 /// `onRemove` it ends in a 16 round remove button (12 ×, subtle, ink on hover) and keeps 4 on its trailing side.
 public struct HzAttachmentChip: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let attachment: HzAttachment
     let onRemove: (() -> Void)?
     let isDisabled: Bool
@@ -56,40 +57,40 @@ public struct HzAttachmentChip: View {
         self.isDisabled = isDisabled
     }
 
-    private static let text = HzDesktopTextStyle(T.Typography.sm)
+    private var text: HzDesktopTextStyle { HzDesktopTextStyle(hz.type.sm) }
     /// Names wider than this may need the 224 cap: they lay out as truncating text instead of at their exact advance.
     private static let longName: CGFloat = 150
 
     public var body: some View {
-        HStack(spacing: T.Space.s6) {
+        HStack(spacing: hz(T.Space.s6)) {
             HzFileIcon(attachment.resolvedKind)
-            let nameWidth = Self.text.width(of: attachment.name)
+            let nameWidth = text.width(of: attachment.name)
             if nameWidth <= Self.longName {
                 // Chrome's fractional advance (a Text rounds its width up, and a row of chips drifts and wraps).
-                Text(attachment.name).hzFont(Self.text).lineLimit(1).hzExactWidth(nameWidth)
+                Text(attachment.name).hzFont(text).lineLimit(1).hzExactWidth(nameWidth)
             } else {
-                Text(attachment.name).hzFont(Self.text).lineLimit(1).truncationMode(.tail)
+                Text(attachment.name).hzFont(text).lineLimit(1).truncationMode(.tail)
             }
             if let detail = attachment.detail {
                 Text(detail)
                     // hz-tabular: tabular figures (the Text's own font wins over the style's).
-                    .font(HzFontRegistry.font(postScriptName: Self.text.postScriptName, size: Self.text.size,
+                    .font(HzFontRegistry.font(postScriptName: text.postScriptName, size: text.size,
                                               features: ["tnum"]))
-                    .hzFont(Self.text)
+                    .hzFont(text)
                     .foregroundStyle(theme.colors.fgSubtle)
-                    .hzExactWidth(hzTabularWidth(detail, style: Self.text))
+                    .hzExactWidth(hzTabularWidth(detail, style: text))
             }
             if let onRemove { removeButton(onRemove) }
         }
         .foregroundStyle(theme.colors.fg)
         .hzAuditTag("chip.content")
-        .padding(.leading, T.Space.s8)
-        .padding(.trailing, onRemove == nil ? T.Space.s8 : T.Space.s4)
-        .frame(height: 24)
-        .frame(maxWidth: 224, alignment: .leading) // web: max-w-56
+        .padding(.leading, hz(T.Space.s8))
+        .padding(.trailing, onRemove == nil ? hz(T.Space.s8) : hz(T.Space.s4))
+        .frame(height: hz(24))
+        .frame(maxWidth: hz(224), alignment: .leading) // web: max-w-56
         .fixedSize(horizontal: true, vertical: false)
-        .hzRaisedHighlight(in: RoundedRectangle(cornerRadius: T.Radius.key))
-        .hzAuditTag("chip", radius: T.Radius.key)
+        .hzRaisedHighlight(in: RoundedRectangle(cornerRadius: hz.radius.key))
+        .hzAuditTag("chip", radius: hz.radius.key)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(attachment.detail.map { "\(attachment.name), \($0)" } ?? attachment.name)
     }
@@ -98,7 +99,7 @@ public struct HzAttachmentChip: View {
         HzPressable(isEnabled: !isDisabled, action: remove) { interaction in
             HzIconView(.close, size: 12)
                 .foregroundStyle(interaction.isHovered ? theme.colors.fg : theme.colors.fgSubtle)
-                .frame(width: 16, height: 16)
+                .frame(width: hz(16), height: hz(16))
                 .contentShape(Circle())
                 .hzFocusRing(interaction.isFocused, in: Circle())
                 .hzDisabledLook(!interaction.isEnabled)

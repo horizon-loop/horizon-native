@@ -296,17 +296,19 @@ struct HzInlineAtom {
 /// Inline text geometry: the paragraph style, its code-span style and the atoms a list of spans breaks into.
 struct HzInlineMetrics {
     let style: HzDesktopTextStyle
+    /// The UI scale of the text (the code chip's step and padding).
+    var hz: HzDesktopMetrics = .regular
     /// The code chip's fill (web `bg-hz-inset`; the agent threads use `hover-2`); nil draws code spans as plain mono
     /// at the paragraph's size, with no chip and no padding (a footnote's `font-hz-mono`).
     var chip: KeyPath<HzDesktopColors, Color>? = \.inset
     var code: HzDesktopTextStyle {
-        chip == nil ? style.family(.mono) : HzDesktopTextStyle(T.Typography.sm, family: .mono)
+        chip == nil ? style.family(.mono) : HzDesktopTextStyle(hz.type.sm, family: .mono)
     }
 
     /// web: `px-1` on a code span.
     static let codePadding: CGFloat = T.Space.s4
     /// The code span's side padding: `codePadding` on a chip, none without.
-    var padding: CGFloat { chip == nil ? 0 : Self.codePadding }
+    var padding: CGFloat { chip == nil ? 0 : hz(Self.codePadding) }
     /// web: the caret is `w-0.5` after `ml-0.5`.
     static let caretWidth: CGFloat = 4
 
@@ -317,7 +319,7 @@ struct HzInlineMetrics {
     func width(of segment: HzInlineSegment) -> CGFloat {
         switch segment.kind {
         case .code: return code.width(of: segment.text) + 2 * padding
-        case .caret: return Self.caretWidth
+        case .caret: return hz(Self.caretWidth)
         case .text, .link: return textStyle(bold: segment.bold).width(of: segment.text)
         }
     }
@@ -441,6 +443,7 @@ struct HzInlineFlow: Layout {
 /// links open in the browser, the streaming caret follows the last word. `fadeTail` is the web's `hz-stream-tail`:
 /// the last 3.5em of the text fade out (the caret stays solid).
 struct HzInlineText: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let spans: [HzMarkdownSpan]
     let style: HzDesktopTextStyle
     /// The text colour; nil inherits the foreground style (an `hzAIShimmer` around it).
@@ -452,7 +455,7 @@ struct HzInlineText: View {
 
     @Environment(\.hzDesktopTheme) private var theme
 
-    private var metrics: HzInlineMetrics { HzInlineMetrics(style: style, chip: chip) }
+    private var metrics: HzInlineMetrics { HzInlineMetrics(style: style, hz: hz, chip: chip) }
 
     var body: some View {
         let atoms = metrics.atoms(spans, caret: caret)
@@ -507,6 +510,7 @@ struct HzInlineText: View {
 
 /// One segment drawn in a `lineHeight` tall box with its baseline on the paragraph's.
 private struct HzInlineSegmentView: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let segment: HzInlineSegment
     let metrics: HzInlineMetrics
 
@@ -523,7 +527,7 @@ private struct HzInlineSegmentView: View {
                 label(style)
                     .underline(state.isHovered, color: theme.colors.accentFg)
                     .foregroundStyle(theme.colors.accentFg)
-                    .hzFocusRing(state.isFocused, in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                    .hzFocusRing(state.isFocused, in: RoundedRectangle(cornerRadius: hz.radius.chip))
             }
             .accessibilityAddTraits(.isLink)
             .accessibilityLabel(segment.text)
@@ -557,7 +561,7 @@ private struct HzInlineSegmentView: View {
         let baseline = line.cssBaseline
         return ZStack(alignment: .topLeading) {
             if let chip = metrics.chip {
-                RoundedRectangle(cornerRadius: T.Radius.chip)
+                RoundedRectangle(cornerRadius: hz.radius.chip)
                     .fill(theme.colors[keyPath: chip])
                     .frame(width: segment.width, height: ascent + descent + 2)
                     .offset(y: baseline - ascent - 1)
@@ -577,6 +581,7 @@ private struct HzInlineSegmentView: View {
 /// shown, never interpreted as anything else. `streaming` hides an unclosed opener on the last line and fades the
 /// tail of the last block.
 public struct HzMarkdown: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let source: String
     let streaming: Bool
     let onCopyCode: ((String) -> Void)?
@@ -597,12 +602,13 @@ public struct HzMarkdown: View {
     }
 
     static let body = HzDesktopTextStyle(T.Typography.md)
+    private var bodyStyle: HzDesktopTextStyle { hz(Self.body) }
 
     public var body: some View {
         let blocks = HzMarkdownParser.blocks(streaming ? HzMarkdownParser.hideDangling(source) : source)
-        VStack(alignment: .leading, spacing: T.Space.s12) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
             if blocks.isEmpty, let caret {
-                HzInlineText(spans: [], style: Self.body, caret: caret)
+                HzInlineText(spans: [], style: bodyStyle, caret: caret)
             }
             ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
                 let last = index == blocks.count - 1
@@ -613,13 +619,13 @@ public struct HzMarkdown: View {
         .foregroundStyle(theme.colors.fg)
     }
 
-    private static func headingStyle(_ level: Int) -> HzDesktopTextStyle {
+    private func headingStyle(_ level: Int) -> HzDesktopTextStyle {
         let semibold = T.Typography.Weight.semibold
         switch level {
-        case 1: return HzDesktopTextStyle(T.Typography.xl, weight: semibold)
-        case 2: return HzDesktopTextStyle(T.Typography.lg, weight: semibold)
-        case 3, 4: return HzDesktopTextStyle(T.Typography.md, weight: semibold)
-        default: return HzDesktopTextStyle(T.Typography.base, weight: semibold)
+        case 1: return HzDesktopTextStyle(hz.type.xl, weight: semibold)
+        case 2: return HzDesktopTextStyle(hz.type.lg, weight: semibold)
+        case 3, 4: return HzDesktopTextStyle(hz.type.md, weight: semibold)
+        default: return HzDesktopTextStyle(hz.type.base, weight: semibold)
         }
     }
 
@@ -627,38 +633,38 @@ public struct HzMarkdown: View {
     private func block(_ block: HzMarkdownBlock, tail: Bool, caret: Bool?) -> some View {
         switch block {
         case .paragraph(let text):
-            HzInlineText(spans: HzMarkdownParser.spans(text), style: Self.body, caret: caret, fadeTail: tail)
+            HzInlineText(spans: HzMarkdownParser.spans(text), style: bodyStyle, caret: caret, fadeTail: tail)
                 .accessibilityAddTraits(.isStaticText)
         case .heading(let level, let text):
-            HzInlineText(spans: HzMarkdownParser.spans(text), style: Self.headingStyle(level), caret: caret,
+            HzInlineText(spans: HzMarkdownParser.spans(text), style: headingStyle(level), caret: caret,
                          fadeTail: tail)
                 .accessibilityAddTraits(.isHeader)
         case .bulletList(let items):
             list(items, tail: tail, caret: caret) { _ in
                 // web: list-disc; Chrome's disc is a 5px dot centred 13.5 before the text, 4.75 above the baseline.
-                Circle().fill(theme.colors.fgSubtle).frame(width: 5, height: 5)
-                    .offset(x: T.Space.s20 - 13.5 - 2.5,
-                            y: HzCSSLineMetrics(Self.body).cssBaseline - 4.75 - 2.5)
+                Circle().fill(theme.colors.fgSubtle).frame(width: hz(5), height: hz(5))
+                    .offset(x: hz(T.Space.s20) - 13.5 - 2.5,
+                            y: HzCSSLineMetrics(bodyStyle).cssBaseline - 4.75 - 2.5)
             }
         case .orderedList(let items):
             list(items, tail: tail, caret: caret) { index in
-                Text("\(index + 1).").hzFont(Self.body).foregroundStyle(theme.colors.fgMuted)
-                    .frame(width: T.Space.s20 - Self.body.spaceWidth, alignment: .trailing)
+                Text("\(index + 1).").hzFont(bodyStyle).foregroundStyle(theme.colors.fgMuted)
+                    .frame(width: hz(T.Space.s20) - bodyStyle.spaceWidth, alignment: .trailing)
             }
         case .quote(let text):
-            HzInlineText(spans: HzMarkdownParser.spans(text), style: Self.body, color: \.fgMuted, caret: caret,
+            HzInlineText(spans: HzMarkdownParser.spans(text), style: bodyStyle, color: \.fgMuted, caret: caret,
                          fadeTail: tail)
-                .padding(.leading, T.Space.s12)
-                .overlay(alignment: .leading) { theme.colors.lineStrong.frame(width: 2) }
+                .padding(.leading, hz(T.Space.s12))
+                .overlay(alignment: .leading) { theme.colors.lineStrong.frame(width: hz(2)) }
         case .code(let language, let code):
-            VStack(alignment: .leading, spacing: T.Space.s12) {
+            VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
                 HzCodeBlock(code: code, language: HzMarkdownParser.language(language), onCopy: onCopyCode)
-                if let caret { HzInlineText(spans: [], style: Self.body, caret: caret) }
+                if let caret { HzInlineText(spans: [], style: bodyStyle, caret: caret) }
             }
         case .table(let head, let align, let rows):
-            VStack(alignment: .leading, spacing: T.Space.s12) {
+            VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
                 HzMarkdownTable(head: head, align: align, rows: rows)
-                if let caret { HzInlineText(spans: [], style: Self.body, caret: caret) }
+                if let caret { HzInlineText(spans: [], style: bodyStyle, caret: caret) }
             }
         }
     }
@@ -666,13 +672,13 @@ public struct HzMarkdown: View {
     /// web: `flex flex-col gap-1 pl-5`, the marker in the 20pt indent; the last item carries the tail and caret.
     private func list<Marker: View>(_ items: [String], tail: Bool, caret: Bool?,
                                     @ViewBuilder marker: @escaping (Int) -> Marker) -> some View {
-        VStack(alignment: .leading, spacing: T.Space.s4) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s4)) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 let last = index == items.count - 1
                 HStack(alignment: .top, spacing: 0) {
-                    marker(index).frame(width: T.Space.s20, height: Self.body.lineHeight, alignment: .topLeading)
+                    marker(index).frame(width: hz(T.Space.s20), height: bodyStyle.lineHeight, alignment: .topLeading)
                         .accessibilityHidden(true)
-                    HzInlineText(spans: HzMarkdownParser.spans(item), style: Self.body, caret: last ? caret : nil,
+                    HzInlineText(spans: HzMarkdownParser.spans(item), style: bodyStyle, caret: last ? caret : nil,
                                  fadeTail: tail && last)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -685,25 +691,26 @@ public struct HzMarkdown: View {
 /// web: a table on the inset well (card radius), base text, header cells semibold ink, body cells muted, a
 /// hairline above every body row, cells 12 × 6.
 private struct HzMarkdownTable: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let head: [String]
     let align: [HzMarkdownAlign]
     let rows: [[String]]
     @Environment(\.hzDesktopTheme) private var theme
 
-    private static let text = HzDesktopTextStyle(T.Typography.base)
+    private var text: HzDesktopTextStyle { HzDesktopTextStyle(hz.type.base) }
 
     var body: some View {
         Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
             GridRow {
                 ForEach(Array(head.enumerated()), id: \.offset) { column, cell in
-                    self.cell(cell, column: column, style: Self.text.weighted(T.Typography.Weight.semibold),
+                    self.cell(cell, column: column, style: text.weighted(T.Typography.Weight.semibold),
                               color: \.fg)
                 }
             }
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 GridRow {
                     ForEach(Array(head.indices), id: \.self) { column in
-                        self.cell(column < row.count ? row[column] : "", column: column, style: Self.text,
+                        self.cell(column < row.count ? row[column] : "", column: column, style: text,
                                   color: \.fgMuted)
                     }
                 }
@@ -711,15 +718,15 @@ private struct HzMarkdownTable: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.colors.inset, in: RoundedRectangle(cornerRadius: T.Radius.card))
+        .background(theme.colors.inset, in: RoundedRectangle(cornerRadius: hz.radius.card))
     }
 
     private func cell(_ text: String, column: Int, style: HzDesktopTextStyle,
                       color: KeyPath<HzDesktopColors, Color>) -> some View {
         let a = column < align.count ? align[column] : .left
         return HzInlineText(spans: HzMarkdownParser.spans(text), style: style, color: color)
-            .padding(.horizontal, T.Space.s12)
-            .padding(.vertical, T.Space.s6)
+            .padding(.horizontal, hz(T.Space.s12))
+            .padding(.vertical, hz(T.Space.s6))
             .frame(maxWidth: .infinity, alignment: a == .center ? .center : a == .right ? .trailing : .leading)
     }
 }

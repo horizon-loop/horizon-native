@@ -40,6 +40,7 @@ public enum HzAgentStatusFormat {
 /// the room. Live states glow (`ai-glow`) and pulse a ring in `ai-2`; waiting, error and done put a 10 (done: 14,
 /// with a check) dot on the avatar's corner, ringed 2 with the surface.
 public struct HzAgentStatus: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let state: HzAgentState
     let name: String
     let detail: String?
@@ -68,22 +69,22 @@ public struct HzAgentStatus: View {
     }
 
     private var full: some View {
-        HStack(spacing: T.Space.s12) {
-            avatar(size: 32).hzAuditTag("agent.avatar")
+        HStack(spacing: hz(T.Space.s12)) {
+            avatar(size: hz(32)).hzAuditTag("agent.avatar")
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: T.Space.s8) {
+                HStack(spacing: hz(T.Space.s8)) {
                     nameLabel
                     stateLabel
                     if let model {
-                        HzLabel(model, HzDesktopTextStyle(T.Typography.xs, family: .mono))
+                        HzLabel(model, HzDesktopTextStyle(hz.type.xs, family: .mono))
                             .foregroundStyle(theme.colors.fgMuted)
                     }
                     Spacer(minLength: 0)
                     elapsed
                 }
-                .frame(height: T.Typography.base.lineHeight)
+                .frame(height: hz.type.base.lineHeight)
                 if let detail {
-                    Text(verbatim: detail).hzFont(HzDesktopTextStyle(T.Typography.sm))
+                    Text(verbatim: detail).hzFont(HzDesktopTextStyle(hz.type.sm))
                         .foregroundStyle(theme.colors.fgMuted)
                         .lineLimit(1).truncationMode(.tail)
                 }
@@ -95,12 +96,12 @@ public struct HzAgentStatus: View {
     }
 
     private var compactRow: some View {
-        HStack(spacing: T.Space.s8) {
-            avatar(size: 20)
+        HStack(spacing: hz(T.Space.s8)) {
+            avatar(size: hz(20))
             nameLabel
             stateLabel
             if let detail {
-                Text(verbatim: detail).hzFont(HzDesktopTextStyle(T.Typography.base))
+                Text(verbatim: detail).hzFont(HzDesktopTextStyle(hz.type.base))
                     .foregroundStyle(theme.colors.fgMuted)
                     .lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -109,17 +110,17 @@ public struct HzAgentStatus: View {
             }
             elapsed
         }
-        .frame(height: 24)
+        .frame(height: hz(24))
         .hzAuditTag("agent.status")
     }
 
     private var nameLabel: some View {
-        HzLabel(name, HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
+        HzLabel(name, HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.medium))
             .foregroundStyle(theme.colors.fg)
     }
 
     @ViewBuilder private var stateLabel: some View {
-        let label = HzLabel(state.label, HzDesktopTextStyle(T.Typography.base))
+        let label = HzLabel(state.label, HzDesktopTextStyle(hz.type.base))
         if state.isLive {
             label.hzAIShimmer()
         } else {
@@ -130,9 +131,9 @@ public struct HzAgentStatus: View {
     @ViewBuilder private var elapsed: some View {
         if let elapsedMilliseconds {
             Text(verbatim: HzAgentStatusFormat.elapsed(milliseconds: elapsedMilliseconds))
-                .font(HzFontRegistry.font(postScriptName: HzDesktopTextStyle(T.Typography.sm).postScriptName,
-                                          size: T.Typography.sm.size, features: ["tnum"]))
-                .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                .font(HzFontRegistry.font(postScriptName: HzDesktopTextStyle(hz.type.sm).postScriptName,
+                                          size: hz.type.sm.size, features: ["tnum"]))
+                .hzFont(HzDesktopTextStyle(hz.type.sm))
                 .foregroundStyle(theme.colors.fgMuted)
                 .fixedSize()
                 .accessibilityLabel("Elapsed \(HzAgentStatusFormat.elapsed(milliseconds: elapsedMilliseconds))")
@@ -145,7 +146,7 @@ public struct HzAgentStatus: View {
                 if state.isLive { Color.clear.hzBoxShadow(theme.shadows.aiGlow, fill: .none, in: Circle()) }
             }
             .hzRingPulse(state.isLive, color: theme.colors.ai2)
-            .overlay(alignment: .bottomTrailing) { stateBadge.offset(x: 2, y: 2) }
+            .overlay(alignment: .bottomTrailing) { stateBadge.offset(x: hz(2), y: hz(2)) }
             .accessibilityHidden(true)
     }
 
@@ -161,8 +162,8 @@ public struct HzAgentStatus: View {
     }
 
     private func badge(_ fill: Color, side: CGFloat) -> some View {
-        Circle().fill(fill).frame(width: side, height: side)
-            .background(Circle().fill(theme.colors.surface).padding(-2))
+        Circle().fill(fill).frame(width: hz(side), height: hz(side))
+            .background(Circle().fill(theme.colors.surface).padding(hz(-2)))
     }
 }
 #endif

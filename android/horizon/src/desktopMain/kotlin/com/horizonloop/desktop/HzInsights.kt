@@ -339,7 +339,7 @@ fun HzSessionList(
     val glide = remember { HzGlide() }
     val tabId = listOf(roving.focusId, sel).firstOrNull { it != null && it in ids } ?: ids.firstOrNull()
     HzRovingEffect(roving)
-    val key = RoundedCornerShape(HzDesktopTokens.Radius.key)
+    val key = RoundedCornerShape(HzTheme.radius.key)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth().height(36.dp).padding(start = 10.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             HzText("Sessions", Modifier.weight(1f), HzType.base, c.fg, HzType.medium, maxLines = 1)
@@ -400,7 +400,7 @@ fun HzSessionList(
                             Row(Modifier.fillMaxWidth().padding(start = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 if (s.branch != null) {
                                     Row(
-                                        Modifier.weight(1f, fill = false).height(18.dp).background(c.hover2, RoundedCornerShape(HzDesktopTokens.Radius.chip)).padding(horizontal = 6.dp),
+                                        Modifier.weight(1f, fill = false).height(18.dp).background(c.hover2, RoundedCornerShape(HzTheme.radius.chip)).padding(horizontal = 6.dp),
                                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {

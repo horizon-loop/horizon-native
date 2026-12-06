@@ -159,8 +159,8 @@ internal fun ToolRun(p: HzProps, modifier: Modifier) {
 @Composable
 private fun ToolDetail(call: Json) {
     Column(
-        Modifier.fillMaxWidth().padding(start = HzTokens.Space.lg, end = HzTokens.Space.lg, bottom = HzTokens.Space.lg),
-        verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+        Modifier.fillMaxWidth().padding(start = HzTheme.space.lg, end = HzTheme.space.lg, bottom = HzTheme.space.lg),
+        verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
     ) {
         pretty(call["args"])?.let {
             HzSectionLabel("Arguments", top = 0.dp)
@@ -168,9 +168,9 @@ private fun ToolDetail(call: Json) {
         }
         call.str("error")?.let { HzText(it, style = HzType.footnote, color = HzTheme.colors.riskFg) }
         call.str("result")?.let { result ->
-            HzSectionLabel("Result", top = HzTokens.Space.xs)
+            HzSectionLabel("Result", top = HzTheme.space.xs)
             if (call.str("resultKind") == "diff") {
-                Column(Modifier.fillMaxWidth().mobileCodeWell().padding(vertical = HzTokens.Space.sm)) {
+                Column(Modifier.fillMaxWidth().mobileCodeWell().padding(vertical = HzTheme.space.sm)) {
                     result.split('\n').forEach { UnifiedLine(it) }
                 }
             } else {
@@ -218,7 +218,7 @@ internal fun PlanChecklist(p: HzProps, modifier: Modifier) {
     val lines = flattenPlan(items, 0, emptyList())
     val done = lines.count { it.item.str("status") == "done" }
     val toggles = p.action("onToggle") != null
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
         Row {
             HzText(
                 p.string("title") ?: "",
@@ -230,8 +230,8 @@ internal fun PlanChecklist(p: HzProps, modifier: Modifier) {
         }
         if (p.string("variant") == "capsules") {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
-                verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+                horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
+                verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
             ) {
                 for (line in lines) {
                     val tone = MobileTone.status(line.item.str("status"))
@@ -245,14 +245,14 @@ internal fun PlanChecklist(p: HzProps, modifier: Modifier) {
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(min = HzTokens.Size.row)
+                            .heightIn(min = HzTheme.size.row)
                             .padding(start = 12.dp + 24.dp * line.depth, end = 16.dp, top = 4.dp, bottom = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+                        horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
                             Modifier
-                                .size(24.dp, HzTokens.Size.minTarget)
+                                .size(24.dp, HzTheme.size.minTarget)
                                 .hzClickable(null, enabled = toggles, role = Role.Checkbox) {
                                     setItems(settingStatus(items, line.path, if (status == "done") "pending" else "done"))
                                     p.perform("onToggle", mapOf("itemId" to line.id))
@@ -325,8 +325,8 @@ private fun Receipt(decision: String, note: String?, action: Json) {
         else -> Triple("Check", "Allowed once", MobileTone.Ok)
     }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = HzTokens.Size.minTarget),
-        horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+        Modifier.fillMaxWidth().heightIn(min = HzTheme.size.minTarget),
+        horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MobileLead(icon, tone = tone)
@@ -346,10 +346,10 @@ private fun PendingPrompt(p: HzProps, action: Json, assistant: String, decide: (
     var always by remember { mutableStateOf(false) }
     var noteOpen by remember { mutableStateOf(false) }
     val note = remember { TextFieldState() }
-    Column(verticalArrangement = Arrangement.spacedBy(HzTokens.Space.lg)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
+    Column(verticalArrangement = Arrangement.spacedBy(HzTheme.space.lg)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
             MobileLead("Shield", tone = if (riskTone == MobileTone.Ok) MobileTone.Ai else riskTone, large = true)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.xs)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(HzTheme.space.xs)) {
                 HzText(p.string("title") ?: "$assistant wants to run a command", style = HzType.title, color = c.fg)
                 HzText(
                     p.string("description") ?: "$assistant asks before actions it cannot undo.",
@@ -358,8 +358,8 @@ private fun PendingPrompt(p: HzProps, action: Json, assistant: String, decide: (
                 )
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm), verticalAlignment = Alignment.CenterVertically) {
+        Column(verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm), verticalAlignment = Alignment.CenterVertically) {
                 HzText(tool.uppercase(), style = HzType.sectionLabel, color = c.muted, maxLines = 1)
                 MobilePill(riskLabel, tone = riskTone, dot = riskTone.fg())
             }
@@ -371,7 +371,7 @@ private fun PendingPrompt(p: HzProps, action: Json, assistant: String, decide: (
                     withStyle(SpanStyle(color = c.muted)) { append("$ ") }
                     withStyle(SpanStyle(color = c.fg)) { append(command) }
                 },
-                Modifier.fillMaxWidth().mobileCodeWell().padding(HzTokens.Space.lg),
+                Modifier.fillMaxWidth().mobileCodeWell().padding(HzTheme.space.lg),
                 style = HzType.codeLarge,
             )
         }
@@ -380,7 +380,7 @@ private fun PendingPrompt(p: HzProps, action: Json, assistant: String, decide: (
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (file in files) {
                     Row(
-                        Modifier.height(HzTokens.Size.tag).background(c.hover, CircleShape).padding(horizontal = 10.dp),
+                        Modifier.height(HzTheme.size.tag).background(c.hover, CircleShape).padding(horizontal = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -397,21 +397,21 @@ private fun PendingPrompt(p: HzProps, action: Json, assistant: String, decide: (
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = HzTokens.Size.row)
+                    .heightIn(min = HzTheme.size.row)
                     .drawBehind {
                         val h = 1.dp.toPx()
                         drawRect(hair, Offset.Zero, Size(size.width, h))
                         drawRect(hair, Offset(0f, size.height - h), Size(size.width, h))
                     }
                     .hzToggleable(always, null) { always = it },
-                horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+                horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 HzText("Always allow $tool here", Modifier.weight(1f), style = HzType.bodyStrong, color = c.fg)
                 HzSwitch(always, null)
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(HzTokens.Space.xs)) {
+        Column(verticalArrangement = Arrangement.spacedBy(HzTheme.space.xs)) {
             if (noteOpen) {
                 HzButton(
                     "Deny",
@@ -492,9 +492,9 @@ internal fun DiffReview(p: HzProps, modifier: Modifier) {
         p.perform(if (decision == "accepted") "onAcceptAll" else "onRejectAll")
     }
 
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
         val summary = mono(15, 22, 500)
-        Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
             HzText("${files.size} ${if (files.size == 1) "file" else "files"}", Modifier.alignByBaseline(), style = summary, color = c.fg)
             HzText("+$added", Modifier.alignByBaseline(), style = summary, color = c.okFg)
             HzText("\u2212$removed", Modifier.alignByBaseline(), style = summary, color = c.riskFg)
@@ -536,7 +536,7 @@ internal fun DiffReview(p: HzProps, modifier: Modifier) {
         val acceptAll = p.action("onAcceptAll") != null
         val rejectAll = p.action("onRejectAll") != null
         if (pending > 0 && (acceptAll || rejectAll)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
                 if (rejectAll) {
                     HzButton("Reject all", onClick = { decideAll("rejected") }, modifier = Modifier.weight(1f), variant = HzButtonVariant.Ghost)
                 }
@@ -563,16 +563,16 @@ private fun HunkView(hunk: Json, decide: (String, String) -> Unit) {
     val hair = c.hair
     Column(Modifier.fillMaxWidth()) {
         HzDiffHunk(header)
-        Column(Modifier.padding(vertical = HzTokens.Space.sm).alpha(if (status == "rejected") 0.45f else 1f)) {
+        Column(Modifier.padding(vertical = HzTheme.space.sm).alpha(if (status == "rejected") 0.45f else 1f)) {
             numbered(hunk.strings("lines"), header).forEach { HzDiffLine(it.text, it.kind, number = it.number?.toString()) }
         }
         Row(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = HzTokens.Size.row)
+                .heightIn(min = HzTheme.size.row)
                 .drawBehind { drawRect(hair, Offset.Zero, Size(size.width, 1.dp.toPx())) }
-                .padding(horizontal = HzTokens.Space.md),
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+                .padding(horizontal = HzTheme.space.md),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (status == "pending") {
@@ -635,7 +635,7 @@ internal fun AgentStatus(p: HzProps, modifier: Modifier) {
     if (p.bool("compact") == true) {
         Row(
             modifier.heightIn(min = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
@@ -646,10 +646,10 @@ internal fun AgentStatus(p: HzProps, modifier: Modifier) {
             detail?.let { HzText(it, Modifier.weight(1f, fill = false), style = HzType.footnote, color = c.muted, maxLines = 1) }
         }
     } else {
-        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
+        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
             MobileLead("Sparkles", tone = MobileTone.Ai)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm), verticalAlignment = Alignment.CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm), verticalAlignment = Alignment.CenterVertically) {
                     HzText(name, style = HzType.headline, color = c.fg, maxLines = 1)
                     MobilePill(label, tone = tone, dot = if (live) null else tone.fg(), spinner = live)
                 }
@@ -676,8 +676,8 @@ internal fun TokenUsage(p: HzProps, modifier: Modifier) {
     val budget = p.number("budget") ?: 0.0
     val history = p.list("history").doubles()
     MobileCardIfNeeded(modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
+        Column(verticalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     HzText(p.string("period") ?: "Usage", style = HzType.footnote, color = c.muted)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -693,7 +693,7 @@ internal fun TokenUsage(p: HzProps, modifier: Modifier) {
                 val fraction = cost / budget
                 MobileProgressTrack(fraction, if (fraction >= 0.8) c.warn else c.accent)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
                 for ((label, key) in listOf("Input" to "input", "Output" to "output", "Cached" to "cached")) {
                     p.number(key)?.let { value ->
                         Column(Modifier.weight(1f)) {
@@ -780,11 +780,11 @@ internal fun WorkflowGraph(p: HzProps, modifier: Modifier) {
                 }
                 Row(
                     Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+                    horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(
-                        Modifier.padding(start = HzTokens.Space.lg).width(HzTokens.Size.rowLead).fillMaxHeight(),
+                        Modifier.padding(start = HzTheme.space.lg).width(HzTheme.size.rowLead).fillMaxHeight(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Box(Modifier.width(1.5.dp).weight(1f).then(if (toNext != null) Modifier.background(c.hair) else Modifier))
@@ -816,7 +816,7 @@ internal fun InsightCarousel(p: HzProps, modifier: Modifier) {
     val pages = maxOf((insights.size + size - 1) / size, 1)
     var page by remember { mutableIntStateOf(0) }
     val current = page.coerceAtMost(pages - 1)
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
         insights.drop(current * size).take(size).forEach { InsightCard(it) }
         if (pages > 1) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -830,7 +830,7 @@ internal fun InsightCarousel(p: HzProps, modifier: Modifier) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         repeat(pages) { index ->
-                            Box(Modifier.size(HzTokens.Size.dot).background(if (index == current) c.fg else c.hair, CircleShape))
+                            Box(Modifier.size(HzTheme.size.dot).background(if (index == current) c.fg else c.hair, CircleShape))
                         }
                     }
                     HzText("Page ${current + 1} of $pages", style = HzType.caption, color = c.muted)
@@ -853,10 +853,10 @@ private fun InsightCard(insight: Json) {
     val tone = MobileTone.of(insight.str("tone"), MobileTone.Accent)
     val series = insight.items("series").doubles()
     MobileCardIfNeeded {
-        Column(verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+        Column(verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
             HzText(insight.str("title") ?: "", style = HzType.subheadStrong, color = c.fg)
             insight.str("value")?.let { value ->
-                Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
                     HzText(value, Modifier.alignByBaseline(), style = HzType.largeTitle, color = c.fg, maxLines = 1)
                     insight.num("delta")?.let { change ->
                         HzText(
@@ -870,7 +870,7 @@ private fun InsightCard(insight: Json) {
             }
             insight.str("body")?.let { MobileCaption(it) }
             if (series.size > 1) {
-                MobileSparkline(series, tone.solid(), Modifier.padding(top = HzTokens.Space.xs), area = true, height = 40.dp)
+                MobileSparkline(series, tone.solid(), Modifier.padding(top = HzTheme.space.xs), area = true, height = 40.dp)
             }
         }
     }

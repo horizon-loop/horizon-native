@@ -42,7 +42,7 @@ import com.horizonloop.mobile.tokens.HzTokens
 @Composable
 internal fun A2uiComponentScope.Tray(p: HzProps, modifier: Modifier) {
     val small = p.string("padding") == "sm"
-    val shape = if (p.string("radius") == "key") RoundedCornerShape(HzTokens.Radius.card) else CircleShape
+    val shape = if (p.string("radius") == "key") RoundedCornerShape(HzTheme.radius.card) else CircleShape
     Row(
         modifier.fillMaxWidth().hzDepth(HzTheme.depths.tray, shape).padding(if (small) 6.dp else 8.dp),
         horizontalArrangement = Arrangement.spacedBy(if (small) 4.dp else 8.dp),
@@ -64,9 +64,9 @@ internal fun IconButton(p: HzProps, modifier: Modifier) {
     val loading = p.bool("loading") == true
     val disabled = p.bool("disabled") == true || loading
     val iconSize = when (p.string("size")) {
-        "sm" -> HzTokens.Size.iconXSmall
-        "lg" -> HzTokens.Size.icon
-        else -> HzTokens.Size.iconSmall
+        "sm" -> HzTheme.size.iconXSmall
+        "lg" -> HzTheme.size.icon
+        else -> HzTheme.size.iconSmall
     }
     val depth = when {
         variant == "ai" -> HzTheme.depths.ai
@@ -76,7 +76,7 @@ internal fun IconButton(p: HzProps, modifier: Modifier) {
     val label = p.string("label") ?: ""
     Box(
         modifier
-            .size(HzTokens.Size.iconButton)
+            .size(HzTheme.size.iconButton)
             .alpha(if (disabled && !loading) 0.5f else 1f)
             .semantics {
                 contentDescription = label
@@ -97,14 +97,14 @@ internal fun A2uiComponentScope.ButtonGroup(p: HzProps, modifier: Modifier) {
     val children = p.children()
     if (p.bool("attached") == true) {
         Row(
-            modifier.hzDepth(HzTheme.depths.sunken, CircleShape).padding(HzTokens.Size.segmentedPadding),
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Size.segmentedGap),
+            modifier.hzDepth(HzTheme.depths.sunken, CircleShape).padding(HzTheme.size.segmentedPadding),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.size.segmentedGap),
             verticalAlignment = Alignment.CenterVertically,
         ) { children.forEach { HzChild(it) } }
     } else {
         Row(
             modifier,
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) { children.forEach { HzChild(it) } }
     }
@@ -138,7 +138,7 @@ internal fun Link(p: HzProps, modifier: Modifier) {
     val color = if (muted) c.muted else c.accentText
     Row(
         modifier
-            .heightIn(min = HzTokens.Size.minTarget)
+            .heightIn(min = HzTheme.size.minTarget)
             .hzClickable(null, role = Role.Button) { href?.let { runCatching { uri.openUri(it) } } },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -169,11 +169,11 @@ internal fun A2uiComponentScope.FormField(p: HzProps, modifier: Modifier) {
             }
         }
     }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
         if (p.string("orientation") == "horizontal") {
             Row(
-                Modifier.fillMaxWidth().heightIn(min = HzTokens.Size.row),
-                horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+                Modifier.fillMaxWidth().heightIn(min = HzTheme.size.row),
+                horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 title(Modifier.weight(1f))

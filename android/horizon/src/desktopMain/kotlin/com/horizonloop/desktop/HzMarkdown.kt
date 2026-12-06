@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -310,7 +311,7 @@ internal fun HzInlineText(
         val widthSp = with(density) { (w + 8.dp.roundToPx()).toSp() }
         inlineContent[id] = InlineTextContent(Placeholder(widthSp, 18.sp, PlaceholderVerticalAlign.TextCenter)) {
             Box(
-                Modifier.fillMaxWidth().height(18.dp).background(c.inset, RoundedCornerShape(HzDesktopTokens.Radius.chip)).padding(horizontal = 4.dp),
+                Modifier.fillMaxWidth().height(18.dp).background(c.inset, RoundedCornerShape(HzTheme.radius.chip)).padding(horizontal = 4.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 BasicText(code, style = codeStyle, maxLines = 1, softWrap = false)
@@ -452,7 +453,7 @@ private fun HzListMarker(ordered: Boolean, n: Int) {
 @Composable
 private fun HzMdTable(t: HzMdBlock.Table) {
     val c = HzTheme.colors
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     fun align(i: Int) = when (t.align.getOrNull(i) ?: HzMdAlign.Left) {
         HzMdAlign.Left -> TextAlign.Start
         HzMdAlign.Center -> TextAlign.Center
@@ -501,6 +502,7 @@ fun hzLanguageOf(lang: String): HzCodeLanguage = when (lang.lowercase()) {
 }
 
 /** Code lines (code blocks, diffs): `sm` JetBrains Mono on 20 lines. */
+@Composable @ReadOnlyComposable
 internal fun hzCodeLineStyle(color: Color): TextStyle =
     hzTextStyle(HzTextStep(HzType.sm.size, 20.sp), color = color, mono = true)
 
@@ -551,7 +553,7 @@ fun HzCodeBlock(
             copied = 0
         }
     }
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     val langName = if (language == HzCodeLanguage.Plain) "text" else language.name.lowercase()
     Column(
         modifier

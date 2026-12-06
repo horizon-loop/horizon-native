@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.4.1 — 2026-12-06
+
+### Added
+
+- UI scale, the web's `HorizonProvider scale` (small, regular, large; regular is the default and unchanged): small and
+  large change spacing, padding, gaps and icon boxes (×0.875 / ×1.125), control and row heights and radii (the web's
+  tables), the tray padding (small 4) and the small type steps; colours, depth and motion stay. Inherited like the
+  theme, carried into overlays; phone touch targets stay at least 44. `HzScale` in `com.horizonloop.core` and in
+  `HorizonCore`.
+  - Compose: `HzTheme(scale = …)` on desktop and phone; `HzTheme.radius`, `.type`, `.trayPad` (desktop) and
+    `.space`, `.size`, `.radius` (phone), `HzScaledDensity`. Inside a scaled theme `dp` are the scale's unit and `sp`
+    keep their size.
+  - SwiftUI: `.hzDesktopScale(_:)` and `\.hzDesktopMetrics` (macOS), `.hzScale(_:)` and `\.hzMetrics` (iOS);
+    `HzDesktopSizes.of(_:scale:)`; desktop `HzIconView` and `HzSpinner` sizes follow the scale.
+  - A2UI surfaces (Compose and SwiftUI) take the scale of the theme or environment around them.
+  - Tokens: `HzDesktopTokens.Scale.{small,regular,large}` (from the web's tokens) and `HzTokens.Scale.*` (the phone
+    tokens with the web's ratios).
+
+### Changed
+
+- Desktop compact row height is 24 (was 22), as the web's tokens now are.
+- Compose: `HzType` steps (desktop) and styles (phone), `HzTrayPadding.value` and phone `HzButtonSize` measures are
+  read in composition (they follow the scale); `HzTrayPadding` no longer takes a constructor value.
+- SwiftUI: `HzTrayShape(radius:metrics:)`, `HzCaret(lineStyle:)`, phone `HzRowText` styles, `HzSectionLabel(top:)`,
+  `HzIconView(size:)` and `HzIconButton(iconSize:)` take optional values that default to the scale's;
+  `HzTabPanel(_:text:)` draws `HzTabPanelText`.
+
 ## 0.4.0 — 2026-12-03
 
 ### Changed

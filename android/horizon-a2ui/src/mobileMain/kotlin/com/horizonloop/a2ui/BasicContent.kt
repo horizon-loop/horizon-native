@@ -78,8 +78,8 @@ internal fun A2uiComponentScope.MobileImage(props: HzProps, modifier: Modifier) 
     val radius = when {
         variant == "avatar" -> height / 2
         height <= 24.dp -> 4.dp
-        height <= 96.dp -> HzTokens.Radius.card / 2
-        else -> HzTokens.Radius.card
+        height <= 96.dp -> HzTheme.radius.card / 2
+        else -> HzTheme.radius.card
     }
     val shape = RoundedCornerShape(radius)
     val bitmap = A2uiImages.load(props.string("url"))
@@ -207,8 +207,8 @@ internal fun A2uiComponentScope.MobileAudioPlayer(props: HzProps, modifier: Modi
     DisposableEffect(player) { onDispose { player.release() } }
     MediaFrame(modifier) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = HzTokens.Size.row).padding(horizontal = HzTokens.Space.sm),
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+            Modifier.fillMaxWidth().heightIn(min = HzTheme.size.row).padding(horizontal = HzTheme.space.sm),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             HzIconButton(
@@ -227,7 +227,7 @@ internal fun A2uiComponentScope.MobileAudioPlayer(props: HzProps, modifier: Modi
                     maxLines = 1,
                 )
             }
-            Box(Modifier.width(HzTokens.Space.sm))
+            Box(Modifier.width(HzTheme.space.sm))
         }
     }
 }

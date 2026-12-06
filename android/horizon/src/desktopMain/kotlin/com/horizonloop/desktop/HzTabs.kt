@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -80,6 +81,7 @@ private val LocalHzTabsValue = compositionLocalOf<String?> { null }
 
 private class HzTabsMetrics(val height: Dp, val pad: Dp, val text: com.horizonloop.desktop.tokens.HzTextStep)
 
+@Composable @ReadOnlyComposable
 private fun metrics(variant: HzTabsVariant, size: HzTabsSize) = when (variant) {
     HzTabsVariant.Pill -> if (size == HzTabsSize.Sm) HzTabsMetrics(24.dp, 10.dp, HzType.sm) else HzTabsMetrics(28.dp, 12.dp, HzType.base)
     HzTabsVariant.Underline -> if (size == HzTabsSize.Sm) HzTabsMetrics(32.dp, 10.dp, HzType.sm) else HzTabsMetrics(36.dp, 12.dp, HzType.base)
@@ -246,7 +248,7 @@ private fun HzTabTrigger(
     val hovered by source.collectIsHoveredAsState()
     val focused by source.collectIsFocusedAsState()
     val enabled = !item.disabled
-    val shape = if (variant == HzTabsVariant.Pill) CircleShape else RoundedCornerShape(HzDesktopTokens.Radius.chip)
+    val shape = if (variant == HzTabsVariant.Pill) CircleShape else RoundedCornerShape(HzTheme.radius.chip)
     val fg by animateColorAsState(
         if (active || (hovered && enabled)) c.fg else c.fgMuted,
         tween(if (HzTheme.reducedMotion) 0 else HzDesktopTokens.Motion.d1Ms, easing = HzDesktopTokens.Motion.out),
@@ -328,7 +330,7 @@ fun HzTabPanel(value: String, modifier: Modifier = Modifier, content: @Composabl
     Box(
         modifier
             .alpha(fade.value)
-            .hzFocusRing(focused, RoundedCornerShape(HzDesktopTokens.Radius.control), c.focusRing)
+            .hzFocusRing(focused, RoundedCornerShape(HzTheme.radius.control), c.focusRing)
             .focusable(interactionSource = source),
     ) {
         CompositionLocalProvider(LocalHzContentColor provides c.fgMuted) { content() }

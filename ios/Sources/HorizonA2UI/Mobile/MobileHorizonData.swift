@@ -48,32 +48,33 @@ enum MobileInitials {
 /// `ResourceChip`: a 36pt chip with a categorical monogram tile (or the avatar image) and the name; a button when
 /// `onClick` is set.
 struct MobileResourceChip: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let name = node.string(for: "name") ?? ""
         let color = MobileTone.category(node.string(for: "color"), theme)
-        let chip = HStack(spacing: 8) {
+        let chip = HStack(spacing: hz(8)) {
             ZStack {
-                RoundedRectangle(cornerRadius: 6, style: .circular).fill(color.opacity(0.22))
+                RoundedRectangle(cornerRadius: hz(6), style: .circular).fill(color.opacity(0.22))
                 Text(node.string(for: "monogram") ?? MobileInitials.of(name))
                     .hzFont(.sans(11, line: 13, weight: 600)).foregroundStyle(color)
                 if let url = node.string(for: "avatarUrl").flatMap(URL.init(string:)) {
                     AsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: { Color.clear }
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .circular))
+                        .clipShape(RoundedRectangle(cornerRadius: hz(6), style: .circular))
                 }
             }
-            .frame(width: 22, height: 22)
-            Text(name).hzFont(HzTokens.Typography.chip).foregroundStyle(theme.colors.fg).lineLimit(1)
+            .frame(width: hz(22), height: hz(22))
+            Text(name).hzFont(hz.type.chip).foregroundStyle(theme.colors.fg).lineLimit(1)
         }
-        .padding(.leading, 7)
-        .padding(.trailing, 14)
-        .frame(height: HzTokens.Size.chip)
+        .padding(.leading, hz(7))
+        .padding(.trailing, hz(14))
+        .frame(height: hz.size.chip)
         .background(Capsule().fill(theme.colors.hover))
         .fixedSize()
         if node.a2uiHasAction("onClick") {
-            Button { node.a2uiPerform("onClick") } label: { chip.frame(minHeight: HzTokens.Size.minTarget) }
+            Button { node.a2uiPerform("onClick") } label: { chip.frame(minHeight: hz.size.minTarget) }
                 .buttonStyle(HzPressStyle(shape: Capsule()))
                 .disabled(node.a2uiDisabled)
                 .opacity(node.a2uiDisabled ? 0.5 : 1)
@@ -85,6 +86,7 @@ struct MobileResourceChip: View {
 
 /// A round avatar: the image, else initials on the AI gradient; `bot` draws the Bot glyph. Optional status dot.
 struct MobileAvatarCircle: View {
+    @Environment(\.hzMetrics) private var hz
     let name: String
     var src: String? = nil
     var size: CGFloat = 32
@@ -108,7 +110,7 @@ struct MobileAvatarCircle: View {
         }
         .foregroundStyle(theme.colors.accentFg)
         .frame(width: size, height: size)
-        .overlay { if let ring { Circle().strokeBorder(ring, lineWidth: 2).padding(-2) } }
+        .overlay { if let ring { Circle().strokeBorder(ring, lineWidth: 2).padding(hz(-2)) } }
         .overlay(alignment: .bottomTrailing) {
             if let status {
                 Circle().fill(statusColor(status))
@@ -142,6 +144,7 @@ struct MobileAvatar: View {
 
 /// `AvatarStack`: overlapping avatars ringed in the background colour, then a "+N" chip.
 struct MobileAvatarStack: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
@@ -160,10 +163,10 @@ struct MobileAvatarStack: View {
                     .hzFont(.sans(max(size * 0.36, 9), line: size * 0.5, weight: 600))
                     .foregroundStyle(theme.colors.fg)
                     .frame(minWidth: size, minHeight: size)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, hz(4))
                     .background(Capsule().fill(theme.colors.hover))
                     .background(Capsule().fill(theme.colors.bg))
-                    .overlay(Capsule().strokeBorder(theme.colors.bg, lineWidth: 2).padding(-2))
+                    .overlay(Capsule().strokeBorder(theme.colors.bg, lineWidth: 2).padding(hz(-2)))
             }
         }
         .accessibilityElement(children: .ignore)
@@ -173,6 +176,7 @@ struct MobileAvatarStack: View {
 
 /// `StatusPill`: an `HzTag` with the status dot (the busy arc while syncing), the label and the detail.
 struct MobileStatusPill: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
@@ -183,21 +187,21 @@ struct MobileStatusPill: View {
         let status = node.string(for: "status") ?? "idle"
         let tone = MobileTone.status(status)
         let (tint, fg) = theme.tone(tone)
-        HStack(spacing: 6) {
+        HStack(spacing: hz(6)) {
             if status == "syncing" {
-                MobileSpinner(size: 12)
+                MobileSpinner(size: hz(12))
             } else {
-                Circle().fill(fg).frame(width: HzTokens.Size.dot, height: HzTokens.Size.dot)
+                Circle().fill(fg).frame(width: hz.size.dot, height: hz.size.dot)
             }
-            Text(node.string(for: "label") ?? Self.labels[status] ?? status).hzFont(HzTokens.Typography.caption)
+            Text(node.string(for: "label") ?? Self.labels[status] ?? status).hzFont(hz.type.caption)
             if let detail = node.string(for: "detail"), !detail.isEmpty {
                 Text(detail).hzFont(.mono(12, line: 16, weight: 500)).opacity(0.8)
             }
         }
         .lineLimit(1)
         .foregroundStyle(fg)
-        .padding(.horizontal, 10)
-        .frame(height: HzTokens.Size.tag)
+        .padding(.horizontal, hz(10))
+        .frame(height: hz.size.tag)
         .background(Capsule().fill(tint))
         .fixedSize()
         .accessibilityElement(children: .combine)
@@ -206,13 +210,14 @@ struct MobileStatusPill: View {
 
 /// `DeltaPill`: the value (mono) and its change as a tinted tag (up ok, down risk, unless a tone is given).
 struct MobileDeltaPill: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let delta = node.double(for: "delta") ?? 0
-        HStack(spacing: 8) {
-            Text(node.string(for: "value") ?? "").hzFont(HzTokens.Typography.codeLarge).foregroundStyle(theme.colors.fg)
+        HStack(spacing: hz(8)) {
+            Text(node.string(for: "value") ?? "").hzFont(hz.type.codeLarge).foregroundStyle(theme.colors.fg)
             MobilePill(text: MobileFormat.delta(delta), tone: MobileTone.of(node.string(for: "tone"),
                                                                             default: delta < 0 ? .risk : .ok),
                        mono: true)
@@ -225,33 +230,34 @@ struct MobileDeltaPill: View {
 /// `Stat`: label (with icon) over the value (title type) and unit, the change, and the trend line. Flat: it sits in
 /// a card or a row of stats.
 struct MobileStat: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let tone = MobileTone.of(node.string(for: "tone"), default: .accent)
         let spark = (node.a2uiJSON("spark")?.arrayValue ?? []).compactMap(\.doubleValue)
-        VStack(alignment: .leading, spacing: HzTokens.Space.xs) {
-            HStack(spacing: 6) {
-                if let icon = node.string(for: "icon") { MobileNamedIcon(name: icon, size: 14) }
-                Text(node.string(for: "label") ?? "").hzFont(HzTokens.Typography.footnote).lineLimit(2)
+        VStack(alignment: .leading, spacing: hz.space.xs) {
+            HStack(spacing: hz(6)) {
+                if let icon = node.string(for: "icon") { MobileNamedIcon(name: icon, size: hz(14)) }
+                Text(node.string(for: "label") ?? "").hzFont(hz.type.footnote).lineLimit(2)
             }
             .foregroundStyle(theme.colors.muted)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(node.string(for: "value") ?? "").hzFont(HzTokens.Typography.title).foregroundStyle(theme.colors.fg)
+            HStack(alignment: .firstTextBaseline, spacing: hz(4)) {
+                Text(node.string(for: "value") ?? "").hzFont(hz.type.title).foregroundStyle(theme.colors.fg)
                     .lineLimit(1).minimumScaleFactor(0.7)
                 if let unit = node.string(for: "unit") {
-                    Text(unit).hzFont(HzTokens.Typography.footnote).foregroundStyle(theme.colors.muted)
+                    Text(unit).hzFont(hz.type.footnote).foregroundStyle(theme.colors.muted)
                 }
             }
             if let delta = node.double(for: "delta") {
-                Text(MobileFormat.delta(delta)).hzFont(HzTokens.Typography.caption)
+                Text(MobileFormat.delta(delta)).hzFont(hz.type.caption)
                     .foregroundStyle(theme.tone(MobileTone.of(node.string(for: "tone"),
                                                               default: delta < 0 ? .risk : .ok)).fg)
             }
             if spark.count > 1 {
                 MobileSparkline(values: spark, color: MobileTone.solid(tone, theme), area: true, height: 28)
-                    .padding(.top, HzTokens.Space.xs)
+                    .padding(.top, hz.space.xs)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -274,6 +280,7 @@ struct MobileSparklineView: View {
 /// `PropertyGrid`: key/value rows (key muted, value right, mono when asked) in a row group per `group`, each under
 /// a section label that folds it when `collapsibleGroups`.
 struct MobilePropertyGrid: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @State private var folded: Set<String> = []
     @Environment(\.hzTheme) private var theme
@@ -305,15 +312,15 @@ struct MobilePropertyGrid: View {
             guard collapsible else { return }
             if folded.contains(name) { folded.remove(name) } else { folded.insert(name) }
         } label: {
-            HStack(spacing: 6) {
-                HzSectionLabel(name, top: HzTokens.Space.md)
+            HStack(spacing: hz(6)) {
+                HzSectionLabel(name, top: hz.space.md)
                 if collapsible {
-                    HzIconView(folded.contains(name) ? .chevronRight : .chevronDown, size: HzTokens.Size.iconXSmall)
+                    HzIconView(folded.contains(name) ? .chevronRight : .chevronDown, size: hz.size.iconXSmall)
                         .foregroundStyle(theme.colors.muted)
-                        .padding(.top, HzTokens.Space.xs)
+                        .padding(.top, hz.space.xs)
                 }
             }
-            .frame(minHeight: HzTokens.Size.minTarget)
+            .frame(minHeight: hz.size.minTarget)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -321,24 +328,25 @@ struct MobilePropertyGrid: View {
     }
 
     private func line(_ row: JSONValue) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: HzTokens.Space.md) {
-            Text(row.a2uiString("key") ?? "").hzFont(HzTokens.Typography.body).foregroundStyle(theme.colors.muted)
+        HStack(alignment: .firstTextBaseline, spacing: hz.space.md) {
+            Text(row.a2uiString("key") ?? "").hzFont(hz.type.body).foregroundStyle(theme.colors.muted)
                 .lineLimit(1)
             Text(row.a2uiString("value") ?? "")
-                .hzFont(row.a2uiBool("mono") ? .mono(15, line: 22, weight: 400) : HzTokens.Typography.body)
+                .hzFont(row.a2uiBool("mono") ? .mono(15, line: 22, weight: 400) : hz.type.body)
                 .foregroundStyle(theme.colors.fg)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .padding(.horizontal, HzTokens.Space.lg)
-        .padding(.vertical, HzTokens.Space.md)
-        .frame(minHeight: HzTokens.Size.minTarget + 4)
+        .padding(.horizontal, hz.space.lg)
+        .padding(.vertical, hz.space.md)
+        .frame(minHeight: hz.size.minTarget + 4)
         .accessibilityElement(children: .combine)
     }
 }
 
 /// `Timeline`: events on a 1pt rail, each with a status mark (or its icon), title, time and description.
 struct MobileTimeline: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @Environment(\.hzTheme) private var theme
 
@@ -346,14 +354,14 @@ struct MobileTimeline: View {
         let items = node.a2uiList("items")
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                HStack(alignment: .top, spacing: HzTokens.Space.md) {
-                    VStack(spacing: 4) {
-                        mark(item).frame(width: 24, height: 24)
+                HStack(alignment: .top, spacing: hz.space.md) {
+                    VStack(spacing: hz(4)) {
+                        mark(item).frame(width: hz(24), height: hz(24))
                         if index < items.count - 1 { theme.colors.hair.frame(width: 1).frame(maxHeight: .infinity) }
                     }
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(alignment: .firstTextBaseline, spacing: HzTokens.Space.sm) {
-                            Text(item.a2uiString("title") ?? "").hzFont(HzTokens.Typography.bodyStrong)
+                    VStack(alignment: .leading, spacing: hz(2)) {
+                        HStack(alignment: .firstTextBaseline, spacing: hz.space.sm) {
+                            Text(item.a2uiString("title") ?? "").hzFont(hz.type.bodyStrong)
                                 .foregroundStyle(theme.colors.fg)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             if let time = item.a2uiString("time") {
@@ -363,7 +371,7 @@ struct MobileTimeline: View {
                         if let description = item.a2uiString("description") { MobileCaption(text: description) }
                     }
                     .padding(.top, 1)
-                    .padding(.bottom, index < items.count - 1 ? HzTokens.Space.lg : 0)
+                    .padding(.bottom, index < items.count - 1 ? hz.space.lg : 0)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -374,10 +382,10 @@ struct MobileTimeline: View {
         let status = item.a2uiString("status")
         if let icon = item.a2uiString("icon") {
             let (tint, fg) = theme.tone(MobileTone.status(status))
-            MobileNamedIcon(name: icon, size: 14).foregroundStyle(fg)
-                .frame(width: 24, height: 24).background(Circle().fill(tint))
+            MobileNamedIcon(name: icon, size: hz(14)).foregroundStyle(fg)
+                .frame(width: hz(24), height: hz(24)).background(Circle().fill(tint))
         } else {
-            MobileStatusMark(status: status, size: 20)
+            MobileStatusMark(status: status, size: hz(20))
         }
     }
 }
@@ -385,6 +393,7 @@ struct MobileTimeline: View {
 /// `Tree`: 44pt rows indented 16 per level; folders open and close, a leaf selects (writing `selected`) and fires
 /// `onActivate` with its `nodeId`. Git status letters and badges trail.
 struct MobileTree: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @State private var open: Set<String>?
     @State private var fallbackSelection: String?
@@ -433,25 +442,25 @@ struct MobileTree: View {
                 node.a2uiPerform("onActivate", attaching: ["nodeId": .string(line.id)])
             }
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: hz(8)) {
                 ForEach(0..<line.depth, id: \.self) { _ in
                     (guides ? theme.colors.hair : .clear).frame(width: 1).frame(maxHeight: .infinity)
-                        .frame(width: 16, alignment: .center)
+                        .frame(width: hz(16), alignment: .center)
                 }
                 Group {
                     if line.isFolder {
-                        HzIconView(isOpen ? .chevronDown : .chevronRight, size: HzTokens.Size.iconXSmall)
+                        HzIconView(isOpen ? .chevronDown : .chevronRight, size: hz.size.iconXSmall)
                     } else {
                         Color.clear
                     }
                 }
-                .frame(width: 16)
+                .frame(width: hz(16))
                 .foregroundStyle(theme.colors.muted)
                 MobileNamedIcon(name: line.item.a2uiString("icon") ?? icon(line, open: isOpen),
-                                size: HzTokens.Size.iconXSmall)
+                                size: hz.size.iconXSmall)
                     .foregroundStyle(line.isFolder ? theme.colors.accentText : theme.colors.muted)
                 Text(line.item.a2uiString("label") ?? line.id)
-                    .hzFont(line.isFolder ? HzTokens.Typography.bodyStrong : .mono(14, line: 20, weight: 400))
+                    .hzFont(line.isFolder ? hz.type.bodyStrong : .mono(14, line: 20, weight: 400))
                     .foregroundStyle(status == "deleted" || status == "ignored" ? theme.colors.muted : theme.colors.fg)
                     .strikethrough(status == "deleted")
                     .lineLimit(1)
@@ -463,19 +472,19 @@ struct MobileTree: View {
                 if let letter = Self.letters[status] {
                     Text(letter).hzFont(.mono(12, line: 16, weight: 600))
                         .foregroundStyle(theme.tone(MobileTone.status(status == "added" ? "ok" : status)).fg)
-                        .frame(width: 14)
+                        .frame(width: hz(14))
                 }
             }
-            .padding(.horizontal, 12)
-            .frame(height: HzTokens.Size.minTarget)
+            .padding(.horizontal, hz(12))
+            .frame(height: hz.size.minTarget)
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: HzTokens.Radius.field, style: .circular).fill(theme.colors.hover)
+                    RoundedRectangle(cornerRadius: hz.radius.field, style: .circular).fill(theme.colors.hover)
                 }
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(HzPressStyle(shape: RoundedRectangle(cornerRadius: HzTokens.Radius.field), scales: false))
+        .buttonStyle(HzPressStyle(shape: RoundedRectangle(cornerRadius: hz.radius.field), scales: false))
         .disabled(disabled)
         .opacity(disabled ? 0.5 : 1)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -502,6 +511,7 @@ struct MobileTree: View {
 
 /// `ResourceTable`: one row per resource: status-tinted lead tile, name, mono type · updated · size, status tag.
 struct MobileResourceTable: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
 
     private static let labels = ["ok": "OK", "syncing": "Syncing", "warning": "Warning", "error": "Error"]
@@ -512,7 +522,7 @@ struct MobileResourceTable: View {
                 let status = row.a2uiString("status") ?? "ok"
                 let tone = MobileTone.status(status)
                 HzRow(content: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: hz(12)) {
                         MobileLead(icon: Self.icon(row.a2uiString("type")), tone: tone)
                         HzRowText(row.a2uiString("name") ?? "",
                                   subtitle: [row.a2uiString("type"), row.a2uiString("updated"), row.a2uiString("size")]
@@ -541,6 +551,7 @@ struct MobileResourceTable: View {
 /// line, the first right-aligned column trailing. Sortable columns become sort chips; selectable grids add a check
 /// box per row (writing `selected`); a row tap fires `onRowActivate` with its `rowId`.
 struct MobileDataGrid: View {
+    @Environment(\.hzMetrics) private var hz
     let node: Node
     @State private var sort: (key: String, ascending: Bool)?
     @State private var fallbackSelection: [String] = []
@@ -554,9 +565,9 @@ struct MobileDataGrid: View {
         }
         let rows = sorted(node.a2uiList("rows"), by: active)
         let sortable = columns.filter { $0.a2uiBool("sortable") }
-        VStack(alignment: .leading, spacing: HzTokens.Space.md) {
+        VStack(alignment: .leading, spacing: hz.space.md) {
             if !sortable.isEmpty {
-                A2UIFlowLayout(spacing: HzTokens.Space.sm) {
+                A2UIFlowLayout(spacing: hz.space.sm) {
                     ForEach(Array(sortable.enumerated()), id: \.offset) { _, column in
                         let key = column.a2uiString("key") ?? ""
                         let on = active?.key == key
@@ -594,11 +605,11 @@ struct MobileDataGrid: View {
         let activates = node.a2uiHasAction("onRowActivate")
         let subtitle = rest.compactMap { column in column.a2uiString("key").flatMap { row.a2uiString($0) } }
             .filter { !$0.isEmpty }.joined(separator: " · ")
-        let content = HStack(spacing: 12) {
+        let content = HStack(spacing: hz(12)) {
             if selectable {
                 Button { toggle(id) } label: {
                     MobileCheckMark(isOn: isSelected)
-                        .frame(width: HzTokens.Size.minTarget - 18, height: HzTokens.Size.minTarget)
+                        .frame(width: hz.size.minTarget - 18, height: hz.size.minTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -607,10 +618,10 @@ struct MobileDataGrid: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(first.flatMap { $0.a2uiString("key") }.flatMap { row.a2uiString($0) } ?? id)
                     .hzFont(first?.a2uiBool("mono") == true ? .mono(15, line: 22, weight: 500)
-                        : HzTokens.Typography.bodyStrong)
+                        : hz.type.bodyStrong)
                     .foregroundStyle(theme.colors.fg)
                 if !subtitle.isEmpty, !compact {
-                    Text(subtitle).hzFont(HzTokens.Typography.footnote).foregroundStyle(theme.colors.muted)
+                    Text(subtitle).hzFont(hz.type.footnote).foregroundStyle(theme.colors.muted)
                 }
             }
             .lineLimit(1)
@@ -619,12 +630,12 @@ struct MobileDataGrid: View {
                 Text(value).hzFont(.mono(14, line: 20, weight: 500)).foregroundStyle(theme.colors.fg)
             }
             if activates {
-                HzIconView(.chevronRight, size: HzTokens.Size.iconSmall).foregroundStyle(theme.colors.muted)
+                HzIconView(.chevronRight, size: hz.size.iconSmall).foregroundStyle(theme.colors.muted)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, compact ? 0 : 8)
-        .frame(minHeight: compact ? HzTokens.Size.minTarget : HzTokens.Size.row)
+        .padding(.horizontal, hz(16))
+        .padding(.vertical, compact ? 0 : hz(8))
+        .frame(minHeight: compact ? hz.size.minTarget : hz.size.row)
         .background { if isSelected { theme.colors.hover } }
         .contentShape(Rectangle())
         return Button {
@@ -640,12 +651,12 @@ struct MobileDataGrid: View {
     }
 
     private var placeholderRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Capsule().fill(theme.colors.hover).frame(width: 160, height: 12)
-            Capsule().fill(theme.colors.hover).frame(width: 100, height: 10)
+        VStack(alignment: .leading, spacing: hz(8)) {
+            Capsule().fill(theme.colors.hover).frame(width: hz(160), height: hz(12))
+            Capsule().fill(theme.colors.hover).frame(width: hz(100), height: hz(10))
         }
-        .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, minHeight: HzTokens.Size.row, alignment: .leading)
+        .padding(.horizontal, hz(16))
+        .frame(maxWidth: .infinity, minHeight: hz.size.row, alignment: .leading)
         .accessibilityLabel("Loading")
     }
 

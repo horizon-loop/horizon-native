@@ -44,9 +44,12 @@ extension View {
         })
     }
 
-    /// Paints a surface of `level` behind this view with the card radius (12).
+    /// Paints a surface of `level` behind this view with the card radius (12 at regular).
     public func hzSurface(_ level: HzElevation) -> some View {
-        hzSurface(level, in: RoundedRectangle(cornerRadius: T.Radius.card))
+        modifier(HzThemed { theme, hz, content in
+            content.hzBoxShadow(level.shadows(theme), fill: .color(level.fill(theme)),
+                                in: RoundedRectangle(cornerRadius: hz.radius.card))
+        })
     }
 
     /// `hz-tray`: the raised tray gradient and shadow.
@@ -95,21 +98,26 @@ extension View {
     }
 }
 
-/// Reads the desktop theme for a modifier closure.
+/// Reads the desktop theme (and the scale's metrics) for a modifier closure.
 struct HzThemed<Output: View>: ViewModifier {
-    let build: (HzDesktopTheme, AnyView) -> Output
+    let build: (HzDesktopTheme, HzDesktopMetrics, AnyView) -> Output
     @Environment(\.hzDesktopTheme) private var theme
+    @Environment(\.hzDesktopMetrics) private var hz
 
-    init(_ build: @escaping (HzDesktopTheme, AnyView) -> Output) { self.build = build }
+    init(_ build: @escaping (HzDesktopTheme, AnyView) -> Output) { self.build = { theme, _, content in build(theme, content) } }
 
-    func body(content: Content) -> some View { build(theme, AnyView(content)) }
+    init(_ build: @escaping (HzDesktopTheme, HzDesktopMetrics, AnyView) -> Output) { self.build = build }
+
+    func body(content: Content) -> some View { build(theme, hz, AnyView(content)) }
 }
 
 // MARK: Tactile parts
 
 /// Raised tactile container for toolbars, action bars and palettes (web `Tray`): items in a row, `padding` sm 6 /
-/// md 8 on every side, gap 8, radius `key` (card 12), `tray` (16) or `full` (a pill).
+/// md the tray padding (8; small 4) on every side, gap 8, radius `key` (card 12), `tray` (16) or `full` (a pill).
+/// Lengths are regular-scale points; the tray scales them with the UI scale.
 public struct HzTray<Content: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let padding: HzTrayPadding
     let radius: HzTrayRadius
     let spacing: CGFloat
@@ -123,34 +131,38 @@ public struct HzTray<Content: View>: View {
         self.content = content()
     }
 
-    var inset: CGFloat { padding == .sm ? T.Space.s6 : T.Space.s8 }
+    var inset: CGFloat { padding == .sm ? hz(T.Space.s6) : hz.trayPad }
 
     public var body: some View {
-        HStack(spacing: spacing) { content }
+        HStack(spacing: hz(spacing)) { content }
             .padding(inset)
-            .hzTray(in: HzTrayShape(radius: radius))
-            .hzAuditTag("tray", radius: radius == .full ? .infinity : radius == .key ? T.Radius.card : T.Radius.tray)
+            .hzTray(in: HzTrayShape(radius: radius, metrics: hz))
+            .hzAuditTag("tray", radius: radius == .full ? .infinity : radius == .key ? hz.radius.card : hz.radius.tray)
     }
 }
 
-/// A tray's edge padding: `sm` 6, `md` 8.
+/// A tray's edge padding: `sm` 6, `md` the scale's tray padding (8; small 4).
 public enum HzTrayPadding: Sendable, Equatable { case sm, md }
 
 /// A tray's corners: `key` (the card radius 12), `tray` (16), `full` (a pill).
 public enum HzTrayRadius: Sendable, Equatable { case key, tray, full }
 
-/// The tray's outline for a `HzTrayRadius`.
+/// The tray's outline for a `HzTrayRadius`, with the radii of `metrics`' scale.
 public struct HzTrayShape: InsettableShape {
     let radius: HzTrayRadius
+    let metrics: HzDesktopMetrics
     var insetAmount: CGFloat = 0
 
-    public init(radius: HzTrayRadius) { self.radius = radius }
+    public init(radius: HzTrayRadius, metrics: HzDesktopMetrics = .regular) {
+        self.radius = radius
+        self.metrics = metrics
+    }
 
     public func path(in rect: CGRect) -> Path {
         let r: CGFloat
         switch radius {
-        case .key: r = T.Radius.card
-        case .tray: r = T.Radius.tray
+        case .key: r = metrics.radius.card
+        case .tray: r = metrics.radius.tray
         case .full: r = min(rect.width, rect.height) / 2 + insetAmount
         }
         return RoundedRectangle(cornerRadius: max(0, r - insetAmount), style: .circular)
@@ -194,6 +206,7 @@ public struct HzGroove: View {
 /// Keyboard shortcut drawn as keycaps (web `Kbd`): each key mono xs, muted, on the keycap recipe with the chip
 /// radius; `sm` 18 tall (4 sideways), `md` 26 (6), 2 apart.
 public struct HzKbd: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     public enum Size: Sendable { case sm, md }
     let keys: [String]
     let size: Size
@@ -205,16 +218,16 @@ public struct HzKbd: View {
     }
 
     public var body: some View {
-        HStack(spacing: T.Space.s2) {
+        HStack(spacing: hz(T.Space.s2)) {
             ForEach(Array(keys.enumerated()), id: \.offset) { _, key in
-                let height: CGFloat = size == .sm ? 18 : 26
+                let height: CGFloat = hz(size == .sm ? 18 : 26)
                 Text(key)
-                    .hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono))
+                    .hzFont(HzDesktopTextStyle(hz.type.xs, family: .mono))
                     .foregroundStyle(theme.colors.fgMuted)
-                    .padding(.horizontal, size == .sm ? T.Space.s4 : T.Space.s6)
+                    .padding(.horizontal, size == .sm ? hz(T.Space.s4) : hz(T.Space.s6))
                     .frame(minWidth: height, minHeight: height, maxHeight: height)
                     .hzBoxShadow(theme.shadows.key, fill: theme.keyFill,
-                                 in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                                 in: RoundedRectangle(cornerRadius: hz.radius.chip))
             }
         }
         .fixedSize()

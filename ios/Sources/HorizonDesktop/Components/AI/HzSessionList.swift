@@ -109,6 +109,7 @@ extension HzAgentState {
 /// danger). A raised highlight glides under the hovered row. Keyboard: Up/Down, Home/End move focus; Return or Space
 /// selects; a click selects.
 public struct HzSessionList: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let sessions: [HzSessionItem]
     let externalSelection: Binding<String?>?
     let onNew: (() -> Void)?
@@ -142,10 +143,10 @@ public struct HzSessionList: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s4) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s4)) {
             HStack {
                 Text("Sessions")
-                    .hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
+                    .hzFont(HzDesktopTextStyle(hz.type.base, weight: T.Typography.Weight.medium))
                     .foregroundStyle(theme.colors.fg)
                     .accessibilityAddTraits(.isHeader)
                     .hzAuditTag("sessions.header.title")
@@ -153,9 +154,9 @@ public struct HzSessionList: View {
                 HzIconButton(.plus, label: "New session", variant: .secondary, size: .sm) { onNew?() }
                     .hzAuditTag("sessions.header.new")
             }
-            .padding(.leading, T.Space.s10)
-            .padding(.trailing, T.Space.s4)
-            .frame(height: 36) // web: h-9
+            .padding(.leading, hz(T.Space.s10))
+            .padding(.trailing, hz(T.Space.s4))
+            .frame(height: hz(36)) // web: h-9
             .hzAuditTag("sessions.header")
             VStack(spacing: 0) {
                 ForEach(sessions) { row($0) }
@@ -173,40 +174,40 @@ public struct HzSessionList: View {
     }
 
     private func row(_ s: HzSessionItem) -> some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.key)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.key)
         let selected = selection == s.id
-        let xs = HzDesktopTextStyle(T.Typography.xs)
-        let mono = HzDesktopTextStyle(T.Typography.xs, family: .mono)
-        return VStack(alignment: .leading, spacing: T.Space.s4) {
-            HStack(spacing: T.Space.s10) {
+        let xs = HzDesktopTextStyle(hz.type.xs)
+        let mono = HzDesktopTextStyle(hz.type.xs, family: .mono)
+        return VStack(alignment: .leading, spacing: hz(T.Space.s4)) {
+            HStack(spacing: hz(T.Space.s10)) {
                 HzStatusDot(s.status.sessionDot)
                 Text(s.title).lineLimit(1).truncationMode(.tail)
-                    .hzFont(HzDesktopTextStyle(T.Typography.base, weight: s.unread ? T.Typography.Weight.semibold
+                    .hzFont(HzDesktopTextStyle(hz.type.base, weight: s.unread ? T.Typography.Weight.semibold
                                                    : T.Typography.Weight.regular))
                     .foregroundStyle(theme.colors.fg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if s.status == .waiting {
-                    Circle().fill(theme.colors.warning).frame(width: 8, height: 8)
-                        .background(Circle().fill(theme.colors.surface).padding(-2)) // web: ring-2 ring-hz-surface
+                    Circle().fill(theme.colors.warning).frame(width: hz(8), height: hz(8))
+                        .background(Circle().fill(theme.colors.surface).padding(hz(-2))) // web: ring-2 ring-hz-surface
                 }
                 Text(s.updated).font(xs.tabularFont).hzFont(xs).foregroundStyle(theme.colors.fgSubtle).fixedSize()
             }
             .hzAuditTag("session.row.title")
             if s.branch != nil || s.changes != nil {
-                HStack(spacing: T.Space.s8) {
+                HStack(spacing: hz(T.Space.s8)) {
                     if let branch = s.branch {
-                        HStack(spacing: T.Space.s4) {
+                        HStack(spacing: hz(T.Space.s4)) {
                             HzIconView(.gitBranch, size: 12)
                             Text(branch).lineLimit(1).truncationMode(.tail).hzFont(mono)
                         }
                         .foregroundStyle(theme.colors.fgMuted)
-                        .padding(.horizontal, T.Space.s6)
-                        .frame(height: 18) // web: h-4.5
-                        .background(theme.colors.hover2, in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                        .padding(.horizontal, hz(T.Space.s6))
+                        .frame(height: hz(18)) // web: h-4.5
+                        .background(theme.colors.hover2, in: RoundedRectangle(cornerRadius: hz.radius.chip))
                     }
                     Spacer(minLength: 0)
                     if let changes = s.changes {
-                        HStack(spacing: T.Space.s6) {
+                        HStack(spacing: hz(T.Space.s6)) {
                             Text("+\(changes.added)").foregroundStyle(theme.colors.successFg)
                             Text("−\(changes.removed)").foregroundStyle(theme.colors.dangerFg)
                         }
@@ -214,12 +215,12 @@ public struct HzSessionList: View {
                         .fixedSize()
                     }
                 }
-                .padding(.leading, 18) // web: pl-[18px] (under the title: dot 8 + gap 10)
+                .padding(.leading, hz(18)) // web: pl-[18px] (under the title: dot 8 + gap 10)
                 .hzAuditTag("session.row.meta")
             }
         }
-        .padding(.horizontal, T.Space.s10)
-        .padding(.vertical, T.Space.s8)
+        .padding(.horizontal, hz(T.Space.s10))
+        .padding(.vertical, hz(T.Space.s8))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { if selected { shape.fill(theme.colors.selected) } }
         .background {
@@ -227,7 +228,7 @@ public struct HzSessionList: View {
                 Color.clear.hzRaisedHighlight(in: shape).matchedGeometryEffect(id: "hz.glide", in: glide)
             }
         }
-        .hzAuditTag("session.row", radius: T.Radius.key)
+        .hzAuditTag("session.row", radius: hz.radius.key)
         .hzFocusRing(hasFocus && keyboardFocus && navigation.focused == s.id, in: shape)
         .contentShape(Rectangle())
         .onHover { inside in

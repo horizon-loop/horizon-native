@@ -150,7 +150,7 @@ fun HzToolRun(
     val c = HzTheme.colors
     val source = remember { MutableInteractionSource() }
     val look = hzLook(source)
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.key)
+    val shape = RoundedCornerShape(HzTheme.radius.key)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             Modifier
@@ -189,7 +189,7 @@ fun HzToolRun(
                     }
                 }
                 if (call.error != null) {
-                    Box(Modifier.fillMaxWidth().background(c.dangerTint, RoundedCornerShape(HzDesktopTokens.Radius.field)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    Box(Modifier.fillMaxWidth().background(c.dangerTint, RoundedCornerShape(HzTheme.radius.field)).padding(horizontal = 12.dp, vertical = 8.dp)) {
                         HzText(call.error, step = HzType.sm, color = c.dangerFg)
                     }
                 }

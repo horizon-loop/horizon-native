@@ -8,6 +8,7 @@ public enum HzAvatarStatus: String, Sendable, CaseIterable { case online, busy, 
 /// Person or agent avatar (web `Avatar`): initials on a categorical colour picked from the name, or the Bot glyph on
 /// the AI gradient; an optional status dot ringed with the surface colour. Sizes 16, 20, 24, 32, 40.
 public struct HzAvatar: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let name: String
     let size: CGFloat
     let status: HzAvatarStatus?
@@ -41,8 +42,8 @@ public struct HzAvatar: View {
         case ..<18: return HzTextStep(size: 7, lineHeight: 7) // web: text-[7px]
         case ..<22: return HzTextStep(size: 8, lineHeight: 8) // web: text-[8px]
         case ..<28: return HzTextStep(size: 10, lineHeight: 10) // web: text-[10px]
-        case ..<36: return T.Typography.xs
-        default: return T.Typography.sm
+        case ..<36: return hz.type.xs
+        default: return hz.type.sm
         }
     }
 
@@ -63,22 +64,22 @@ public struct HzAvatar: View {
                 if bot {
                     HzIconView(.bot, size: (size * 0.53).rounded()) // web: GLYPH 9/11/13/17/21
                         .foregroundStyle(theme.colors.onFill) // web: FILL_TEXT.ai (on-fill)
-                        .frame(width: size, height: size)
+                        .frame(width: hz(size), height: hz(size))
                         .hzBoxShadow([], fill: .gradient(theme.aiGradient), in: Circle())
                 } else {
                     Text(Self.initials(name))
                         .hzFont(HzDesktopTextStyle(textStep, weight: T.Typography.Weight.semibold))
                         .foregroundStyle(theme.colors.onFill)
-                        .frame(width: size, height: size)
+                        .frame(width: hz(size), height: hz(size))
                         .background(catColor, in: Circle())
                 }
             }
             if status != nil {
-                Circle().fill(statusColor).frame(width: dot, height: dot)
-                    .background(Circle().fill(theme.colors.surface).padding(-2))
+                Circle().fill(statusColor).frame(width: hz(dot), height: hz(dot))
+                    .background(Circle().fill(theme.colors.surface).padding(hz(-2)))
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: hz(size), height: hz(size))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
     }

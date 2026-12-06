@@ -160,9 +160,9 @@ internal fun NumberField(p: HzProps, modifier: Modifier) {
     Row(
         modifier
             .fillMaxWidth()
-            .height(if (p.string("size") == "sm") HzTokens.Size.fieldPill else HzTokens.Size.field)
+            .height(if (p.string("size") == "sm") HzTheme.size.fieldPill else HzTheme.size.field)
             .alpha(if (disabled) 0.5f else 1f)
-            .hzDepth(HzTheme.depths.sunken, RoundedCornerShape(HzTokens.Radius.field))
+            .hzDepth(HzTheme.depths.sunken, RoundedCornerShape(HzTheme.radius.field))
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -190,13 +190,13 @@ internal fun NumberField(p: HzProps, modifier: Modifier) {
 private fun StepKey(icon: String, label: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
-            .size(HzTokens.Size.minTarget)
+            .size(HzTheme.size.minTarget)
             .alpha(if (enabled) 1f else 0.4f)
             .semantics { contentDescription = label }
             .hzClickable(CircleShape, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        NamedIcon(icon, size = HzTokens.Size.iconSmall, tint = HzTheme.colors.fg)
+        NamedIcon(icon, size = HzTheme.size.iconSmall, tint = HzTheme.colors.fg)
     }
 }
 
@@ -209,10 +209,10 @@ internal fun SwitchRow(p: HzProps, modifier: Modifier) {
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = HzTokens.Size.row)
+            .heightIn(min = HzTheme.size.row)
             .alpha(if (disabled) 0.5f else 1f)
             .hzToggleable(on, null, enabled = !disabled) { set(it) },
-        horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+        horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HzText(p.string("label") ?: "", Modifier.weight(1f), style = HzType.bodyStrong, color = HzTheme.colors.fg)
@@ -230,8 +230,8 @@ internal fun RadioGroup(p: HzProps, modifier: Modifier) {
     if (p.string("orientation") == "horizontal") {
         FlowRow(
             modifier.fillMaxWidth().alpha(if (disabled) 0.5f else 1f),
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
-            verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
+            verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
         ) {
             for (option in options) {
                 val value = option.str("value") ?: ""
@@ -255,7 +255,7 @@ internal fun RadioGroup(p: HzProps, modifier: Modifier) {
                     subtitle = option.str("description"),
                     onClick = if (off) null else ({ choose(value) }),
                     trailing = if (value == current) {
-                        { HzIcon(HzIcons.Check, size = HzTokens.Size.iconSmall, tint = HzTheme.colors.accent) }
+                        { HzIcon(HzIcons.Check, size = HzTheme.size.iconSmall, tint = HzTheme.colors.accent) }
                     } else {
                         null
                     },
@@ -282,12 +282,12 @@ internal fun Select(p: HzProps, modifier: Modifier) {
         modifier
             .fillMaxWidth()
             .alpha(if (disabled) 0.5f else 1f)
-            .hzClickable(RoundedCornerShape(HzTokens.Radius.field), enabled = !disabled) { open = true }
+            .hzClickable(RoundedCornerShape(HzTheme.radius.field), enabled = !disabled) { open = true }
             .mobileFieldWell(pill = p.string("size") == "sm"),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        chosen?.str("icon")?.let { NamedIcon(it, size = HzTokens.Size.iconSmall, tint = c.muted) }
+        chosen?.str("icon")?.let { NamedIcon(it, size = HzTheme.size.iconSmall, tint = c.muted) }
         HzText(
             chosen?.str("label") ?: p.string("placeholder") ?: "Select",
             Modifier.weight(1f),
@@ -295,13 +295,13 @@ internal fun Select(p: HzProps, modifier: Modifier) {
             color = if (chosen == null) c.muted else c.fg,
             maxLines = 1,
         )
-        NamedIcon("ChevronsUpDown", size = HzTokens.Size.iconSmall, tint = c.muted)
+        NamedIcon("ChevronsUpDown", size = HzTheme.size.iconSmall, tint = c.muted)
     }
     MobileSheet(visible = open, onDismiss = { open = false }) {
         val groups = options.groupBy { it.str("group") ?: "" }
-        Column(Modifier.padding(bottom = HzTokens.Space.sm)) {
+        Column(Modifier.padding(bottom = HzTheme.space.sm)) {
             for ((name, items) in groups) {
-                if (name.isNotEmpty()) HzSectionLabel(name, top = HzTokens.Space.sm)
+                if (name.isNotEmpty()) HzSectionLabel(name, top = HzTheme.space.sm)
                 MobileRowGroup(separatorInset = if (items.any { it.str("icon") != null }) 60.dp else 16.dp) {
                     for (option in items) {
                         val value = option.str("value") ?: ""
@@ -316,7 +316,7 @@ internal fun Select(p: HzProps, modifier: Modifier) {
                                 open = false
                             }),
                             trailing = if (value == current) {
-                                { HzIcon(HzIcons.Check, size = HzTokens.Size.iconSmall, tint = c.accent) }
+                                { HzIcon(HzIcons.Check, size = HzTheme.size.iconSmall, tint = c.accent) }
                             } else {
                                 null
                             },
@@ -334,19 +334,19 @@ internal fun MobileRemovableChip(title: String, dot: Color? = null, icon: String
     val c = HzTheme.colors
     Row(
         Modifier
-            .height(HzTokens.Size.chip)
+            .height(HzTheme.size.chip)
             .background(c.hover, CircleShape)
             .padding(start = 14.dp, end = if (onRemove != null) 6.dp else 14.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (dot != null) Box(Modifier.size(HzTokens.Size.dot).background(dot, CircleShape))
-        if (icon != null) NamedIcon(icon, size = HzTokens.Size.iconXSmall, tint = c.muted)
+        if (dot != null) Box(Modifier.size(HzTheme.size.dot).background(dot, CircleShape))
+        if (icon != null) NamedIcon(icon, size = HzTheme.size.iconXSmall, tint = c.muted)
         HzText(title, style = HzType.chip, color = c.fg, maxLines = 1)
         if (onRemove != null) {
             Box(
                 Modifier
-                    .size(24.dp, HzTokens.Size.chip)
+                    .size(24.dp, HzTheme.size.chip)
                     .semantics { contentDescription = "Remove $title" }
                     .hzClickable(CircleShape, role = Role.Button, onClick = onRemove),
                 contentAlignment = Alignment.Center,
@@ -369,16 +369,16 @@ internal fun TagInput(p: HzProps, modifier: Modifier) {
     val draft = remember { TextFieldState() }
     Column(
         modifier.fillMaxWidth().alpha(if (disabled) 0.5f else 1f),
-        verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+        verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
     ) {
         FlowRow(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = HzTokens.Size.field)
-                .hzDepth(HzTheme.depths.sunken, RoundedCornerShape(HzTokens.Radius.field))
-                .padding(HzTokens.Space.sm),
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
-            verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+                .heightIn(min = HzTheme.size.field)
+                .hzDepth(HzTheme.depths.sunken, RoundedCornerShape(HzTheme.radius.field))
+                .padding(HzTheme.space.sm),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
+            verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
         ) {
             for (tag in tags) {
                 MobileRemovableChip(tag, onRemove = if (disabled) null else ({ set(tags - tag) }))
@@ -394,7 +394,7 @@ internal fun TagInput(p: HzProps, modifier: Modifier) {
                         .align(Alignment.CenterVertically)
                         .widthIn(min = 120.dp)
                         .width(IntrinsicSize.Max)
-                        .padding(horizontal = HzTokens.Space.sm),
+                        .padding(horizontal = HzTheme.space.sm),
                     enabled = !disabled,
                     onSubmit = {
                         val tag = draft.text.toString().trim()
@@ -406,8 +406,8 @@ internal fun TagInput(p: HzProps, modifier: Modifier) {
         }
         if (suggestions.isNotEmpty() && !full) {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
-                verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+                horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
+                verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
             ) {
                 for (suggestion in suggestions) {
                     HzChip("+ $suggestion", selected = false, onClick = { if (!disabled) set(tags + suggestion) })
@@ -435,13 +435,14 @@ internal fun FileDrop(p: HzProps, modifier: Modifier) {
     }
     val tint = tone.tint().let { if (tone == MobileTone.Neutral) it.copy(alpha = it.alpha * 0.5f) else it }
     val border = if (status == "dragging") c.accent else c.hair
+    val cardRadius = HzTheme.radius.card
     val pick = rememberDocumentPicker(p.string("accept"), multiple) { files -> p.perform("onFiles", mapOf("files" to files)) }
     Column(
         modifier
             .fillMaxWidth()
             .alpha(if (p.bool("disabled") == true) 0.5f else 1f)
             .drawBehind {
-                val radius = CornerRadius(HzTokens.Radius.card.toPx())
+                val radius = CornerRadius(cardRadius.toPx())
                 drawRoundRect(tint, cornerRadius = radius)
                 val w = 1.5.dp.toPx()
                 drawRoundRect(
@@ -452,8 +453,8 @@ internal fun FileDrop(p: HzProps, modifier: Modifier) {
                     style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))),
                 )
             }
-            .padding(HzTokens.Space.xxl),
-        verticalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+            .padding(HzTheme.space.xxl),
+        verticalArrangement = Arrangement.spacedBy(HzTheme.space.md),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         MobileLead(
@@ -480,7 +481,7 @@ internal fun FileDrop(p: HzProps, modifier: Modifier) {
             MobileProgressTrack(
                 fraction = p.number("progress")?.let { it / 100 },
                 color = c.accent,
-                modifier = Modifier.padding(horizontal = HzTokens.Space.xxl),
+                modifier = Modifier.padding(horizontal = HzTheme.space.xxl),
             )
         } else {
             HzButton(

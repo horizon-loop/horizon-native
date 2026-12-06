@@ -11,6 +11,7 @@ import SwiftUI
 /// The card: the phone's flat card, 12 radius, 14 inside, parts 12 apart; rows 48, Send 36.
 /// `value`, `otherText` and `status` are controlled when bound; without a `status` Send answers in place.
 public struct HzQuestion: View {
+    @Environment(\.hzMetrics) private var hz
     let title: String
     let description: String?
     let options: [HzQuestionOption]
@@ -90,10 +91,10 @@ public struct HzQuestion: View {
 
     public var body: some View {
         let answered = status == .answered
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: hz(12)) {
             header(answered: answered)
             if isOpen {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: hz(12)) {
                     HzOptionList {
                         ForEach(options) { option in
                             HzOptionRow(option: option, on: value.contains(option.id), multiple: multiple,
@@ -110,7 +111,7 @@ public struct HzQuestion: View {
             }
         }
         .hzAuditTag("question.content")
-        .padding(14)
+        .padding(hz(14))
         .frame(maxWidth: .infinity, alignment: .leading)
         .hzAgentCard()
         .hzAuditTag("question", radius: 12)
@@ -122,16 +123,16 @@ public struct HzQuestion: View {
     private func header(answered: Bool) -> some View {
         let replies = HzThreadEcho.shown(thread, echo: echo).count
         let answer = HzQuestionLogic.answer(options, value: value, otherText: other)
-        return HStack(alignment: answered ? .center : .top, spacing: 10) {
+        return HStack(alignment: answered ? .center : .top, spacing: hz(10)) {
             Group {
                 if answered {
-                    HzIconView(.check, size: 12).foregroundStyle(theme.colors.accentFg)
-                        .frame(width: 18, height: 18)
+                    HzIconView(.check, size: hz(12)).foregroundStyle(theme.colors.accentFg)
+                        .frame(width: hz(18), height: hz(18))
                         .background(Circle().fill(theme.colors.ok))
                 } else {
                     Circle().inset(by: 0.75)
                         .stroke(theme.colors.grab, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
-                        .frame(width: 18, height: 18)
+                        .frame(width: hz(18), height: hz(18))
                         .padding(.top, 1)
                 }
             }
@@ -150,28 +151,28 @@ public struct HzQuestion: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if answered && !answer.isEmpty {
-                HStack(spacing: 4) {
-                    HzIconView(.check, size: 11)
+                HStack(spacing: hz(4)) {
+                    HzIconView(.check, size: hz(11))
                     Text(verbatim: answer).hzFont(HzAgentType.xs.weighted(500)).lineLimit(1)
                 }
                 .foregroundStyle(theme.colors.okFg)
-                .padding(.horizontal, 7)
-                .frame(height: 18)
+                .padding(.horizontal, hz(7))
+                .frame(height: hz(18))
                 .background(Capsule().fill(theme.colors.okTint))
-                .frame(maxWidth: 150, alignment: .trailing)
+                .frame(maxWidth: hz(150), alignment: .trailing)
             }
             HzAgentIconButton(icon: isOpen ? .chevronUp : .chevronDown,
                               label: isOpen ? "Collapse question" : "Expand question") { isOpen.toggle() }
-                .padding(.trailing, -4)
+                .padding(.trailing, hz(-4))
                 .padding(.top, answered ? 0 : -2)
         }
     }
 
     private var otherRow: some View {
         let on = value.contains(HzQuestionLogic.other)
-        return HStack(spacing: 10) {
+        return HStack(spacing: hz(10)) {
             Button { pick(HzQuestionLogic.other) } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: hz(10)) {
                     HzPickMark(on: on, multiple: multiple)
                     Text("Other").hzFont(HzAgentType.base.weighted(500)).foregroundStyle(theme.colors.fg)
                 }
@@ -183,24 +184,24 @@ public struct HzQuestion: View {
             .accessibilityAddTraits(on ? [.isSelected] : [])
             HzAgentField(placeholder: "Your own answer", text: Binding(get: { other }, set: setOther),
                          disabled: locked, onSubmit: submit) { EmptyView() }
-                .padding(.vertical, 4)
+                .padding(.vertical, hz(4))
         }
-        .padding(.horizontal, 12)
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .padding(.horizontal, hz(12))
+        .frame(maxWidth: .infinity, minHeight: hz(48), alignment: .leading)
         .background(on ? theme.colors.accent.opacity(0.07) : .clear)
     }
 
     private var more: some View {
         let on = value.contains(HzQuestionLogic.more)
         return Button { pick(HzQuestionLogic.more) } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: hz(8)) {
                 HzPickMark(on: on, multiple: false)
-                HzIconView(.chat, size: 14).foregroundStyle(theme.colors.muted)
+                HzIconView(.chat, size: hz(14)).foregroundStyle(theme.colors.muted)
                 Text("Tell me more").hzFont(HzAgentType.sm.weighted(600)).foregroundStyle(theme.colors.fg)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 38)
+            .padding(.horizontal, hz(12))
+            .frame(maxWidth: .infinity, minHeight: hz(38))
             .background { HzDepthPaint(depth: theme.depths.raised, shape: Capsule()) }
             .contentShape(Capsule())
         }
@@ -211,7 +212,7 @@ public struct HzQuestion: View {
     }
 
     private var footer: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: hz(8)) {
             Text(HzQuestionLogic.statusLine(status, value: value, multiple: multiple))
                 .hzFont(HzAgentType.xs).foregroundStyle(theme.colors.subtle).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -244,6 +245,7 @@ public struct HzQuestion: View {
 /// recommended one starred and picked at first, the picked row open, picking a row opens it); Confirm (36) at the
 /// end, disabled with nothing picked. `value` is controlled when bound.
 public struct HzDecisionCard: View {
+    @Environment(\.hzMetrics) private var hz
     let title: String
     let options: [HzQuestionOption]
     let externalValue: Binding<String>?
@@ -275,9 +277,9 @@ public struct HzDecisionCard: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 6) {
-                HzIconView(.sparkles, size: 16).foregroundStyle(theme.colors.ai2)
+        VStack(alignment: .leading, spacing: hz(12)) {
+            HStack(spacing: hz(6)) {
+                HzIconView(.sparkles, size: hz(16)).foregroundStyle(theme.colors.ai2)
                 Text(verbatim: title).hzFont(HzAgentType.md.weighted(600)).foregroundStyle(theme.colors.fg)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -295,7 +297,7 @@ public struct HzDecisionCard: View {
             }
         }
         .hzAuditTag("decision.content")
-        .padding(14)
+        .padding(hz(14))
         .frame(maxWidth: .infinity, alignment: .leading)
         .hzAgentCard()
         .hzAuditTag("decision", radius: 12)

@@ -6,15 +6,16 @@ import SwiftUI
 /// Solid while text arrives; `idle` (waiting for the first token) blinks, on for the first half of every 1.05s,
 /// unless motion is reduced. Decorative (hidden from accessibility).
 public struct HzCaret: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let idle: Bool
-    let lineStyle: HzDesktopTextStyle
+    let lineStyle: HzDesktopTextStyle?
 
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.hzStaticRendering) private var isStatic
 
     /// `lineStyle` is the text the caret follows (its baseline places the bar); default md body text.
-    public init(idle: Bool = false, lineStyle: HzDesktopTextStyle = HzDesktopTextStyle(HzDesktopTokens.Typography.md)) {
+    public init(idle: Bool = false, lineStyle: HzDesktopTextStyle? = nil) {
         self.idle = idle
         self.lineStyle = lineStyle
     }
@@ -26,6 +27,7 @@ public struct HzCaret: View {
     }
 
     public var body: some View {
+        let lineStyle = self.lineStyle ?? HzDesktopTextStyle(hz.type.md)
         let baseline = HzCSSLineMetrics(lineStyle).cssBaseline
         Group {
             if idle && !reduceMotion && !isStatic {
@@ -36,13 +38,13 @@ public struct HzCaret: View {
                 bar
             }
         }
-        .padding(.leading, T.Space.s2) // web: ml-0.5
-        .padding(.top, baseline - 14) // web: h-4 on the baseline, translate-y-0.5
+        .padding(.leading, hz(T.Space.s2)) // web: ml-0.5
+        .padding(.top, baseline - hz(14)) // web: h-4 on the baseline, translate-y-0.5
         .frame(height: lineStyle.lineHeight, alignment: .top)
         .hzAuditTag("caret")
         .accessibilityHidden(true)
     }
 
-    private var bar: some View { theme.colors.ai2.frame(width: 2, height: 16) }
+    private var bar: some View { theme.colors.ai2.frame(width: hz(2), height: hz(16)) }
 }
 #endif

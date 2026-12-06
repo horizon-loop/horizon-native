@@ -170,7 +170,7 @@ internal fun HzTooltipBubble(text: String, shortcut: List<String>, modifier: Mod
     Row(
         modifier
             .testTag(HzTooltipTag)
-            .hzDepth(HzTheme.shadows.elevation3, RoundedCornerShape(HzDesktopTokens.Radius.control), c.tooltip)
+            .hzDepth(HzTheme.shadows.elevation3, RoundedCornerShape(HzTheme.radius.control), c.tooltip)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -164,6 +164,7 @@ public struct HzCommandPaletteModel {
 /// nothing matches, and the footer. The input keeps focus: Up/Down move the active row, Return runs it and closes,
 /// Tab / Shift-Tab cycle the tabs, Escape closes. Hovering a row makes it active; a click runs it.
 public struct HzCommandPalette: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let items: [HzCommandItem]
     let tabs: [String]
     @Binding var query: String
@@ -205,18 +206,18 @@ public struct HzCommandPalette: View {
             if model.flat.isEmpty { empty }
             if let footer {
                 Text(footer)
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm))
                     .foregroundStyle(theme.colors.fgSubtle)
-                    .padding(.horizontal, T.Space.s12)
-                    .padding(.top, T.Space.s8)
-                    .padding(.bottom, T.Space.s4)
+                    .padding(.horizontal, hz(T.Space.s12))
+                    .padding(.top, hz(T.Space.s8))
+                    .padding(.bottom, hz(T.Space.s4))
                     .hzAuditTag("palette.footer")
             }
         }
-        .padding(T.Space.s8)
-        .frame(width: 560)
-        .hzTray(in: RoundedRectangle(cornerRadius: T.Radius.tray))
-        .hzAuditTag("palette", radius: T.Radius.tray)
+        .padding(hz(T.Space.s8))
+        .frame(width: hz(560))
+        .hzTray(in: RoundedRectangle(cornerRadius: hz.radius.tray))
+        .hzAuditTag("palette", radius: hz.radius.tray)
         .foregroundStyle(theme.colors.fg)
         .onChange(of: query) { _, q in model.setQuery(q) }
         .onChange(of: items.map(\.id) + ["|"] + tabs) { _, _ in
@@ -231,17 +232,17 @@ public struct HzCommandPalette: View {
     }
 
     private var field: some View {
-        HStack(spacing: T.Space.s12) {
+        HStack(spacing: hz(T.Space.s12)) {
             HzIconView(.search, size: 17).foregroundStyle(theme.colors.fgSubtle)
             ZStack(alignment: .leading) {
                 if isStatic {
                     Text(query.isEmpty ? placeholder : query)
-                        .hzFont(HzDesktopTextStyle(T.Typography.lg))
+                        .hzFont(HzDesktopTextStyle(hz.type.lg))
                         .foregroundStyle(query.isEmpty ? theme.colors.fgSubtle : theme.colors.fg)
                         .lineLimit(1)
                 } else {
                     HzPaletteInput(text: $query, placeholder: placeholder, isFocused: $inputFocused,
-                                   style: HzDesktopTextStyle(T.Typography.lg), theme: theme) { key in
+                                   style: HzDesktopTextStyle(hz.type.lg), theme: theme) { key in
                         handle(key)
                     }
                 }
@@ -249,27 +250,27 @@ public struct HzCommandPalette: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if hotkey { HzKbd(["⌘K"], size: .md) }
         }
-        .padding(.leading, T.Space.s16)
-        .padding(.trailing, T.Space.s8)
-        .frame(height: 48) // web: h-12
+        .padding(.leading, hz(T.Space.s16))
+        .padding(.trailing, hz(T.Space.s8))
+        .frame(height: hz(48)) // web: h-12
         .hzBoxShadow(inputFocused ? theme.shadows.focus : theme.shadows.well,
                      fill: .color(inputFocused ? theme.colors.surface : theme.colors.well),
-                     in: RoundedRectangle(cornerRadius: T.Radius.card))
-        .hzAuditTag("palette.field", radius: T.Radius.card)
+                     in: RoundedRectangle(cornerRadius: hz.radius.card))
+        .hzAuditTag("palette.field", radius: hz.radius.card)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Search")
     }
 
     private var tabStrip: some View {
-        HStack(spacing: T.Space.s4) {
+        HStack(spacing: hz(T.Space.s4)) {
             ForEach(tabs, id: \.self) { t in
                 let selected = t == model.tab
                 HzPressable(focusable: false, action: { model.setTab(t) }) { interaction in
                     Text(t)
-                        .hzFont(HzDesktopTextStyle(T.Typography.base))
+                        .hzFont(HzDesktopTextStyle(hz.type.base))
                         .foregroundStyle(selected || interaction.isHovered ? theme.colors.fg : theme.colors.fgMuted)
-                        .padding(.horizontal, T.Space.s12)
-                        .frame(height: 28) // web: h-7
+                        .padding(.horizontal, hz(T.Space.s12))
+                        .frame(height: hz(28)) // web: h-7
                         .background {
                             if selected { Color.clear.hzRaisedHighlight(in: Capsule()) }
                         }
@@ -277,8 +278,8 @@ public struct HzCommandPalette: View {
                 .accessibilityAddTraits(selected ? [.isSelected] : [])
             }
         }
-        .padding(.horizontal, T.Space.s4)
-        .padding(.top, T.Space.s8)
+        .padding(.horizontal, hz(T.Space.s4))
+        .padding(.top, hz(T.Space.s8))
         .hzAuditTag("palette.tabs")
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Result type")
@@ -300,11 +301,11 @@ public struct HzCommandPalette: View {
                         Spacer(minLength: 0)
                         Text("\(section.rows.count)")
                     }
-                    .hzFont(.caps())
+                    .hzFont(.caps(hz.type.xs))
                     .foregroundStyle(theme.colors.fgSubtle)
-                    .padding(.horizontal, T.Space.s12)
-                    .padding(.top, T.Space.s12)
-                    .padding(.bottom, T.Space.s4)
+                    .padding(.horizontal, hz(T.Space.s12))
+                    .padding(.top, hz(T.Space.s12))
+                    .padding(.bottom, hz(T.Space.s4))
                     .accessibilityAddTraits(.isHeader)
                     .hzAuditTag("palette.group.\(si)")
                 }
@@ -336,14 +337,14 @@ public struct HzCommandPalette: View {
 
     private func row(_ row: HzCommandPaletteModel.Row) -> some View {
         let active = row.index == model.active
-        let shape = RoundedRectangle(cornerRadius: T.Radius.key)
-        return HStack(spacing: T.Space.s12) {
+        let shape = RoundedRectangle(cornerRadius: hz.radius.key)
+        return HStack(spacing: hz(T.Space.s12)) {
             if let icon = row.item.icon {
                 HzIconView(icon, size: 16)
                     .foregroundStyle(row.item.aiIcon ? theme.colors.ai2 : theme.colors.fgMuted)
                     .hzAuditTag("palette.row.icon")
             } else if let kind = row.item.kind {
-                HzFileIcon(kind, size: 16).hzAuditTag("palette.row.icon")
+                HzFileIcon(kind, size: hz(16)).hzAuditTag("palette.row.icon")
             }
             highlighted(row.item.label, row.ranges)
                 .lineLimit(1)
@@ -353,16 +354,16 @@ public struct HzCommandPalette: View {
                 HzKbd(["↵"], size: .md)
             } else if let shortcut = row.item.shortcut {
                 Text(shortcut.joined())
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm, family: .mono))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm, family: .mono))
                     .foregroundStyle(theme.colors.fgSubtle)
             } else if let detail = row.item.detail {
-                Text(detail).hzFont(.caps()).foregroundStyle(theme.colors.fgSubtle)
+                Text(detail).hzFont(.caps(hz.type.xs)).foregroundStyle(theme.colors.fgSubtle)
             }
         }
-        .padding(.horizontal, T.Space.s12)
+        .padding(.horizontal, hz(T.Space.s12))
         .frame(height: sizes.paletteRow)
         .background { if active { Color.clear.hzRaisedHighlight(in: shape) } }
-        .hzAuditTag("palette.row", radius: T.Radius.key)
+        .hzAuditTag("palette.row", radius: hz.radius.key)
         .contentShape(Rectangle())
         .onContinuousHover { phase in
             if case .active = phase, !active { model.setActive(row.index) }
@@ -393,18 +394,18 @@ public struct HzCommandPalette: View {
     }
 
     private var empty: some View {
-        VStack(spacing: T.Space.s8) {
+        VStack(spacing: hz(T.Space.s8)) {
             HzIconView(.search, size: 20)
                 .foregroundStyle(theme.colors.fgMuted)
-                .frame(width: 40, height: 40)
-                .background(theme.colors.hover2, in: RoundedRectangle(cornerRadius: T.Radius.card))
+                .frame(width: hz(40), height: hz(40))
+                .background(theme.colors.hover2, in: RoundedRectangle(cornerRadius: hz.radius.card))
             Text("No results for “\(query)”")
-                .hzFont(HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.semibold))
+                .hzFont(HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.semibold))
                 .foregroundStyle(theme.colors.fg)
                 .multilineTextAlignment(.center)
         }
-        .padding(.horizontal, T.Space.s16)
-        .padding(.vertical, T.Space.s24)
+        .padding(.horizontal, hz(T.Space.s16))
+        .padding(.vertical, hz(T.Space.s24))
         .frame(maxWidth: .infinity)
     }
 

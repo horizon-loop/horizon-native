@@ -54,6 +54,7 @@ public struct HzInsightPaging: Sendable, Equatable {
 /// wide ink pill, the others 6 wide), and "Page N of M". Pressing previous on the first page (or next on the last)
 /// is disabled; a new page slides up unless motion is reduced.
 public struct HzInsightCarousel: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let insights: [HzInsight]
     let pageSize: Int
     let externalPage: Binding<Int>?
@@ -80,15 +81,15 @@ public struct HzInsightCarousel: View {
     }
 
     public var body: some View {
-        VStack(spacing: T.Space.s12) {
-            HzEqualColumns(columns: paging.pageSize, spacing: T.Space.s12) {
+        VStack(spacing: hz(T.Space.s12)) {
+            HzEqualColumns(columns: paging.pageSize, spacing: hz(T.Space.s12)) {
                 ForEach(insights[paging.range(at)]) { insight in
                     HzCard(title: nil, description: nil) {
-                        VStack(alignment: .leading, spacing: T.Space.s12) {
+                        VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
                             HzStat(label: insight.title, value: insight.value ?? "n/a", delta: insight.delta,
                                    spark: insight.series, tone: insight.tone)
                             if let text = insight.body {
-                                HzWrappedText(text, style: HzDesktopTextStyle(T.Typography.sm))
+                                HzWrappedText(text, style: HzDesktopTextStyle(hz.type.sm))
                                     .foregroundStyle(theme.colors.fgMuted)
                             }
                         }
@@ -98,7 +99,7 @@ public struct HzInsightCarousel: View {
                 }
             }
             .id(at)
-            .transition(.asymmetric(insertion: .offset(y: 8).combined(with: .opacity), removal: .identity))
+            .transition(.asymmetric(insertion: .offset(y: hz(8)).combined(with: .opacity), removal: .identity))
             if paging.pages > 1 { pager }
         }
         .accessibilityElement(children: .contain)
@@ -106,7 +107,7 @@ public struct HzInsightCarousel: View {
     }
 
     private var pager: some View {
-        HStack(spacing: T.Space.s4) {
+        HStack(spacing: hz(T.Space.s4)) {
             HzIconButton(.chevronLeft, label: "Previous page", size: .sm, tooltip: false) { go(at - 1) }
                 .disabled(at == 0)
             HStack(spacing: 0) {
@@ -115,8 +116,8 @@ public struct HzInsightCarousel: View {
                         Capsule()
                             .hzBoxShadow([], fill: n == at ? theme.inkFill : .color(theme.colors.lineStrong),
                                          in: Capsule())
-                            .frame(width: n == at ? 16 : 6, height: 6) // web: w-4 / w-1.5, h-1.5
-                            .frame(width: 26, height: 26) // web: size-hz-control-sm
+                            .frame(width: n == at ? 16 : 6, height: hz(6)) // web: w-4 / w-1.5, h-1.5
+                            .frame(width: hz(26), height: hz(26)) // web: size-hz-control-sm
                             .hzFocusRing(interaction.isFocused, in: Circle())
                     }
                     .accessibilityLabel("Go to page \(n + 1)")
@@ -126,10 +127,10 @@ public struct HzInsightCarousel: View {
             HzIconButton(.chevronRight, label: "Next page", size: .sm, tooltip: false) { go(at + 1) }
                 .disabled(at == paging.pages - 1)
             Text("Page \(at + 1) of \(paging.pages)")
-                .font(HzDesktopTextStyle(T.Typography.sm).tabularFont)
-                .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                .font(HzDesktopTextStyle(hz.type.sm).tabularFont)
+                .hzFont(HzDesktopTextStyle(hz.type.sm))
                 .foregroundStyle(theme.colors.fgMuted)
-                .padding(.leading, T.Space.s8)
+                .padding(.leading, hz(T.Space.s8))
                 .accessibilityAddTraits(.updatesFrequently)
         }
         .frame(maxWidth: .infinity)

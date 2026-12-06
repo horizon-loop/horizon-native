@@ -13,6 +13,7 @@ public enum HzButtonVariant: String, Sendable, CaseIterable {
 ///
 /// Sizes: sm 26 tall, 12 sideways, text sm, icons 14; md 30, 14, base, 16; lg 36, 18, md, 16. Icon ↔ label 6.
 public struct HzButton: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let title: String?
     let variant: HzButtonVariant
     let size: HzControlSize
@@ -76,11 +77,11 @@ public struct HzButton: View {
             let look = tinted(HzButtonLook(variant: variant, theme: theme, interaction: interaction,
                                            selected: isSelected), interaction)
             let height = sizes.control(size)
-            let outline = shape.shape(height: height)
+            let outline = shape.shape(height: height, hz)
             content(look: look, shape: shape)
                 .frame(width: shape.isSquare ? height : nil, height: height)
                 .frame(maxWidth: fullWidth ? .infinity : nil)
-                .hzAuditTag("button", radius: shape.isPill ? height / 2 : T.Radius.control)
+                .hzAuditTag("button", radius: shape.isPill ? height / 2 : hz.radius.control)
                 .hzBoxShadow(look.shadows, fill: look.fill, in: outline)
                 .overlay { if look.selectedAIRing { aiRing(outline) } }
                 .hzFocusRing(interaction.isFocused, in: outline)
@@ -112,12 +113,12 @@ public struct HzButton: View {
     }
 
     @ViewBuilder private func content(look: HzButtonLook, shape: HzButtonShape) -> some View {
-        let style = HzButtonMetrics.textStyle(size)
-        let pad = shape.isSquare ? 0 : HzButtonMetrics.padding(size)
+        let style = hz(HzButtonMetrics.textStyle(size))
+        let pad = shape.isSquare ? 0 : hz(HzButtonMetrics.padding(size))
         // web: in an attached group every labelled button but the last moves 1px of padding from its start to its
         // end, so the next button's ring (overlapping by 1) leaves the label centred between its hairlines.
         let trim: CGFloat = !shape.isSquare && position.map { $0.trims && !$0.isLast } == true ? 1 : 0
-        HStack(spacing: T.Space.s6) {
+        HStack(spacing: hz(T.Space.s6)) {
             if isLoading {
                 // web: Spinner asks for 12 / 14, but the size's `[&_svg]:size-*` wins: 14 (sm), 16 (md, lg).
                 HzSpinner(size: size == .sm ? 14 : 16)
@@ -190,8 +191,8 @@ struct HzButtonShape: Equatable {
     static let pill = HzButtonShape(isSquare: false, isPill: true)
     static let square = HzButtonShape(isSquare: true, isPill: false)
 
-    func shape(height: CGFloat) -> HzButtonOutline {
-        HzButtonOutline(radius: isPill ? height / 2 : T.Radius.control, squaredLeading: squaredLeading,
+    func shape(height: CGFloat, _ hz: HzDesktopMetrics) -> HzButtonOutline {
+        HzButtonOutline(radius: isPill ? height / 2 : hz.radius.control, squaredLeading: squaredLeading,
                         squaredTrailing: squaredTrailing)
     }
 }
@@ -275,6 +276,7 @@ struct HzButtonLook {
 /// Indeterminate 270° arc (web `Spinner`): a 20 % track and a quarter arc, stroke 2 in a 16 viewBox, in the current
 /// foreground; turns every 0.8s unless motion is reduced (at rest the arc runs from 12 to 3 o'clock).
 public struct HzSpinner: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let size: CGFloat
     let tone: Tone
     @Environment(\.hzDesktopTheme) private var theme
@@ -300,12 +302,12 @@ public struct HzSpinner: View {
                 }
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: hz(size), height: hz(size))
         .accessibilityHidden(true)
     }
 
     @ViewBuilder private func arc(angle: Angle) -> some View {
-        let unit = size / 16
+        let unit = hz(size) / 16
         let style = StrokeStyle(lineWidth: 2 * unit, lineCap: .round)
         let rings = ZStack {
             Circle().inset(by: 2 * unit).stroke(lineWidth: 2 * unit).opacity(0.2)

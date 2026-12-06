@@ -90,7 +90,79 @@ def fill_refs(fill, colors):
     return out
 
 
-def kotlin(tok):
+# UI scales (small / regular / large; web `HorizonProvider scale`) for the touch tokens: the web's ratios applied to the
+# mobile sets. Space and size scale by the web's spacing unit (3.5 / 4.5 over Tailwind's 4px) and round to whole points;
+# touch targets never drop below `minTarget`. Radii follow the matching web tier (`MOBILE_RADIUS_TIER`); the switch radii
+# stay half their scaled heights, pills stay pills, the rest scale by the unit. A type step whose size is one the web
+# scale changes takes the web's new size and line-height change (tracking in proportion).
+WEB_UNIT = 4.0
+MOBILE_TARGETS = {"minTarget", "button", "iconButton", "row", "field", "fieldPill", "segmented", "navBar", "tabBar",
+                  "composer", "actionBar"}
+MOBILE_RADIUS_TIER = {"rowLead": "control", "field": "field", "card": "card", "sheet": "tray", "bubble": "card",
+                      "code": "card", "leadLarge": "card"}
+MOBILE_SETS = (("HzSpaceSet", "space", "One UI scale's spacing (regular: `HzTokens.Space`)."),
+               ("HzSizeSet", "size", "One UI scale's sizes (regular: `HzTokens.Size`)."),
+               ("HzRadiusSet", "radius", "One UI scale's corner radii (regular: `HzTokens.Radius`)."),
+               ("HzTypeSet", "type", "One UI scale's type styles (regular: `HzTokens.Type`)."))
+KT_DIV_DOC = "/** Every length over [k]: the same window size in a layout whose dp is [k] window dp (`HzScaledDensity`). */"
+
+
+def whole(v):
+    return math.floor(v + 0.5)
+
+
+def mobile_scales(tok):
+    """{small, regular, large: {unit, space, size, radius, type}} for the touch tokens."""
+    web = json.loads(WEB_JSON.read_text())
+    web_radius = {n: px(v) for n, v in web["radius"].items()}
+    web_text = {n: (px(sz), px(lh)) for n, (sz, lh) in web["text"].items()}
+    assert tok["radius"]["switchTrack"] * 2 == tok["size"]["switchHeight"]
+    assert tok["radius"]["switchKnob"] * 2 == tok["size"]["switchKnob"]
+    out = {}
+    for name in ("small", "regular", "large"):
+        if name == "regular":
+            out[name] = {"unit": 1.0, **{g: tok[g] for g in ("space", "size", "radius", "type")}}
+            continue
+        s = web["scale"][name]
+        k = px(s["unit"]) / WEB_UNIT
+        space = {n: whole(v * k) for n, v in tok["space"].items()}
+        size = {}
+        for n, v in tok["size"].items():
+            scaled = v if n == "strokeWidth" else whole(v * k)
+            size[n] = max(scaled, tok["size"]["minTarget"]) if n in MOBILE_TARGETS else scaled
+        radius = {}
+        for n, v in tok["radius"].items():
+            if n in MOBILE_RADIUS_TIER:
+                tier = MOBILE_RADIUS_TIER[n]
+                radius[n] = whole(v * px(s["radius"][tier]) / web_radius[tier])
+            elif n == "switchTrack":
+                radius[n] = size["switchHeight"] / 2
+            elif n == "switchKnob":
+                radius[n] = size["switchKnob"] / 2
+            else:
+                radius[n] = v if n == "pill" else whole(v * k)
+        steps = {web_text[n][0]: (px(sz), px(lh) - web_text[n][1]) for n, (sz, lh) in s["text"].items()}
+        type_ = {}
+        for n, t in tok["type"].items():
+            if t["size"] in steps:
+                size_to, line_by = steps[t["size"]]
+                t = {**t, "size": num(size_to), "line": num(t["line"] + line_by),
+                     "tracking": num(round(t["tracking"] * size_to / t["size"], 4))}
+            type_[n] = t
+        out[name] = {"unit": k, "space": space, "size": size, "radius": radius, "type": type_}
+    return out
+
+
+def kt_type_style(t):
+    return (f"HzTypeStyle(HzFontFamily.{camel(t['font'])}, {t['size']}.sp, {t['line']}.sp, "
+            f"FontWeight({t['weight']}), {t['tracking']}.sp, {str(t.get('uppercase', False)).lower()})")
+
+
+def kt_mobile_value(group, n, v):
+    return f"{num(v)}f" if group == "size" and n == "strokeWidth" else f"{num(v)}.dp"
+
+
+def kotlin(tok, scales):
     color_names = list(tok["color"]["dark"].keys())
     depth_names = list(tok["depth"]["dark"].keys())
     L = [f"// {HEADER}", "@file:Suppress(\"MagicNumber\")", "", "package com.horizonloop.mobile.tokens", "",
@@ -113,8 +185,23 @@ def kotlin(tok):
          "@Immutable data class HzDepths("] + [f"    val {n}: HzDepth," for n in depth_names] + [")", "",
          "enum class HzFontFamily { Sans, Mono }", "",
          "@Immutable data class HzTypeStyle(val family: HzFontFamily, val size: TextUnit, val lineHeight: TextUnit,",
-         "    val weight: FontWeight, val tracking: TextUnit, val uppercase: Boolean)", "",
-         "object HzTokens {"]
+         "    val weight: FontWeight, val tracking: TextUnit, val uppercase: Boolean)", ""]
+    for cls, group, doc in MOBILE_SETS:
+        L += [f"/** {doc} */", f"@Immutable data class {cls}("]
+        L += [f"    val {n}: {'HzTypeStyle' if group == 'type' else 'Float' if n == 'strokeWidth' else 'Dp'},"
+              for n in tok[group]]
+        if group == "type":
+            L += [")", ""]
+        else:
+            L += [") {", f"    {KT_DIV_DOC}", f"    operator fun div(k: Float) = {cls}("]
+            L += [f"        {n}{'' if n == 'strokeWidth' else ' / k'}," for n in tok[group]]
+            L += ["    )", "}", ""]
+    L += ["/**", " * One UI scale (web `HorizonProvider scale`): [unit] is the web's spacing unit over regular's; space and sizes",
+          " * scale by it (touch targets never below `minTarget`), radii follow the web's radius tiers, small and large change",
+          " * the type steps the web changes. Colours, depth and motion are the same at every scale.", " */",
+          "@Immutable data class HzScaleTokens(",
+          "    val unit: Float, val space: HzSpaceSet, val size: HzSizeSet, val radius: HzRadiusSet, val type: HzTypeSet,",
+          ")", "", "object HzTokens {"]
     for theme in ("dark", "light"):
         c = tok["color"][theme]
         L.append(f"    val {theme}Colors = HzColors(")
@@ -141,8 +228,7 @@ def kotlin(tok):
         L.append("    )")
     L.append("    object Type {")
     for n, t in tok["type"].items():
-        L.append(f"        val {n} = HzTypeStyle(HzFontFamily.{camel(t['font'])}, {t['size']}.sp, {t['line']}.sp, "
-                 f"FontWeight({t['weight']}), {t['tracking']}.sp, {str(t.get('uppercase', False)).lower()})")
+        L.append(f"        val {n} = {kt_type_style(t)}")
     L.append("    }")
     for group, unit in (("space", "dp"), ("size", "dp"), ("radius", "dp")):
         L.append(f"    object {camel(group)} {{")
@@ -155,11 +241,29 @@ def kotlin(tok):
     m = tok["motion"]
     L += ["    object Motion {", f"        const val fastMs = {m['fastMs']}", f"        const val baseMs = {m['baseMs']}",
           f"        const val slowMs = {m['slowMs']}", f"        const val pressScale = {m['pressScale']}f", "    }",
-          f"    const val fontSans = \"{tok['font']['sans']}\"", f"    const val fontMono = \"{tok['font']['mono']}\"", "}", ""]
+          f"    const val fontSans = \"{tok['font']['sans']}\"", f"    const val fontMono = \"{tok['font']['mono']}\"", "",
+          "    /** The UI scales (web `HorizonProvider scale`): small, regular (the values above) and large. */",
+          "    object Scale {"]
+    for name, sc in scales.items():
+        L += [f"        val {name} = HzScaleTokens(", f"            unit = {num(sc['unit'])}f,"]
+        for cls, group, _ in MOBILE_SETS:
+            if group == "type":
+                L += [f"            type = {cls}("] + [f"                {n} = {kt_type_style(t)}," for n, t in sc["type"].items()]
+                L.append("            ),")
+            else:
+                L.append(f"            {group} = {cls}(" + ", ".join(
+                    f"{n} = {kt_mobile_value(group, n, v)}" for n, v in sc[group].items()) + "),")
+        L.append("        )")
+    L += ["    }", "}", ""]
     return "\n".join(L)
 
 
-def swift(tok):
+def sw_type_style(t):
+    return (f"HzTypeStyle(family: .{t['font']}, size: {t['size']}, lineHeight: {t['line']}, "
+            f"weight: {t['weight']}, tracking: {t['tracking']}, uppercase: {str(t.get('uppercase', False)).lower()})")
+
+
+def swift(tok, scales):
     color_names = list(tok["color"]["dark"].keys())
     depth_names = list(tok["depth"]["dark"].keys())
     L = [f"// {HEADER}", "", "import SwiftUI", "",
@@ -176,8 +280,17 @@ def swift(tok):
          "public enum HzFontFamily: Sendable { case sans, mono }", "",
          "public struct HzTypeStyle: Sendable {",
          "    public let family: HzFontFamily; public let size, lineHeight: CGFloat; public let weight: Int",
-         "    public let tracking: CGFloat; public let uppercase: Bool", "}", "",
-         "public enum HzTokens {"]
+         "    public let tracking: CGFloat; public let uppercase: Bool", "}", ""]
+    for cls, group, doc in MOBILE_SETS:
+        typ = "HzTypeStyle" if group == "type" else "CGFloat"
+        L += [f"/// {doc}", f"public struct {cls}: Sendable {{"] + [f"    public let {n}: {typ}" for n in tok[group]]
+        L += ["}", ""]
+    L += ["/// One UI scale (web `HorizonProvider scale`): `unit` is the web's spacing unit over regular's; space and sizes",
+          "/// scale by it (touch targets never below `minTarget`), radii follow the web's radius tiers, small and large change",
+          "/// the type steps the web changes. Colours, depth and motion are the same at every scale.",
+          "public struct HzScaleTokens: Sendable {", "    public let unit: CGFloat", "    public let space: HzSpaceSet",
+          "    public let size: HzSizeSet", "    public let radius: HzRadiusSet", "    public let type: HzTypeSet", "}", "",
+          "public enum HzTokens {"]
     for theme in ("dark", "light"):
         c = tok["color"][theme]
         L.append(f"    public static let {theme}Colors = HzColors(")
@@ -205,8 +318,7 @@ def swift(tok):
         L.append("    )")
     L.append("    public enum Typography {  // `Type` is reserved in Swift (`X.Type` is the metatype)")
     for n, t in tok["type"].items():
-        L.append(f"        public static let {n} = HzTypeStyle(family: .{t['font']}, size: {t['size']}, lineHeight: {t['line']}, "
-                 f"weight: {t['weight']}, tracking: {t['tracking']}, uppercase: {str(t.get('uppercase', False)).lower()})")
+        L.append(f"        public static let {n} = {sw_type_style(t)}")
     L.append("    }")
     for group in ("space", "size", "radius"):
         L.append(f"    public enum {camel(group)} {{")
@@ -218,7 +330,20 @@ def swift(tok):
           f"        public static let sheetResponse: Double = {m['sheetSpring']['response']}",
           f"        public static let sheetDamping: Double = {m['sheetSpring']['damping']}",
           f"        public static let pressScale: CGFloat = {m['pressScale']}", "    }",
-          f"    public static let fontSans = \"{tok['font']['sans']}\"", f"    public static let fontMono = \"{tok['font']['mono']}\"", "}", ""]
+          f"    public static let fontSans = \"{tok['font']['sans']}\"", f"    public static let fontMono = \"{tok['font']['mono']}\"", "",
+          "    /// The UI scales (web `HorizonProvider scale`): small, regular (the values above) and large.",
+          "    public enum Scale {"]
+    for name, sc in scales.items():
+        L += [f"        public static let {name} = HzScaleTokens(", f"            unit: {num(sc['unit'])},"]
+        for i, (cls, group, _) in enumerate(MOBILE_SETS):
+            end = ")" if i == len(MOBILE_SETS) - 1 else ","
+            if group == "type":
+                L += [f"            type: {cls}("] + [f"                {n}: {sw_type_style(t)}" + ("," if j < len(sc["type"]) - 1 else "")
+                                                    for j, (n, t) in enumerate(sc["type"].items())]
+                L.append(f"            ){end}")
+            else:
+                L.append(f"            {group}: {cls}(" + ", ".join(f"{n}: {num(v)}" for n, v in sc[group].items()) + f"){end}")
+    L += ["    }", "}", ""]
     return "\n".join(L)
 
 
@@ -396,6 +521,7 @@ def desktop_model():
     model["size"] = {n: px(v) for n, v in web["spacing"].items()}
     model["sizeCompact"] = {n: px(compact[f"spacing-hz-{n}"]) for n in web["spacing"]}
     model["text"] = {n: (px(s), px(lh)) for n, (s, lh) in web["text"].items()}
+    model["scale"] = web_scales(web, css, model)
     model["fontCss"] = web["font"]
     model["font"] = {k: font_family(v) for k, v in web["font"].items()}
     features = re.search(r"font-feature-settings:\s*(.*?);", WEB_BASE_CSS.read_text()).group(1)
@@ -411,7 +537,44 @@ def desktop_model():
                        for n, v in web["easing"].items()}
     assert len(colors["light"]) == 86 and len(shadow_names) == 16 and len(gradient_names) == 6, "token counts changed"
     assert model["size"]["control-md"] == 30 and model["radius"]["card"] == 12 and model["font"]["sans"] == "Inter"
+    assert model["scale"]["small"]["unit"] == 0.875 and model["scale"]["large"]["unit"] == 1.125, "scale units changed"
     return model
+
+
+def web_scales(web, css, model):
+    """The UI scales (web `HorizonProvider scale`, `[data-hz-scale]`), small, regular, large: per scale the spacing unit as a
+    factor of regular's, the tray padding, and complete radius, text and control-height tables (steps a scale does not
+    change keep regular's). Checked against the CSS blocks the web ships for each scale and scale + density."""
+    regular = css['[data-hz-scale="regular"]']
+    rem = re.fullmatch(r"([\d.]+)rem", regular["spacing"])
+    unit = float(rem.group(1)) * 16 if rem else px(regular["spacing"])
+    out = {"regular": {"unit": 1.0, "trayPad": px(web["inset"]["tray-pad"]), "radius": model["radius"],
+                       "text": model["text"], "size": model["size"], "sizeCompact": model["sizeCompact"]}}
+    for name in ("small", "large"):
+        s = web["scale"][name]
+        out[name] = {
+            "unit": px(s["unit"]) / unit,
+            "trayPad": px(s["inset"]["tray-pad"]),
+            "radius": {n: px(s["radius"][n]) for n in web["radius"]},
+            "text": {n: tuple(px(v) for v in s["text"].get(n, web["text"][n])) for n in web["text"]},
+            "size": {n: px(s["spacing"][n]) for n in web["spacing"]},
+            "sizeCompact": {n: px(s["spacingCompact"][n]) for n in web["spacing"]},
+        }
+    for name, sc in out.items():
+        block = css[f'[data-hz-scale="{name}"]']
+        if name != "regular":
+            assert px(block["spacing"]) == sc["unit"] * unit, f"{name}: unit differs from CSS"
+        assert {n: px(block[f"radius-hz-{n}"]) for n in sc["radius"]} == sc["radius"], f"{name}: radius differs from CSS"
+        assert px(block["spacing-hz-tray-pad"]) == sc["trayPad"], f"{name}: tray padding differs from CSS"
+        for n, (size, line) in sc["text"].items():
+            if f"text-hz-{n}" in block:
+                assert (px(block[f"text-hz-{n}"]), px(block[f"text-hz-{n}--line-height"])) == (size, line), \
+                    f"{name}: text {n} differs from CSS"
+        for density, key in (("comfortable", "size"), ("compact", "sizeCompact")):
+            sel = f'[data-hz-density="{density}"]' if name == "regular" else \
+                f'[data-hz-scale="{name}"][data-hz-density="{density}"]'
+            assert {n: px(css[sel][f"spacing-hz-{n}"]) for n in sc[key]} == sc[key], f"{name} {density}: heights differ"
+    return {n: out[n] for n in ("small", "regular", "large")}
 
 
 def num(v):
@@ -445,11 +608,13 @@ def desktop_kotlin(d):
     gradient_names = list(d["gradients"]["light"])
     sh = lambda n: ident(n, "elevation")
 
-    def data_class(name, doc, fields, typ):
+    def data_class(name, doc, fields, typ, div=False):
+        divide = (["", f"    {KT_DIV_DOC}", f"    operator fun div(k: Float) = {name}("]
+                  + [f"        {ident(f)} / k," for f in fields] + ["    )"]) if div else []
         return ([f"/** {doc} */", f"@Immutable data class {name}("] + [f"    val {ident(f, 'elevation')}: {typ}," for f in fields]
                 + [") {", "    /** Every token with its CSS name, in source order. */",
                    f"    val all: List<Pair<String, {typ}>>", "        get() = listOf("]
-                + [f'            "{f}" to this.{ident(f, "elevation")},' for f in fields] + ["        )", "}", ""])
+                + [f'            "{f}" to this.{ident(f, "elevation")},' for f in fields] + ["        )"] + divide + ["}", ""])
 
     L = [f"// {DESKTOP_HEADER}", '@file:Suppress("MagicNumber")', "", "package com.horizonloop.desktop.tokens", "",
          "import androidx.compose.animation.core.CubicBezierEasing",
@@ -477,6 +642,18 @@ def desktop_kotlin(d):
                     shadow_names, "List<HzShadowLayer>")
     L += data_class("HzDesktopGradients", "One theme's gradient tokens (web `--hz-gradient-*`).", gradient_names,
                     "HzGradient")
+    radius_names, text_names, size_names = list(d["radius"]), list(d["text"]), list(d["size"])
+    L += data_class("HzDesktopRadii", "One UI scale's corner radii (web `--radius-hz-*`).", radius_names, "Dp", div=True)
+    L += data_class("HzDesktopTypeSteps", "One UI scale's type steps (web `--text-hz-*`).", text_names, "HzTextStep")
+    L += data_class("HzDesktopHeights", "One UI scale's control and row heights at one density (web `--spacing-hz-*`).",
+                    size_names, "Dp", div=True)
+    L += ["/**", " * One UI scale (web `HorizonProvider scale`, `[data-hz-scale]`): [unit] is its spacing unit over regular's",
+          " * (every padding, gap, margin and icon box scales by it), [trayPad] the tray and menu padding (web",
+          " * `--spacing-hz-tray-pad`), then its radii, type steps and control heights per density. Colours, shadows,",
+          " * gradients and motion are the same at every scale.", " */",
+          "@Immutable data class HzDesktopScaleTokens(",
+          "    val unit: Float,", "    val trayPad: Dp,", "    val radius: HzDesktopRadii,", "    val type: HzDesktopTypeSteps,",
+          "    val size: HzDesktopHeights,", "    val sizeCompact: HzDesktopHeights,", ")", ""]
     L += ["/** HorizonUI 1.1 at web density: the desktop scale. */", "object HzDesktopTokens {",
           "    /** Colours per theme. */", "    object Color {"]
     for t in ("light", "dark"):
@@ -538,6 +715,20 @@ def desktop_kotlin(d):
           "    /** Durations (web `--hz-dur-*`) and easings (web `--hz-ease-*`). */", "    object Motion {"]
     L += [f"        const val {ident(n, 'd')}Ms = {v}" for n, v in d["duration"].items()]
     L += [f"        val {ident(n)} = CubicBezierEasing({', '.join(num(x) + 'f' for x in v)})" for n, v in d["easing"].items()]
+    L += ["    }", "",
+          "    /** The UI scales, web `[data-hz-scale]`: small (spacing unit 3.5px), regular (4px; the values above) and",
+          "     *  large (4.5px). */", "    object Scale {"]
+    def named(cls, table, unit):
+        return f"{cls}(" + ", ".join(f"{ident(n)} = {kt_num(v, unit)}" for n, v in table.items()) + ")"
+
+    for name, sc in d["scale"].items():
+        L += [f"        val {name} = HzDesktopScaleTokens(", f"            unit = {num(sc['unit'])}f,",
+              f"            trayPad = {kt_num(sc['trayPad'], 'dp')},",
+              f"            radius = {named('HzDesktopRadii', sc['radius'], 'dp')},",
+              "            type = HzDesktopTypeSteps(" + ", ".join(
+                  f"{ident(n)} = HzTextStep({kt_num(s, 'sp')}, {kt_num(lh, 'sp')})" for n, (s, lh) in sc["text"].items()) + "),",
+              f"            size = {named('HzDesktopHeights', sc['size'], 'dp')},",
+              f"            sizeCompact = {named('HzDesktopHeights', sc['sizeCompact'], 'dp')},", "        )"]
     L += ["    }", "}", ""]
     return "\n".join(L)
 
@@ -548,8 +739,8 @@ def desktop_swift(d):
     gradient_names = list(d["gradients"]["light"])
     sh = lambda n: ident(n, "elevation")
 
-    def struct(name, doc, fields, typ):
-        return ([f"/// {doc}", f"public struct {name}: Sendable {{"] + [f"    public let {ident(f, 'elevation')}: {typ}" for f in fields]
+    def struct(name, doc, fields, typ, conforms="Sendable"):
+        return ([f"/// {doc}", f"public struct {name}: {conforms} {{"] + [f"    public let {ident(f, 'elevation')}: {typ}" for f in fields]
                 + ["", "    /// Every token with its CSS name, in source order.", f"    public var all: [(String, {typ})] {{", "        ["]
                 + [f'            ("{f}", {ident(f, "elevation")}),' for f in fields] + ["        ]", "    }", "}", ""])
 
@@ -559,6 +750,19 @@ def desktop_swift(d):
     L += struct("HzDesktopShadows", "One theme's shadow tokens (web `--hz-shadow-*`; `1`...`4` are elevation1...4), each a "
                 "list of `HzShadowLayer` in CSS order (the first paints on top).", shadow_names, "[HzShadowLayer]")
     L += struct("HzDesktopGradients", "One theme's gradient tokens (web `--hz-gradient-*`).", gradient_names, "HzGradient")
+    L += struct("HzDesktopRadii", "One UI scale's corner radii (web `--radius-hz-*`).", list(d["radius"]), "CGFloat",
+                "Sendable, Hashable")
+    L += struct("HzDesktopTypeSteps", "One UI scale's type steps (web `--text-hz-*`).", list(d["text"]), "HzTextStep",
+                "Sendable, Hashable")
+    L += struct("HzDesktopHeights", "One UI scale's control and row heights at one density (web `--spacing-hz-*`).",
+                list(d["size"]), "CGFloat", "Sendable, Hashable")
+    L += ["/// One UI scale (web `HorizonProvider scale`, `[data-hz-scale]`): `unit` is its spacing unit over regular's (every",
+          "/// padding, gap, margin and icon box scales by it), `trayPad` the tray and menu padding (web",
+          "/// `--spacing-hz-tray-pad`), then its radii, type steps and control heights per density. Colours, shadows,",
+          "/// gradients and motion are the same at every scale.",
+          "public struct HzDesktopScaleTokens: Sendable, Hashable {",
+          "    public let unit, trayPad: CGFloat", "    public let radius: HzDesktopRadii",
+          "    public let type: HzDesktopTypeSteps", "    public let size, sizeCompact: HzDesktopHeights", "}", ""]
     L += ["/// One step of the type scale: font size and line height in points.",
           "public struct HzTextStep: Sendable, Hashable {", "    public let size, lineHeight: CGFloat", "}", "",
           "/// A CSS `cubic-bezier(x1, y1, x2, y2)` easing.", "public struct HzCubicBezier: Sendable, Hashable {",
@@ -638,6 +842,18 @@ def desktop_swift(d):
     L += [f"        public static let {ident(n, 'd')}: Double = {num(v / 1000)}" for n, v in d["duration"].items()]
     L += [f"        public static let {ident(n)} = HzCubicBezier(x1: {num(v[0])}, y1: {num(v[1])}, x2: {num(v[2])}, y2: {num(v[3])})"
           for n, v in d["easing"].items()]
+    L += ["    }", "",
+          "    /// The UI scales, web `[data-hz-scale]`: small (spacing unit 3.5px), regular (4px; the values above) and",
+          "    /// large (4.5px).", "    public enum Scale {"]
+    for name, sc in d["scale"].items():
+        def heights(t):
+            return "HzDesktopHeights(" + ", ".join(f"{ident(n)}: {num(v)}" for n, v in t.items()) + ")"
+        L += [f"        public static let {name} = HzDesktopScaleTokens(",
+              f"            unit: {num(sc['unit'])}, trayPad: {num(sc['trayPad'])},",
+              "            radius: HzDesktopRadii(" + ", ".join(f"{ident(n)}: {num(v)}" for n, v in sc["radius"].items()) + "),",
+              "            type: HzDesktopTypeSteps(" + ", ".join(
+                  f"{ident(n)}: HzTextStep(size: {num(s)}, lineHeight: {num(lh)})" for n, (s, lh) in sc["text"].items()) + "),",
+              f"            size: {heights(sc['size'])},", f"            sizeCompact: {heights(sc['sizeCompact'])})"]
     L += ["    }", "}", "#endif", ""]
     return "\n".join(L)
 
@@ -649,7 +865,8 @@ def main():
     outputs = {}
     if scale in (None, "mobile"):
         tok = json.loads(SRC.read_text())
-        outputs.update({KT: kotlin(tok), SWIFT: swift(tok)})
+        scales = mobile_scales(tok)
+        outputs.update({KT: kotlin(tok, scales), SWIFT: swift(tok, scales)})
     if scale in (None, "desktop"):
         model = desktop_model()
         outputs.update({DESKTOP_KT: desktop_kotlin(model), DESKTOP_SWIFT: desktop_swift(model)})

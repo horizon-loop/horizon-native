@@ -102,14 +102,14 @@ internal fun ResourceChip(p: HzProps, modifier: Modifier) {
     val disabled = p.bool("disabled") == true
     Row(
         modifier
-            .then(if (clickable) Modifier.heightIn(min = HzTokens.Size.minTarget).alpha(if (disabled) 0.5f else 1f) else Modifier)
+            .then(if (clickable) Modifier.heightIn(min = HzTheme.size.minTarget).alpha(if (disabled) 0.5f else 1f) else Modifier)
             .then(
                 if (clickable) Modifier.hzClickable(CircleShape, enabled = !disabled) { p.perform("onClick") } else Modifier,
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.height(HzTokens.Size.chip).background(c.hover, CircleShape).padding(start = 7.dp, end = 14.dp),
+            Modifier.height(HzTheme.size.chip).background(c.hover, CircleShape).padding(start = 7.dp, end = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -269,14 +269,14 @@ internal fun StatusPill(p: HzProps, modifier: Modifier) {
     val tone = MobileTone.status(status)
     val (tint, fg) = tone.colors()
     Row(
-        modifier.height(HzTokens.Size.tag).background(tint, CircleShape).padding(horizontal = 10.dp),
+        modifier.height(HzTheme.size.tag).background(tint, CircleShape).padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (status == "syncing") {
             MobileSpinner(12.dp, fg)
         } else {
-            Box(Modifier.size(HzTokens.Size.dot).background(fg, CircleShape))
+            Box(Modifier.size(HzTheme.size.dot).background(fg, CircleShape))
         }
         HzText(p.string("label") ?: statusLabels[status] ?: status, style = HzType.caption, color = fg, maxLines = 1)
         p.string("detail")?.takeIf { it.isNotEmpty() }?.let {
@@ -308,7 +308,7 @@ internal fun Stat(p: HzProps, modifier: Modifier) {
     val c = HzTheme.colors
     val tone = MobileTone.of(p.string("tone"), MobileTone.Accent)
     val spark = p.list("spark").doubles()
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.xs)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.xs)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             p.string("icon")?.let { NamedIcon(it, size = 14.dp, tint = c.muted) }
             HzText(p.string("label") ?: "", style = HzType.footnote, color = c.muted, maxLines = 2)
@@ -325,7 +325,7 @@ internal fun Stat(p: HzProps, modifier: Modifier) {
             )
         }
         if (spark.size > 1) {
-            MobileSparkline(spark, tone.solid(), Modifier.padding(top = HzTokens.Space.xs), area = true, height = 28.dp)
+            MobileSparkline(spark, tone.solid(), Modifier.padding(top = HzTheme.space.xs), area = true, height = 28.dp)
         }
     }
 }
@@ -358,7 +358,7 @@ internal fun PropertyGrid(p: HzProps, modifier: Modifier) {
             if (name.isNotEmpty()) {
                 Row(
                     Modifier
-                        .heightIn(min = HzTokens.Size.minTarget)
+                        .heightIn(min = HzTheme.size.minTarget)
                         .then(
                             if (collapsible) {
                                 Modifier.hzClickable(null) { folded = if (name in folded) folded - name else folded + name }
@@ -369,12 +369,12 @@ internal fun PropertyGrid(p: HzProps, modifier: Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    HzSectionLabel(name, top = HzTokens.Space.md)
+                    HzSectionLabel(name, top = HzTheme.space.md)
                     if (collapsible) {
                         HzIcon(
                             if (name in folded) HzIcons.ChevronRight else HzIcons.ChevronDown,
-                            Modifier.padding(top = HzTokens.Space.xs),
-                            size = HzTokens.Size.iconXSmall,
+                            Modifier.padding(top = HzTheme.space.xs),
+                            size = HzTheme.size.iconXSmall,
                             tint = c.muted,
                         )
                     }
@@ -386,9 +386,9 @@ internal fun PropertyGrid(p: HzProps, modifier: Modifier) {
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = HzTokens.Size.minTarget + 4.dp)
-                                .padding(horizontal = HzTokens.Space.lg, vertical = HzTokens.Space.md),
-                            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md),
+                                .heightIn(min = HzTheme.size.minTarget + 4.dp)
+                                .padding(horizontal = HzTheme.space.lg, vertical = HzTheme.space.md),
+                            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md),
                         ) {
                             HzText(row.str("key") ?: "", Modifier.alignByBaseline(), style = HzType.body, color = c.muted, maxLines = 1)
                             HzText(
@@ -414,7 +414,7 @@ internal fun Timeline(p: HzProps, modifier: Modifier) {
     Column(modifier.fillMaxWidth()) {
         items.forEachIndexed { index, item ->
             val last = index == items.lastIndex
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
                 Column(Modifier.fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                         val status = item.str("status")
@@ -431,10 +431,10 @@ internal fun Timeline(p: HzProps, modifier: Modifier) {
                     if (!last) Box(Modifier.width(1.dp).weight(1f).background(c.hair))
                 }
                 Column(
-                    Modifier.weight(1f).padding(top = 1.dp, bottom = if (last) 0.dp else HzTokens.Space.lg),
+                    Modifier.weight(1f).padding(top = 1.dp, bottom = if (last) 0.dp else HzTheme.space.lg),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm)) {
                         HzText(item.str("title") ?: "", Modifier.weight(1f).alignByBaseline(), style = HzType.bodyStrong, color = c.fg)
                         item.str("time")?.let { HzText(it, Modifier.alignByBaseline(), style = mono(12, 16, 500), color = c.muted, maxLines = 1) }
                     }
@@ -482,7 +482,7 @@ internal fun Tree(p: HzProps, modifier: Modifier) {
         if (line.id in expanded) listOf(line) + flatten(item.jsons("children"), depth + 1) else listOf(line)
     }
     val lines = flatten(p.list("nodes").jsons(), 0)
-    val shape = RoundedCornerShape(HzTokens.Radius.field)
+    val shape = RoundedCornerShape(HzTheme.radius.field)
     MobileCardIfNeeded(modifier) {
         for (line in lines) {
             val isOpen = line.id in expanded
@@ -491,7 +491,7 @@ internal fun Tree(p: HzProps, modifier: Modifier) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(HzTokens.Size.minTarget)
+                    .height(HzTheme.size.minTarget)
                     .alpha(if (disabled) 0.5f else 1f)
                     .then(if (line.id == selected) Modifier.background(c.hover, shape) else Modifier)
                     .hzClickable(shape, enabled = !disabled, role = Role.Button) {
@@ -513,12 +513,12 @@ internal fun Tree(p: HzProps, modifier: Modifier) {
                 }
                 Box(Modifier.width(16.dp), contentAlignment = Alignment.Center) {
                     if (line.isFolder) {
-                        HzIcon(if (isOpen) HzIcons.ChevronDown else HzIcons.ChevronRight, size = HzTokens.Size.iconXSmall, tint = c.muted)
+                        HzIcon(if (isOpen) HzIcons.ChevronDown else HzIcons.ChevronRight, size = HzTheme.size.iconXSmall, tint = c.muted)
                     }
                 }
                 NamedIcon(
                     line.item.str("icon") ?: treeIcon(line, isOpen),
-                    size = HzTokens.Size.iconXSmall,
+                    size = HzTheme.size.iconXSmall,
                     tint = if (line.isFolder) c.accentText else c.muted,
                 )
                 HzText(
@@ -596,11 +596,11 @@ internal fun DataGrid(p: HzProps, modifier: Modifier) {
     val compactRows = p.string("density") == "compact"
     val activates = p.action("onRowActivate") != null
     fun toggle(id: String) = setSelection(if (id in selection) selection - id else selection + id)
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTokens.Space.md)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HzTheme.space.md)) {
         if (sortable.isNotEmpty()) {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
-                verticalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+                horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
+                verticalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
             ) {
                 for (column in sortable) {
                     val key = column.str("key") ?: ""
@@ -616,7 +616,7 @@ internal fun DataGrid(p: HzProps, modifier: Modifier) {
             MobileRowGroup {
                 repeat(3) {
                     Column(
-                        Modifier.fillMaxWidth().heightIn(min = HzTokens.Size.row).padding(horizontal = 16.dp),
+                        Modifier.fillMaxWidth().heightIn(min = HzTheme.size.row).padding(horizontal = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
                     ) {
                         Box(Modifier.size(160.dp, 12.dp).background(c.hover, CircleShape))
@@ -637,7 +637,7 @@ internal fun DataGrid(p: HzProps, modifier: Modifier) {
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = if (compactRows) HzTokens.Size.minTarget else HzTokens.Size.row)
+                        .heightIn(min = if (compactRows) HzTheme.size.minTarget else HzTheme.size.row)
                         .then(if (isSelected) Modifier.background(c.hover) else Modifier)
                         .hzClickable(null, enabled = activates || selectable) {
                             if (activates) p.perform("onRowActivate", mapOf("rowId" to id)) else if (selectable) toggle(id)
@@ -649,7 +649,7 @@ internal fun DataGrid(p: HzProps, modifier: Modifier) {
                     if (selectable) {
                         Box(
                             Modifier
-                                .size(HzTokens.Size.minTarget - 18.dp, HzTokens.Size.minTarget)
+                                .size(HzTheme.size.minTarget - 18.dp, HzTheme.size.minTarget)
                                 .semantics { contentDescription = if (isSelected) "Deselect" else "Select" }
                                 .hzClickable(null) { toggle(id) },
                             contentAlignment = Alignment.Center,
@@ -669,7 +669,7 @@ internal fun DataGrid(p: HzProps, modifier: Modifier) {
                     trailing?.str("key")?.let { row.str(it) }?.let {
                         HzText(it, style = mono(14, 20, 500), color = c.fg, maxLines = 1)
                     }
-                    if (activates) HzIcon(HzIcons.ChevronRight, size = HzTokens.Size.iconSmall, tint = c.muted)
+                    if (activates) HzIcon(HzIcons.ChevronRight, size = HzTheme.size.iconSmall, tint = c.muted)
                 }
             }
         }

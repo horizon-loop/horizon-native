@@ -19,6 +19,7 @@ public enum HzCheckedState: Sendable, Equatable {
 /// fill, hover brightens it (110 %); pressed shrinks the box to 90 %; keyboard focus draws the focus ring. A click
 /// anywhere on the row, Space or Return toggles. Disabled through `.disabled(_:)`.
 public struct HzCheckbox: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let title: String?
     @Binding var checked: HzCheckedState
     let description: String?
@@ -43,17 +44,17 @@ public struct HzCheckbox: View {
 
     public var body: some View {
         HzPressable(state: state, action: { checked = checked.toggled }) { interaction in
-            HStack(alignment: .top, spacing: T.Space.s8) {
+            HStack(alignment: .top, spacing: hz(T.Space.s8)) {
                 HzCheckboxBox(checked: checked, interaction: interaction)
                     .padding(.top, 1) // web: mt-px
                 if title != nil || description != nil {
-                    VStack(alignment: .leading, spacing: T.Space.s2) {
+                    VStack(alignment: .leading, spacing: hz(T.Space.s2)) {
                         if let title {
-                            Text(title).hzFont(HzDesktopTextStyle(T.Typography.md)).foregroundStyle(theme.colors.fg)
+                            Text(title).hzFont(HzDesktopTextStyle(hz.type.md)).foregroundStyle(theme.colors.fg)
                                 .hzAuditTag("checkbox.label")
                         }
                         if let description {
-                            HzWrappedText(description, style: HzDesktopTextStyle(T.Typography.sm))
+                            HzWrappedText(description, style: HzDesktopTextStyle(hz.type.sm))
                                 .foregroundStyle(theme.colors.fgSubtle)
                         }
                     }
@@ -69,6 +70,7 @@ public struct HzCheckbox: View {
 
 /// The 16 box of a checkbox, for rows that manage their own interaction (a grid's select column).
 public struct HzCheckboxBox: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let checked: HzCheckedState
     let interaction: HzInteraction
     @Environment(\.hzDesktopTheme) private var theme
@@ -79,7 +81,7 @@ public struct HzCheckboxBox: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.chip)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.chip)
         let on = checked.isOn
         let k = on && interaction.isHovered ? 1.1 : 1
         let shadows = on ? theme.shadows.fill.hzBrightness(k) : [theme.ring(theme.colors.lineStrong)] + theme.shadows.well
@@ -90,11 +92,11 @@ public struct HzCheckboxBox: View {
             HzCheckMark(progress: checked == .indeterminate ? 1 : 0, indeterminate: true)
         }
         .foregroundStyle(theme.colors.onInk.hzBrightness(k))
-        .frame(width: 12, height: 12)
+        .frame(width: hz(12), height: hz(12))
         .hzAuditTag("checkbox.mark")
-        .frame(width: 16, height: 16)
+        .frame(width: hz(16), height: hz(16))
         .hzBoxShadow(shadows, fill: fill, in: shape)
-        .hzAuditTag("checkbox.box", radius: T.Radius.chip)
+        .hzAuditTag("checkbox.box", radius: hz.radius.chip)
         .hzFocusRing(interaction.isFocused, in: shape)
         .scaleEffect(interaction.isPressed ? 0.9 : 1)
         .animation(.timingCurve(0.23, 1, 0.32, 1, duration: T.Motion.d1), value: interaction)

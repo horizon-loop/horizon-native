@@ -279,7 +279,7 @@ private fun InlineAlertView(p: HzProps, modifier: Modifier) {
 private fun A2uiComponentScope.BannerView(p: HzProps, modifier: Modifier) {
     val c = HzTheme.colors
     val t = tone(p.string("tone")) ?: HzTone.Info
-    val shape = RoundedCornerShape(T.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     val ring = if (t == HzTone.Neutral) c.line else t.hue(c).copy(alpha = 0.25f)
     val fg = t.onTint(c)
     Row(
@@ -311,7 +311,7 @@ private fun A2uiComponentScope.EmptyStateView(p: HzProps, modifier: Modifier) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
-            Modifier.size(if (small) 40.dp else 48.dp).background(c.hover2, RoundedCornerShape(T.Radius.card)),
+            Modifier.size(if (small) 40.dp else 48.dp).background(c.hover2, RoundedCornerShape(HzTheme.radius.card)),
             contentAlignment = Alignment.Center,
         ) {
             NamedIcon(p.string("icon") ?: "Inbox", 20.dp, c.fgMuted)
@@ -352,7 +352,7 @@ private fun ErrorCardView(p: HzProps, modifier: Modifier) {
                 if (showsStack) {
                     HzText(
                         stack,
-                        Modifier.fillMaxWidth().background(c.well, RoundedCornerShape(T.Radius.field)).padding(12.dp),
+                        Modifier.fillMaxWidth().background(c.well, RoundedCornerShape(HzTheme.radius.field)).padding(12.dp),
                         step = HzType.sm,
                         color = c.fg,
                         mono = true,
@@ -771,7 +771,7 @@ private fun A2uiComponentScope.StepperView(p: HzProps, modifier: Modifier) {
     }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         HorizontalSteps(steps, { i -> if (i < current) "done" else if (i == current) "current" else "pending" }, Modifier)
-        Box(Modifier.fillMaxWidth().background(c.hover2, RoundedCornerShape(T.Radius.card)).padding(16.dp)) {
+        Box(Modifier.fillMaxWidth().background(c.hover2, RoundedCornerShape(HzTheme.radius.card)).padding(16.dp)) {
             val child = children.getOrNull(current)
             if (child != null) {
                 HzChild(child)

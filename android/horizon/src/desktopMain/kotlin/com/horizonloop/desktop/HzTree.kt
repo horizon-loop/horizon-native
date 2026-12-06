@@ -335,7 +335,7 @@ fun HzTree(
     }
 
     val c = HzTheme.colors
-    val chip = RoundedCornerShape(HzDesktopTokens.Radius.chip)
+    val chip = RoundedCornerShape(HzTheme.radius.chip)
     val ctx = TreeContext(open, sel, tabId, focused, indentGuides, roving, glide, setSel, toggle, onActivate)
     Box(
         modifier
@@ -399,7 +399,7 @@ private fun TreeNodeView(ctx: TreeContext, node: HzTreeNode, depth: Int, parent:
 @Composable
 private fun TreeRow(ctx: TreeContext, node: HzTreeNode, depth: Int, kids: Boolean, isOpen: Boolean) {
     val c = HzTheme.colors
-    val chip = RoundedCornerShape(HzDesktopTokens.Radius.chip)
+    val chip = RoundedCornerShape(HzTheme.radius.chip)
     val source = remember { MutableInteractionSource() }
     val keyboardFocused by source.collectIsFocusedAsState()
     val isSel = ctx.sel == node.id

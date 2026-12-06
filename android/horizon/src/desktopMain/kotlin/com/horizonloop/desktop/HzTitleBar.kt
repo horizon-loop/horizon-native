@@ -128,7 +128,7 @@ fun HzTitleBar(
             if (project != null) {
                 HzTitleChip("Project $project", onProjectClick) {
                     Box(
-                        Modifier.testTag(HzTags.Item).size(18.dp).background(c.cat2, RoundedCornerShape(HzDesktopTokens.Radius.chip)),
+                        Modifier.testTag(HzTags.Item).size(18.dp).background(c.cat2, RoundedCornerShape(HzTheme.radius.chip)),
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(

@@ -208,7 +208,7 @@ internal fun FieldWell(
 ) {
     val c = HzTheme.colors
     val focused by source.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(T.Radius.field)
+    val shape = RoundedCornerShape(HzTheme.radius.field)
     val shadow = buildList<HzShadowLayer> {
         if (invalid) add(HzShadowLayer(0.dp, 0.dp, 0.dp, 2.dp, c.danger, false))
         addAll(if (focused) HzTheme.shadows.focus else HzTheme.shadows.well)
@@ -246,7 +246,7 @@ private fun A2uiComponentScope.ImageView(p: HzProps, m: Modifier) {
     val url = p.string("url")?.trim()?.takeIf { DesktopImages.isLoadable(it) } ?: return
     val variant = p.string("variant") ?: "mediumFeature"
     val image by rememberA2uiImage(url)
-    val shape = if (variant == "avatar") CircleShape else RoundedCornerShape(T.Radius.card)
+    val shape = if (variant == "avatar") CircleShape else RoundedCornerShape(HzTheme.radius.card)
     val scale = when (p.string("fit")) {
         "contain" -> ContentScale.Fit
         "cover" -> ContentScale.Crop
@@ -293,7 +293,7 @@ private fun A2uiComponentScope.MediaView(p: HzProps, m: Modifier, video: Boolean
             Image(
                 bitmap, null,
                 Modifier.fillMaxWidth().aspectRatio(bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1))
-                    .clip(RoundedCornerShape(T.Radius.control)),
+                    .clip(RoundedCornerShape(HzTheme.radius.control)),
                 contentScale = ContentScale.Crop,
             )
         }
@@ -714,7 +714,7 @@ private fun A2uiComponentScope.DateTimeView(p: HzProps, m: Modifier) {
 /** A component that has not arrived: a still placeholder line (progressive rendering). */
 @Composable
 private fun Pending(m: Modifier) {
-    Box(m.fillMaxWidth(0.6f).height(12.dp).clip(RoundedCornerShape(T.Radius.chip)).background(HzTheme.colors.well))
+    Box(m.fillMaxWidth(0.6f).height(12.dp).clip(RoundedCornerShape(HzTheme.radius.chip)).background(HzTheme.colors.well))
 }
 
 @Composable

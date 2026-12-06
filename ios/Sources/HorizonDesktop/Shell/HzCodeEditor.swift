@@ -25,6 +25,7 @@ public enum HzCodeFontSize: Int, Sendable, CaseIterable {
 /// after the longest line; the surface pads 10 above and below. The gutter is one Tab stop (Up, Down, Home, End move
 /// between lines; Return or Space toggles the breakpoint). Each line reads out as its number and text.
 public struct HzCodeEditor: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let lines: [HzCodeLine]
     let firstLine: Int
     let caretLine: Int?
@@ -87,7 +88,7 @@ public struct HzCodeEditor: View {
         GeometryReader { proxy in
             HzScrollArea([.horizontal, .vertical]) {
                 rows(minWidth: proxy.size.width)
-                    .padding(.vertical, T.Space.s10)
+                    .padding(.vertical, hz(T.Space.s10))
             }
         }
         .background(theme.colors.surface)
@@ -99,7 +100,7 @@ public struct HzCodeEditor: View {
         let style = fontSize.style
         let cell = style.cellWidth
         let longest = lines.map { visualColumns($0.text + ($0.ghost ?? "")) }.max() ?? 0
-        let codeWidth = Self.codeLeading + CGFloat(longest) * cell + Self.codeTrailing + 2 + 1
+        let codeWidth = hz(Self.codeLeading) + CGFloat(longest) * cell + Self.codeTrailing + 2 + 1
         let width = max(minWidth, (showsGutter ? Self.gutterWidth : 0) + codeWidth)
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
@@ -140,8 +141,8 @@ public struct HzCodeEditor: View {
                 // web: text-hz-xs in the editor's mono family (inherited), tabular.
                 .hzFont(HzDesktopTextStyle(family: .mono, size: 11, lineHeight: style.lineHeight))
                 .foregroundStyle(theme.colors.fgSubtle)
-                .padding(.trailing, T.Space.s12)
-                .frame(width: 34, alignment: .trailing)
+                .padding(.trailing, hz(T.Space.s12))
+                .frame(width: hz(34), alignment: .trailing)
                 .accessibilityHidden(true)
             Group {
                 if let marker = line.marker {
@@ -150,7 +151,7 @@ public struct HzCodeEditor: View {
                     Color.clear
                 }
             }
-            .frame(width: 3)
+            .frame(width: hz(3))
             .accessibilityHidden(true)
         }
         .frame(height: style.lineHeight)
@@ -174,12 +175,12 @@ public struct HzCodeEditor: View {
             // Indent guides: a hairline at the start of every full four-column indent.
             ForEach(0..<guides, id: \.self) { guide in
                 theme.colors.line.frame(width: 1, height: style.lineHeight)
-                    .offset(x: Self.codeLeading + CGFloat(guide * 4) * cell)
+                    .offset(x: hz(Self.codeLeading) + CGFloat(guide * 4) * cell)
             }
             if let diff = line.diff {
                 Text(diff == .add ? "+" : "−").hzFont(style)
                     .foregroundStyle(diff == .add ? theme.colors.successFg : theme.colors.dangerFg)
-                    .offset(x: 2)
+                    .offset(x: hz(2))
                     .accessibilityHidden(true)
             }
             HStack(spacing: 0) {
@@ -191,24 +192,24 @@ public struct HzCodeEditor: View {
                         .fixedSize()
                 }
             }
-            .padding(.leading, Self.codeLeading)
+            .padding(.leading, hz(Self.codeLeading))
             let hint = inlineHints[number]
             if line.ghost != nil || hint != nil {
                 // web: the decoration cell, items centred: a spacer as wide as text and ghost, the chip 10 after it,
                 // the hint 24 after that (sans sm).
                 HStack(spacing: 0) {
-                    if line.ghost != nil { HzGhostChip().padding(.leading, 10) }
+                    if line.ghost != nil { HzGhostChip().padding(.leading, hz(10)) }
                     if let hint {
-                        hint.content.hzFont(HzDesktopTextStyle(T.Typography.sm))
+                        hint.content.hzFont(HzDesktopTextStyle(hz.type.sm))
                             .fixedSize()
                             .hzAuditTag("code.hint.\(number)")
-                            .padding(.leading, T.Space.s24)
+                            .padding(.leading, hz(T.Space.s24))
                     }
                 }
                 .frame(height: style.lineHeight)
-                .offset(x: Self.codeLeading + CGFloat(visualColumns(line.text + (line.ghost ?? ""))) * cell)
+                .offset(x: hz(Self.codeLeading) + CGFloat(visualColumns(line.text + (line.ghost ?? ""))) * cell)
             }
-            Color.clear.frame(width: Self.codeLeading + CGFloat(textColumns) * cell, height: style.lineHeight)
+            Color.clear.frame(width: hz(Self.codeLeading) + CGFloat(textColumns) * cell, height: style.lineHeight)
         }
         .frame(height: style.lineHeight, alignment: .topLeading)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -239,7 +240,7 @@ public struct HzCodeEditor: View {
         let bottom = metrics.cssBaseline + CTFontGetDescent(font)
         let height = style.size * 1.15
         return RoundedRectangle(cornerRadius: 1).fill(theme.colors.fg)
-            .frame(width: 2, height: height)
+            .frame(width: hz(2), height: height)
             .padding(.leading, 1)
             .padding(.top, max(0, bottom - height))
             .frame(height: style.lineHeight, alignment: .top)
@@ -261,6 +262,7 @@ public struct HzCodeEditor: View {
 
 /// A gutter cell's breakpoint toggle: 16 wide, a line tall.
 private struct HzBreakpointButton: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let line: Int
     let isOn: Bool
     let height: CGFloat
@@ -271,10 +273,10 @@ private struct HzBreakpointButton: View {
         HzPressable(rovingID: line, action: action) { interaction in
             Circle()
                 .fill(isOn ? theme.colors.danger : interaction.isHovered ? theme.colors.danger.opacity(0.3) : .clear)
-                .frame(width: 9, height: 9)
-                .background { if isOn { Circle().fill(theme.colors.danger.opacity(0.2)).padding(-2) } }
-                .frame(width: 16, height: height)
-                .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: T.Radius.chip))
+                .frame(width: hz(9), height: hz(9))
+                .background { if isOn { Circle().fill(theme.colors.danger.opacity(0.2)).padding(hz(-2)) } }
+                .frame(width: hz(16), height: height)
+                .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: hz.radius.chip))
         }
         .accessibilityLabel("Toggle breakpoint on line \(line)")
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -283,14 +285,15 @@ private struct HzBreakpointButton: View {
 
 /// The ghost suggestion's "Tab to accept" chip: a 20 tall keycap pill, 8 sideways, xs medium muted.
 private struct HzGhostChip: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
         Text("Tab to accept")
             .hzFont(HzDesktopTextStyle(size: 11, lineHeight: 11, weight: T.Typography.Weight.medium))
             .foregroundStyle(theme.colors.fgMuted)
-            .padding(.horizontal, T.Space.s8)
-            .frame(height: 20)
+            .padding(.horizontal, hz(T.Space.s8))
+            .frame(height: hz(20))
             .hzBoxShadow(theme.shadows.key, fill: theme.keyFill, in: Capsule())
             .fixedSize()
             .accessibilityHidden(true)

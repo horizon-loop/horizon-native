@@ -103,6 +103,7 @@ public enum HzAppFrameStyle: String, Sendable, CaseIterable { case window, embed
 /// panel's Hide button (`HzDockPanel`) collapses its slot. Pass `EmptyView` for a panel the window does not have.
 /// F6 and Shift-F6 move keyboard focus between the regions (title bar, stripes, panels, editor, status bar).
 public struct HzAppFrame<TitleBar: View, Left: View, Right: View, Bottom: View, Editor: View, StatusBar: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let externalState: Binding<HzToolWindows>?
     let externalLeftWidth: Binding<CGFloat>?
     let externalRightWidth: Binding<CGFloat>?
@@ -184,7 +185,7 @@ public struct HzAppFrame<TitleBar: View, Left: View, Right: View, Bottom: View, 
     public var body: some View {
         let frame = VStack(spacing: 0) {
             titleBar.region(.titleBar, regions)
-            HStack(spacing: T.Space.s6) {
+            HStack(spacing: hz(T.Space.s6)) {
                 HzDockBar(side: .left, top: leftStripe.top, bottom: leftStripe.bottom,
                           pressed: state.pressedLeft(hasLeft: hasLeft, hasBottom: hasBottom)) { id, next in
                     update { $0.pressLeft(id, next: next) }
@@ -199,11 +200,11 @@ public struct HzAppFrame<TitleBar: View, Left: View, Right: View, Bottom: View, 
                 }
                 .region(.rightStripe, regions)
             }
-            .padding(.horizontal, T.Space.s6)
+            .padding(.horizontal, hz(T.Space.s6))
             .frame(maxHeight: .infinity)
             statusBar.region(.status, regions)
         }
-        .frame(maxWidth: .infinity, minHeight: 480, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, minHeight: hz(480), maxHeight: .infinity)
         .onKeyPress(keys: [Self.f6]) { press in
             regions.cycle(forward: !press.modifiers.contains(.shift)) ? .handled : .ignored
         }
@@ -212,9 +213,9 @@ public struct HzAppFrame<TitleBar: View, Left: View, Right: View, Bottom: View, 
             frame.background(theme.colors.canvas)
         case .embedded:
             frame
-                .clipShape(RoundedRectangle(cornerRadius: T.Radius.window))
+                .clipShape(RoundedRectangle(cornerRadius: hz.radius.window))
                 .hzBoxShadow(theme.shadows.elevation4, fill: .color(theme.colors.canvas),
-                             in: RoundedRectangle(cornerRadius: T.Radius.window))
+                             in: RoundedRectangle(cornerRadius: hz.radius.window))
         }
     }
 
@@ -264,11 +265,11 @@ public struct HzAppFrame<TitleBar: View, Left: View, Right: View, Bottom: View, 
                         hide()
                     })
                 })
-                .clipShape(RoundedRectangle(cornerRadius: T.Radius.card))
+                .clipShape(RoundedRectangle(cornerRadius: hz.radius.card))
                 .hzBoxShadow(theme.shadows.elevation1, fill: .color(fill),
-                             in: RoundedRectangle(cornerRadius: T.Radius.card))
+                             in: RoundedRectangle(cornerRadius: hz.radius.card))
                 .region(region, regions)
-                .hzAuditTag("frame.\(region.rawValue)", radius: T.Radius.card)
+                .hzAuditTag("frame.\(region.rawValue)", radius: hz.radius.card)
         } else {
             Color.clear
         }

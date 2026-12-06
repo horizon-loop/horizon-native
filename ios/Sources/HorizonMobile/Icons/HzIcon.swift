@@ -195,17 +195,19 @@ public struct HzIconShape: Shape {
 
 /// A Lucide icon stroked in the current foreground style: 1.75 viewBox units (1.6pt at 22pt), round caps and joins.
 public struct HzIconView: View {
+    @Environment(\.hzMetrics) private var hz
     let icon: HzIcon
-    let size: CGFloat
+    let size: CGFloat?
 
-    /// `size`: `HzTokens.Size.icon` (22), `.iconSmall` (18) or `.iconXSmall` (16).
-    public init(_ icon: HzIcon, size: CGFloat = HzTokens.Size.icon) {
+    /// `size`: the scale's `size.icon` (22 at regular; the default), `.iconSmall` (18) or `.iconXSmall` (16).
+    public init(_ icon: HzIcon, size: CGFloat? = nil) {
         self.icon = icon
         self.size = size
     }
 
     public var body: some View {
-        HzIconShape(icon)
+        let size = self.size ?? hz.size.icon
+        return HzIconShape(icon)
             .stroke(style: StrokeStyle(lineWidth: HzTokens.Size.strokeWidth * size / 24, lineCap: .round,
                                        lineJoin: .round))
             .frame(width: size, height: size)

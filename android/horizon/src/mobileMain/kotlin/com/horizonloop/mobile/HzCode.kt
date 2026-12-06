@@ -44,19 +44,19 @@ fun HzDiffLine(text: String, kind: HzDiffKind, modifier: Modifier = Modifier, nu
         modifier
             .fillMaxWidth()
             .background(bg)
-            .padding(horizontal = HzTokens.Space.lg),
+            .padding(horizontal = HzTheme.space.lg),
     ) {
         if (number != null) {
             HzText(
                 number,
-                Modifier.width(28.dp).padding(end = HzTokens.Space.sm),
+                Modifier.width(28.dp).padding(end = HzTheme.space.sm),
                 style = HzType.code,
                 color = c.muted,
                 textAlign = TextAlign.End,
                 maxLines = 1,
             )
         }
-        HzText(sign, Modifier.width(HzTokens.Space.lg), style = HzType.code, color = signColor, maxLines = 1)
+        HzText(sign, Modifier.width(HzTheme.space.lg), style = HzType.code, color = signColor, maxLines = 1)
         HzText(text, Modifier.weight(1f), style = HzType.code, color = c.fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -72,7 +72,7 @@ fun HzDiffHunk(text: String, modifier: Modifier = Modifier) {
             .background(HzTheme.colors.hover)
             .drawBehind { drawRect(hair, Offset.Zero, Size(size.width, 1.dp.toPx())) }
             // 1 for the top rule, then 6 above and below the line.
-            .padding(start = HzTokens.Space.lg, top = 7.dp, end = HzTokens.Space.lg, bottom = 6.dp),
+            .padding(start = HzTheme.space.lg, top = 7.dp, end = HzTheme.space.lg, bottom = 6.dp),
         style = HzType.code,
         color = HzTheme.colors.muted,
         maxLines = 1,
@@ -96,12 +96,12 @@ fun HzCodeBlock(
                 .fillMaxWidth()
                 .height(44.dp)
                 .drawBehind { drawRect(hair, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
-                .padding(start = HzTokens.Space.lg, end = HzTokens.Space.sm),
-            horizontalArrangement = Arrangement.spacedBy(HzTokens.Space.sm),
+                .padding(start = HzTheme.space.lg, end = HzTheme.space.sm),
+            horizontalArrangement = Arrangement.spacedBy(HzTheme.space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(LocalHzContentColor provides HzTheme.colors.muted) {
-                HzIcon(HzIcons.FileCode, size = HzTokens.Size.iconXSmall)
+                HzIcon(HzIcons.FileCode, size = HzTheme.size.iconXSmall)
                 HzText(
                     path,
                     Modifier.weight(1f),
@@ -111,6 +111,6 @@ fun HzCodeBlock(
             }
             trailing?.invoke(this)
         }
-        Column(Modifier.padding(vertical = HzTokens.Space.sm), content = lines)
+        Column(Modifier.padding(vertical = HzTheme.space.sm), content = lines)
     }
 }

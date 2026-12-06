@@ -69,6 +69,7 @@ public struct HzSidebarSection: Identifiable, Sendable, Equatable {
 /// icons-only rail with tooltips (rows without icons and nested rows leave it; section titles become grooves).
 /// Keyboard: Up/Down, Home/End move focus; Return/Space activate; Right/Left open/close a row with children.
 public struct HzSidebar<Header: View, Footer: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let sections: [HzSidebarSection]
     let externalSelection: Binding<String?>?
     let externalCollapsed: Binding<Bool>?
@@ -149,11 +150,11 @@ public struct HzSidebar<Header: View, Footer: View>: View {
             }
             footer(collapsed)
                 .frame(maxWidth: .infinity, alignment: collapsed ? .center : .leading)
-                .padding(T.Space.s8)
+                .padding(hz(T.Space.s8))
                 .hzAuditTag("sidebar.footer.content")
                 .overlay(alignment: .top) { theme.colors.line.frame(height: 1) }
         }
-        .frame(width: collapsed ? 48 : 240) // web: w-12 / w-60
+        .frame(width: hz(collapsed ? 48 : 240)) // web: w-12 / w-60
         .frame(maxHeight: .infinity)
         .background(theme.colors.panel)
         .overlay(alignment: .trailing) { theme.colors.line.frame(width: 1) }
@@ -166,42 +167,42 @@ public struct HzSidebar<Header: View, Footer: View>: View {
         }
         return Group {
             if collapsed {
-                VStack(spacing: T.Space.s4) {
+                VStack(spacing: hz(T.Space.s4)) {
                     button
                     header(true)
                 }
                 .fixedSize()
             } else {
-                HStack(spacing: T.Space.s4) {
+                HStack(spacing: hz(T.Space.s4)) {
                     header(false).frame(maxWidth: .infinity, alignment: .leading)
                     button
                 }
-                .padding(.horizontal, T.Space.s8)
+                .padding(.horizontal, hz(T.Space.s8))
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 48) // web: h-12
+        .frame(height: hz(48)) // web: h-12
     }
 
     private var nav: some View {
-        VStack(alignment: .leading, spacing: T.Space.s4) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s4)) {
             ForEach(sections) { section in
                 let items = visible(section.items)
                 if !items.isEmpty {
-                    VStack(alignment: .leading, spacing: T.Space.s2) {
+                    VStack(alignment: .leading, spacing: hz(T.Space.s2)) {
                         if let title = section.title {
                             if collapsed {
                                 Color.clear.frame(height: 1)
                                     .hzBoxShadow([], fill: .gradient(theme.gradients.groove), in: Rectangle())
-                                    .padding(.horizontal, T.Space.s8)
-                                    .padding(.vertical, 8.5) // web: my-[8.5px] (rail groove in a 18 tall slot)
+                                    .padding(.horizontal, hz(T.Space.s8))
+                                    .padding(.vertical, hz(8.5)) // web: my-[8.5px] (rail groove in a 18 tall slot)
                             } else {
                                 Text(title)
-                                    .hzFont(.caps())
+                                    .hzFont(.caps(hz.type.xs))
                                     .foregroundStyle(theme.colors.fgSubtle)
-                                    .padding(.horizontal, T.Space.s10)
-                                    .padding(.top, T.Space.s12)
-                                    .padding(.bottom, T.Space.s4)
+                                    .padding(.horizontal, hz(T.Space.s10))
+                                    .padding(.top, hz(T.Space.s12))
+                                    .padding(.bottom, hz(T.Space.s4))
                                     .accessibilityAddTraits(.isHeader)
                             }
                         }
@@ -211,8 +212,8 @@ public struct HzSidebar<Header: View, Footer: View>: View {
                 }
             }
         }
-        .padding(.horizontal, T.Space.s8)
-        .padding(.bottom, T.Space.s8)
+        .padding(.horizontal, hz(T.Space.s8))
+        .padding(.bottom, hz(T.Space.s8))
         .focusable(interactions: .edit)
         .focused($hasFocus)
         .hzFocusScopeItem($hasFocus)
@@ -223,7 +224,7 @@ public struct HzSidebar<Header: View, Footer: View>: View {
 
     private func rows(_ item: HzSidebarItem, depth: Int) -> AnyView {
         let open = !collapsed && !item.children.isEmpty && openIds.contains(item.id)
-        return AnyView(VStack(alignment: .leading, spacing: T.Space.s2) {
+        return AnyView(VStack(alignment: .leading, spacing: hz(T.Space.s2)) {
             row(item, depth: depth, open: open)
             if open {
                 ForEach(item.children) { child in rows(child, depth: depth + 1) }
@@ -234,22 +235,22 @@ public struct HzSidebar<Header: View, Footer: View>: View {
     private func row(_ item: HzSidebarItem, depth: Int, open: Bool) -> some View {
         let active = selection == item.id
         let lit = (highlighted ?? hovered) == item.id
-        let shape = RoundedRectangle(cornerRadius: T.Radius.key)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.key)
         let hasKids = !item.children.isEmpty
         let fg = active || lit ? theme.colors.fg : theme.colors.fgMuted
-        let content = HStack(spacing: T.Space.s10) {
+        let content = HStack(spacing: hz(T.Space.s10)) {
             if let icon = item.icon {
                 HzIconView(icon, size: 16).hzAuditTag("sidebar.row.icon")
             }
             if !collapsed {
                 Text(item.label).lineLimit(1)
-                    .hzFont(HzDesktopTextStyle(T.Typography.base,
+                    .hzFont(HzDesktopTextStyle(hz.type.base,
                                                weight: active ? T.Typography.Weight.medium : T.Typography.Weight.regular))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .hzAuditTag("sidebar.row.label")
                 switch item.badge {
                 case .text(let text):
-                    Text(text).hzFont(HzDesktopTextStyle(T.Typography.xs)).foregroundStyle(theme.colors.fgSubtle)
+                    Text(text).hzFont(HzDesktopTextStyle(hz.type.xs)).foregroundStyle(theme.colors.fgSubtle)
                 case .shortcut(let keys):
                     HzKbd(keys)
                 case nil:
@@ -263,8 +264,8 @@ public struct HzSidebar<Header: View, Footer: View>: View {
             }
         }
         .foregroundStyle(fg)
-        .padding(.leading, collapsed ? 0 : depth > 0 ? T.Space.s32 : T.Space.s10)
-        .padding(.trailing, collapsed ? 0 : T.Space.s10)
+        .padding(.leading, collapsed ? 0 : depth > 0 ? hz(T.Space.s32) : hz(T.Space.s10))
+        .padding(.trailing, collapsed ? 0 : hz(T.Space.s10))
         .frame(maxWidth: .infinity, alignment: collapsed ? .center : .leading)
         .frame(height: sizes.listRow)
         .background { if active { shape.fill(theme.colors.selected) } }
@@ -273,7 +274,7 @@ public struct HzSidebar<Header: View, Footer: View>: View {
                 Color.clear.hzRaisedHighlight(in: shape).matchedGeometryEffect(id: "hz.glide", in: glide)
             }
         }
-        .hzAuditTag("sidebar.row", radius: T.Radius.key)
+        .hzAuditTag("sidebar.row", radius: hz.radius.key)
         .hzFocusRing(hasFocus && keyboardFocus && focusId == item.id, in: shape)
         .contentShape(Rectangle())
         .onHover { inside in

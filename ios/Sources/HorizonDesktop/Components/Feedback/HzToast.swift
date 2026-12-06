@@ -284,6 +284,7 @@ public enum HzToast {
 /// description (base muted, 2 below) and an optional ghost action, and a small ghost dismiss button pulled 4 into
 /// the top-trailing corner.
 public struct HzToastCard: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let options: HzToastOptions
     let onDismiss: () -> Void
     @Environment(\.hzDesktopTheme) private var theme
@@ -295,46 +296,46 @@ public struct HzToastCard: View {
 
     public var body: some View {
         let c = theme.colors
-        let shape = RoundedRectangle(cornerRadius: T.Radius.card)
-        HStack(alignment: .top, spacing: T.Space.s12) {
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card)
+        HStack(alignment: .top, spacing: hz(T.Space.s12)) {
             HzIconView(options.resolvedIcon, size: 16)
                 .foregroundStyle(options.tone == .ai ? HzTone.ai.glyph(c) : options.tone.foreground(c))
-                .padding(.top, T.Space.s2)
+                .padding(.top, hz(T.Space.s2))
                 .hzAuditTag("toast.icon")
             VStack(alignment: .leading, spacing: 0) {
                 Text(options.title)
-                    .hzFont(HzDesktopTextStyle(T.Typography.md, weight: T.Typography.Weight.medium))
+                    .hzFont(HzDesktopTextStyle(hz.type.md, weight: T.Typography.Weight.medium))
                     .fixedSize(horizontal: false, vertical: true)
                 if let description = options.description {
                     Text(description)
-                        .hzFont(HzDesktopTextStyle(T.Typography.base))
+                        .hzFont(HzDesktopTextStyle(hz.type.base))
                         .foregroundStyle(c.fgMuted)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, T.Space.s2)
+                        .padding(.top, hz(T.Space.s2))
                 }
                 if let action = options.action {
                     HzButton(action.label, variant: .ghost, size: .sm) { action.perform() }
-                        .padding(.leading, -T.Space.s10) // web: -ml-2.5 (the label lines up with the text)
-                        .padding(.top, T.Space.s6)
+                        .padding(.leading, -hz(T.Space.s10)) // web: -ml-2.5 (the label lines up with the text)
+                        .padding(.top, hz(T.Space.s6))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .hzAuditTag("toast.text")
             HzIconButton(.close, label: "Dismiss notification", size: .sm, tooltip: false, action: onDismiss)
-                .padding(.top, -T.Space.s4) // web: -mt-1 -mr-1
-                .padding(.trailing, -T.Space.s4)
+                .padding(.top, -hz(T.Space.s4)) // web: -mt-1 -mr-1
+                .padding(.trailing, -hz(T.Space.s4))
         }
         .foregroundStyle(c.fg)
-        .padding(T.Space.s12)
-        .frame(width: 360, alignment: .leading)
+        .padding(hz(T.Space.s12))
+        .frame(width: hz(360), alignment: .leading)
         .overlay(alignment: .leading) {
             if options.tone == .ai {
-                Color.clear.frame(width: 2).hzBoxShadow([], fill: .gradient(theme.aiGradient), in: Rectangle())
+                Color.clear.frame(width: hz(2)).hzBoxShadow([], fill: .gradient(theme.aiGradient), in: Rectangle())
             }
         }
         .clipShape(shape)
         .hzBoxShadow(theme.shadows.elevation3, fill: .color(c.raised), in: shape)
-        .hzAuditTag("toast", radius: T.Radius.card)
+        .hzAuditTag("toast", radius: hz.radius.card)
         .accessibilityElement(children: .contain)
         .accessibilityLabel([options.title, options.description].compactMap { $0 }.joined(separator: ", "))
     }
@@ -367,6 +368,7 @@ public enum HzToasterPosition: String, Sendable, CaseIterable {
 /// Each toast dismisses itself after its duration, paused while hovered or focused; dismissed toasts fade out (at
 /// once under reduced motion). `demo` shows three static sample toasts instead.
 public struct HzToaster: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let store: HzToastStore
     let position: HzToasterPosition
     let max: Int
@@ -396,7 +398,7 @@ public struct HzToaster: View {
     private var animates: Bool { !reduceMotion && !isStatic }
 
     public var body: some View {
-        VStack(alignment: demo ? .leading : position.stack, spacing: T.Space.s8) {
+        VStack(alignment: demo ? .leading : position.stack, spacing: hz(T.Space.s8)) {
             if demo {
                 ForEach(Self.demoToasts, id: \.id) { HzToastCard($0) }
             } else {
@@ -406,7 +408,7 @@ public struct HzToaster: View {
                 }
             }
         }
-        .padding(demo ? 0 : T.Space.s16)
+        .padding(demo ? 0 : hz(T.Space.s16))
         .frame(maxWidth: demo ? nil : .infinity, maxHeight: demo ? nil : .infinity,
                alignment: demo ? .topLeading : position.alignment)
         .animation(animates ? .timingCurve(0.23, 1, 0.32, 1, duration: T.Motion.d2) : nil,

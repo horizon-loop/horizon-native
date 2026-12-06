@@ -146,6 +146,7 @@ public enum HzDiffReviewLogic {
 /// Without `onAcceptAll` / `onRejectAll` the bulk buttons decide every pending hunk here, reporting each through
 /// `onHunkDecision`; with them the host owns bulk decisions (set `status` on the hunks).
 public struct HzDiffReview: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let files: [HzDiffFile]
     let externalView: Binding<HzDiffView>?
     let onHunkDecision: (Int, String, HzDiffDecision) -> Void
@@ -186,7 +187,7 @@ public struct HzDiffReview: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s12) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
             summary
             ForEach(Array(files.enumerated()), id: \.element.path) { index, file in
                 HzDiffFileCard(file: file, fileIndex: index, view: view.wrappedValue, decisions: decisions,
@@ -203,9 +204,9 @@ public struct HzDiffReview: View {
     private var summary: some View {
         let totals = HzDiffReviewLogic.totals(files)
         let anyPending = !HzDiffReviewLogic.pending(files, decisions: decisions).isEmpty
-        let base = HzDesktopTextStyle(T.Typography.base)
-        return HStack(spacing: T.Space.s12) {
-            HStack(alignment: .firstTextBaseline, spacing: T.Space.s8) {
+        let base = HzDesktopTextStyle(hz.type.base)
+        return HStack(spacing: hz(T.Space.s12)) {
+            HStack(alignment: .firstTextBaseline, spacing: hz(T.Space.s8)) {
                 HzLabel(HzDiffReviewLogic.summary(files), base).foregroundStyle(theme.colors.fg)
                 HzTabularText("+\(totals.added)", base).foregroundStyle(HzTone.success.foreground(theme.colors))
                 HzTabularText("−\(totals.removed)", base).foregroundStyle(HzTone.danger.foreground(theme.colors))
@@ -225,11 +226,11 @@ public struct HzDiffReview: View {
             .disabled(!anyPending)
             .hzAuditTag("diff.summary.accept")
         }
-        .padding(.vertical, T.Space.s8)
-        .padding(.leading, 14) // web: pl-3.5
-        .padding(.trailing, T.Space.s8)
-        .hzTray(in: HzTrayShape(radius: .key))
-        .hzAuditTag("diff.summary", radius: T.Radius.card)
+        .padding(.vertical, hz(T.Space.s8))
+        .padding(.leading, hz(14)) // web: pl-3.5
+        .padding(.trailing, hz(T.Space.s8))
+        .hzTray(in: HzTrayShape(radius: .key, metrics: hz))
+        .hzAuditTag("diff.summary", radius: hz.radius.card)
     }
 }
 
@@ -254,6 +255,7 @@ struct HzTabularText: View {
 /// A file's card: surface, elevation 1, card radius; a 36 disclosure header (8 sideways, chevron 16 subtle, 8 gaps,
 /// file icon and mono sm path, the counts sm at the end), open by default, then the hunks under hairlines.
 struct HzDiffFileCard: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let file: HzDiffFile
     let fileIndex: Int
     let view: HzDiffView
@@ -264,7 +266,7 @@ struct HzDiffFileCard: View {
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.card)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.card)
         VStack(alignment: .leading, spacing: 0) {
             header
             if isOpen {
@@ -279,33 +281,33 @@ struct HzDiffFileCard: View {
         }
         .clipShape(shape)
         .hzSurface(.card, in: shape)
-        .hzAuditTag("diff.file", radius: T.Radius.card)
+        .hzAuditTag("diff.file", radius: hz.radius.card)
     }
 
     private var header: some View {
         HzPressable(action: onToggle) { interaction in
-            HStack(spacing: T.Space.s8) {
+            HStack(spacing: hz(T.Space.s8)) {
                 HzIconView(.chevronRight, size: 16).foregroundStyle(theme.colors.fgSubtle)
                     .rotationEffect(.degrees(isOpen ? 90 : 0))
                 HzFileIcon(file.kind)
                 Text(verbatim: file.path)
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm, family: .mono))
+                    .hzFont(HzDesktopTextStyle(hz.type.sm, family: .mono))
                     .foregroundStyle(theme.colors.fg)
                     .lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: T.Space.s8) {
-                    HzTabularText("+\(file.added)", HzDesktopTextStyle(T.Typography.sm))
+                HStack(spacing: hz(T.Space.s8)) {
+                    HzTabularText("+\(file.added)", HzDesktopTextStyle(hz.type.sm))
                         .foregroundStyle(HzTone.success.foreground(theme.colors))
-                    HzTabularText("−\(file.removed)", HzDesktopTextStyle(T.Typography.sm))
+                    HzTabularText("−\(file.removed)", HzDesktopTextStyle(hz.type.sm))
                         .foregroundStyle(HzTone.danger.foreground(theme.colors))
                 }
             }
             .hzAuditTag("diff.file.header.content")
-            .padding(.horizontal, T.Space.s8)
-            .frame(height: 36)
-            .background(RoundedRectangle(cornerRadius: T.Radius.control)
+            .padding(.horizontal, hz(T.Space.s8))
+            .frame(height: hz(36))
+            .background(RoundedRectangle(cornerRadius: hz.radius.control)
                 .fill(interaction.isHovered ? theme.colors.hover2 : .clear))
-            .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: T.Radius.control))
+            .hzFocusRing(interaction.isFocused, in: RoundedRectangle(cornerRadius: hz.radius.control))
             .contentShape(Rectangle())
         }
         .hzAuditTag("diff.file.header")
@@ -318,6 +320,7 @@ struct HzDiffFileCard: View {
 /// shown on hover and while keyboard focus is inside the hunk (web `group-focus-within`), then the rows; a decided
 /// hunk is a 32 tall receipt.
 private struct HzDiffHunkView: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let hunk: HzDiffHunk
     let path: String
     let view: HzDiffView
@@ -338,11 +341,11 @@ private struct HzDiffHunkView: View {
         let rows = HzDiffReviewLogic.numbered(hunk)
         return VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: hunk.header)
-                .hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono))
+                .hzFont(HzDesktopTextStyle(hz.type.xs, family: .mono))
                 .foregroundStyle(theme.colors.fgMuted)
                 .lineLimit(1).truncationMode(.tail)
-                .padding(.horizontal, T.Space.s12)
-                .frame(maxWidth: .infinity, minHeight: 28, maxHeight: 28, alignment: .leading)
+                .padding(.horizontal, hz(T.Space.s12))
+                .frame(maxWidth: .infinity, minHeight: hz(28), maxHeight: hz(28), alignment: .leading)
                 .background(theme.colors.hover2)
                 .hzAuditTag("diff.hunk.header")
             Group {
@@ -357,12 +360,12 @@ private struct HzDiffHunkView: View {
                         .hzFocusRing(regionFocused, in: Rectangle())
                 }
             }
-            .padding(.vertical, T.Space.s4)
+            .padding(.vertical, hz(T.Space.s4))
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Changes in \(path), \(hunk.header)")
         }
         .overlay(alignment: .topTrailing) {
-            HStack(spacing: T.Space.s4) {
+            HStack(spacing: hz(T.Space.s4)) {
                 HzButton("Reject", size: .sm, action: { decide(.rejected) }) {
                     HzIconView(.close, size: 14).foregroundStyle(HzTone.danger.foreground(theme.colors))
                 } trailing: { EmptyView() }
@@ -372,8 +375,8 @@ private struct HzDiffHunkView: View {
                 } trailing: { EmptyView() }
                 .accessibilityLabel("Accept hunk")
             }
-            .padding(.top, T.Space.s2)
-            .padding(.trailing, T.Space.s8)
+            .padding(.top, hz(T.Space.s2))
+            .padding(.trailing, hz(T.Space.s8))
             .opacity(shows ? 1 : 0)
             .hzAuditTag(shows ? "diff.hunk.actions" : "diff.hunk.actions.hidden")
         }
@@ -389,19 +392,19 @@ private struct HzDiffHunkView: View {
 
     private var receipt: some View {
         let accepted = status == .accepted
-        return HStack(spacing: T.Space.s8) {
+        return HStack(spacing: hz(T.Space.s8)) {
             HzIconView(accepted ? .check : .close, size: 14)
             Text(accepted ? "Accepted" : "Rejected")
-                .hzFont(HzDesktopTextStyle(T.Typography.sm, weight: T.Typography.Weight.medium))
+                .hzFont(HzDesktopTextStyle(hz.type.sm, weight: T.Typography.Weight.medium))
             Text(verbatim: hunk.header)
-                .hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono))
+                .hzFont(HzDesktopTextStyle(hz.type.xs, family: .mono))
                 .lineLimit(1).truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .strikethrough(!accepted)
         .foregroundStyle(accepted ? theme.colors.successFg : theme.colors.fgSubtle)
-        .padding(.horizontal, T.Space.s12)
-        .frame(height: 32)
+        .padding(.horizontal, hz(T.Space.s12))
+        .frame(height: hz(32))
         .background(accepted ? theme.colors.successTint : .clear)
         .accessibilityElement(children: .combine)
     }
@@ -423,6 +426,7 @@ extension FocusedValues {
 /// tabular, right-aligned), a 16 sign column (+ success, − danger), then the tokens in mono sm on 20 lines, 12 room
 /// after; added lines on the success tint, removed on the danger tint with the text (not its indentation) struck.
 public struct HzDiffLines: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let rows: [HzDiffReviewLogic.Row]
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -438,12 +442,12 @@ public struct HzDiffLines: View {
                         .hzFont(HzDiffText.style)
                         .foregroundStyle(row.line.diff == .add ? HzTone.success.foreground(theme.colors)
                             : HzTone.danger.foreground(theme.colors))
-                        .frame(width: 16)
+                        .frame(width: hz(16))
                         .accessibilityHidden(true)
                     HzDiffText(line: row.line)
-                        .padding(.trailing, T.Space.s12)
+                        .padding(.trailing, hz(T.Space.s12))
                 }
-                .frame(maxWidth: .infinity, minHeight: 20, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: hz(20), alignment: .leading)
                 .background(HzDiffText.tint(row.line.diff, theme.colors))
                 .accessibilityElement(children: .combine)
             }
@@ -453,6 +457,7 @@ public struct HzDiffLines: View {
 
 /// Split rows: before | after halves, the after half behind a hairline; a side without a line is panel-filled.
 private struct HzDiffSplitRows: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let rows: [HzDiffReviewLogic.Row]
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -472,7 +477,7 @@ private struct HzDiffSplitRows: View {
     private func cell(_ row: HzDiffReviewLogic.Row?, number: Int?) -> some View {
         HStack(alignment: .top, spacing: 0) {
             HzDiffNumber(number)
-            if let row { HzDiffText(line: row.line, wraps: true).padding(.trailing, T.Space.s12) }
+            if let row { HzDiffText(line: row.line, wraps: true).padding(.trailing, hz(T.Space.s12)) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(row.map { HzDiffText.tint($0.line.diff, theme.colors) } ?? theme.colors.panel)
@@ -480,6 +485,7 @@ private struct HzDiffSplitRows: View {
 }
 
 private struct HzDiffNumber: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let number: Int?
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -488,8 +494,8 @@ private struct HzDiffNumber: View {
     var body: some View {
         HzTabularText(number.map(String.init) ?? "", HzDesktopTextStyle(family: .mono, size: 11, lineHeight: 20))
             .foregroundStyle(theme.colors.fgSubtle)
-            .padding(.horizontal, T.Space.s8)
-            .frame(width: 40, alignment: .trailing)
+            .padding(.horizontal, hz(T.Space.s8))
+            .frame(width: hz(40), alignment: .trailing)
             .accessibilityHidden(true)
     }
 }

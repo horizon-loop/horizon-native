@@ -29,9 +29,9 @@ public typealias HzBlueprintLogic = HorizonCore.HzBlueprintLogic
 extension View {
     /// The agent cards' look (web `bg-hz-surface shadow-hz-1 ring-1 ring-hz-line-soft rounded-hz-card`).
     func hzAgentCard() -> some View {
-        modifier(HzThemed { theme, content in
+        modifier(HzThemed { theme, hz, content in
             content.hzBoxShadow([theme.ring(theme.colors.lineSoft)] + theme.shadows.elevation1,
-                                fill: .color(theme.colors.surface), in: RoundedRectangle(cornerRadius: T.Radius.card))
+                                fill: .color(theme.colors.surface), in: RoundedRectangle(cornerRadius: hz.radius.card))
         })
     }
 
@@ -60,6 +60,7 @@ struct HzAgentText: View {
 
 /// A 24 (or `size`) round ghost icon button: the agent cards' chevrons and the reply field's send.
 struct HzRoundIconButton: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let icon: HzIcon
     let label: String
     var size: CGFloat = 24
@@ -72,7 +73,7 @@ struct HzRoundIconButton: View {
         HzPressable(isEnabled: isEnabled, action: action) { interaction in
             HzIconView(icon, size: iconSize)
                 .foregroundStyle(interaction.isHovered && isEnabled ? theme.colors.fg : theme.colors.fgSubtle)
-                .frame(width: size, height: size)
+                .frame(width: hz(size), height: hz(size))
                 .background(Circle().fill(interaction.isHovered && isEnabled ? theme.colors.hover : .clear))
                 .hzFocusRing(interaction.isFocused, in: Circle())
                 .contentShape(Circle())
@@ -95,27 +96,28 @@ func hzRoundButton(_ icon: HzIcon, label: String, variant: HzButtonVariant, isEn
 /// hover-2, or the AI gradient with a sparkle), the name (sm semibold) and meta (xs subtle) 8 apart, the text (sm)
 /// 1 below; replies 10 apart.
 public struct HzThreadMessages: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let replies: [HzThreadReply]
     @Environment(\.hzDesktopTheme) private var theme
 
     public init(_ replies: [HzThreadReply]) { self.replies = replies }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s10) {
+        VStack(alignment: .leading, spacing: hz(T.Space.s10)) {
             ForEach(Array(replies.enumerated()), id: \.offset) { _, reply in
-                HStack(alignment: .top, spacing: T.Space.s10) {
+                HStack(alignment: .top, spacing: hz(T.Space.s10)) {
                     avatar(reply)
                     VStack(alignment: .leading, spacing: 1) {
-                        HStack(alignment: .firstTextBaseline, spacing: T.Space.s8) {
+                        HStack(alignment: .firstTextBaseline, spacing: hz(T.Space.s8)) {
                             Text(verbatim: reply.author)
-                                .hzFont(HzDesktopTextStyle(T.Typography.sm, weight: T.Typography.Weight.semibold))
+                                .hzFont(HzDesktopTextStyle(hz.type.sm, weight: T.Typography.Weight.semibold))
                                 .foregroundStyle(theme.colors.fg)
                             if let meta = reply.meta {
-                                Text(verbatim: meta).hzFont(HzDesktopTextStyle(T.Typography.xs))
+                                Text(verbatim: meta).hzFont(HzDesktopTextStyle(hz.type.xs))
                                     .foregroundStyle(theme.colors.fgSubtle)
                             }
                         }
-                        HzAgentText(text: reply.text, style: HzDesktopTextStyle(T.Typography.sm))
+                        HzAgentText(text: reply.text, style: HzDesktopTextStyle(hz.type.sm))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -128,13 +130,13 @@ public struct HzThreadMessages: View {
         if reply.agent {
             HzIconView(.sparkles, size: 12)
                 .foregroundStyle(theme.colors.fgOnAccent)
-                .frame(width: 20, height: 20)
+                .frame(width: hz(20), height: hz(20))
                 .hzBoxShadow([], fill: .gradient(theme.aiGradient), in: Circle())
         } else {
             Text(verbatim: reply.initial)
                 .hzFont(HzDesktopTextStyle(family: .sans, size: 10, lineHeight: 12, weight: T.Typography.Weight.semibold))
                 .foregroundStyle(theme.colors.fgMuted)
-                .frame(width: 20, height: 20)
+                .frame(width: hz(20), height: hz(20))
                 .background(Circle().fill(theme.colors.hover2))
         }
     }
@@ -143,6 +145,7 @@ public struct HzThreadMessages: View {
 /// A one-line reply well (web `ReplyField`): an `HzTextField` with a 24 round send button inside its end. Return
 /// sends (the text clears); Escape calls `onCancel`.
 public struct HzReplyField: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let placeholder: String
     let label: String
     let disabled: Bool
@@ -174,7 +177,7 @@ public struct HzReplyField: View {
         HzTextField(placeholder, text: $text, size: .md, onSubmit: send) {
             HzRoundIconButton(icon: .send, label: "Send reply",
                               isEnabled: !disabled && !text.trimmingCharacters(in: .whitespaces).isEmpty, action: send)
-                .padding(.trailing, -T.Space.s4)
+                .padding(.trailing, -hz(T.Space.s4))
         }
         .disabled(disabled)
         .environment(\.hzInitialFocus, focusClaim)
@@ -185,12 +188,13 @@ public struct HzReplyField: View {
 
 /// The conversation block under a card: 12 above a line hairline, then its content 10 apart.
 struct HzThreadSection<Content: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: T.Space.s10) { content }
+        VStack(alignment: .leading, spacing: hz(T.Space.s10)) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, T.Space.s12)
+            .padding(.top, hz(T.Space.s12))
             .hzHairlineTop()
     }
 }

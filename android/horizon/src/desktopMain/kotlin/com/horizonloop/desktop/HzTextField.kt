@@ -192,7 +192,7 @@ fun HzTextField(
     val look = hzLook(source, state, enabled)
     val form = LocalHzFormField.current
     val c = HzTheme.colors
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.field)
+    val shape = RoundedCornerShape(HzTheme.radius.field)
     val style = hzTextStyle(HzType.md, color = c.fg, mono = mono)
     val name = contentDescription ?: form?.label
     Row(

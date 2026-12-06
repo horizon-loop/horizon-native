@@ -150,7 +150,7 @@ fun HzButton(
     val look = hzLook(source, state, enabled && !loading)
     val paint = hzButtonPaint(variant, look, selected)
     val c = HzTheme.colors
-    val radius = if (square) HzDesktopTokens.Radius.control else m.height / 2
+    val radius = if (square) HzTheme.radius.control else m.height / 2
     val outline = shape ?: if (square) RoundedCornerShape(radius) else CircleShape
     val motion = HzTheme.reducedMotion || state != null
     val alpha by animated(paint.alpha, motion)

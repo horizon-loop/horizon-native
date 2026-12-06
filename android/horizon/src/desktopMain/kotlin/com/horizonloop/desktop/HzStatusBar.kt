@@ -193,7 +193,7 @@ private fun HzCrumb(item: HzBreadcrumb, last: Boolean, size: HzBreadcrumbsSize) 
         link && look.hovered -> c.fg
         else -> c.fgMuted
     }
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.chip)
+    val shape = RoundedCornerShape(HzTheme.radius.chip)
     Row(
         Modifier
             .height(24.dp)

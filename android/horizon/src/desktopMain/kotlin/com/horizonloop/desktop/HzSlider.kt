@@ -318,7 +318,7 @@ private fun HzSliderBubble(text: String) {
     val reduced = HzTheme.reducedMotion
     val alpha = remember { Animatable(if (reduced) 1f else 0f) }
     LaunchedEffect(Unit) { alpha.animateTo(1f, tween(HzDesktopTokens.Motion.d2Ms, easing = HzDesktopTokens.Motion.out)) }
-    val shape = RoundedCornerShape(HzDesktopTokens.Radius.chip)
+    val shape = RoundedCornerShape(HzTheme.radius.chip)
     Box(
         Modifier
             .layout { measurable, _ ->

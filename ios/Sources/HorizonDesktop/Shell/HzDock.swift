@@ -57,6 +57,7 @@ public enum HzDockBarSelection {
 /// Uncontrolled it keeps one active item (`defaultActive`); `active` controls that; `pressed` (several open at
 /// once) hands every click to `onPress(id, next)`.
 public struct HzDockBar: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let side: HzDockSide
     let top: [HzDockBarItem]
     let bottom: [HzDockBarItem]
@@ -98,12 +99,12 @@ public struct HzDockBar: View {
     public static var width: CGFloat { 44 }
 
     public var body: some View {
-        VStack(spacing: T.Space.s4) {
+        VStack(spacing: hz(T.Space.s4)) {
             ForEach(top) { button($0) }
             Spacer(minLength: 0)
             ForEach(bottom) { button($0) }
         }
-        .padding(.vertical, T.Space.s4)
+        .padding(.vertical, hz(T.Space.s4))
         .frame(width: Self.width)
         .frame(maxHeight: .infinity)
         .hzRovingFocus(roving)
@@ -118,6 +119,7 @@ public struct HzDockBar: View {
 }
 
 private struct HzDockBarButton: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let item: HzDockBarItem
     let isOn: Bool
     let side: HzDockSide
@@ -125,11 +127,11 @@ private struct HzDockBarButton: View {
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: T.Radius.field)
+        let shape = RoundedRectangle(cornerRadius: hz.radius.field)
         HzPressable(rovingID: item.id, action: action) { interaction in
             HzIconView(item.icon, size: 16)
                 .foregroundStyle(isOn || interaction.isHovered ? theme.colors.fg : theme.colors.fgMuted)
-                .frame(width: 32, height: 32) // web: size-8
+                .frame(width: hz(32), height: hz(32)) // web: size-8
                 .background {
                     if isOn {
                         Color.clear.hzBoxShadow(theme.shadows.key,
@@ -142,12 +144,12 @@ private struct HzDockBarButton: View {
                 .overlay(alignment: .topTrailing) {
                     if let badge = item.badge {
                         // web: Counter at -right-0.5 -top-0.5, h-3.5 min-w-3.5 px-0.5.
-                        HzCountBubble(badge, minSide: 14, padding: T.Space.s2).offset(x: 2, y: -2)
+                        HzCountBubble(badge, minSide: 14, padding: hz(T.Space.s2)).offset(x: hz(2), y: hz(-2))
                     }
                 }
                 .hzFocusRing(interaction.isFocused, in: shape)
                 .hzDisabledLook(!interaction.isEnabled)
-                .hzAuditTag("dock.\(item.id)", radius: T.Radius.field)
+                .hzAuditTag("dock.\(item.id)", radius: hz.radius.field)
         }
         .accessibilityLabel(item.badge.map { "\(item.label), \($0)" } ?? item.label)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -177,6 +179,7 @@ public struct HzDockPanelTab: Identifiable, Sendable, Equatable {
 /// The header ends with `actions` and a Hide button (a minus) that calls `onHide` and, in a frame, collapses the
 /// slot.
 public struct HzDockPanel<Actions: View, Content: View>: View {
+    @Environment(\.hzDesktopMetrics) private var hz
     let title: String
     let tabs: [HzDockPanelTab]
     let externalTab: Binding<String>?
@@ -209,7 +212,7 @@ public struct HzDockPanel<Actions: View, Content: View>: View {
             if !tabs.isEmpty {
                 HzTabs(items: tabs.map { HzTabItem($0.id, $0.label, count: $0.count) }, selection: tab,
                        variant: .underline, size: .sm, label: "\(title) views")
-                    .listInset(T.Space.s10)
+                    .listInset(hz(T.Space.s10))
             }
             HzScrollArea { content.frame(maxWidth: .infinity, alignment: .topLeading) }
                 .hzAuditTag("dock.panel.body")
@@ -219,19 +222,19 @@ public struct HzDockPanel<Actions: View, Content: View>: View {
         .accessibilityLabel(title)
         if frame == nil {
             panel
-                .clipShape(RoundedRectangle(cornerRadius: T.Radius.card))
+                .clipShape(RoundedRectangle(cornerRadius: hz.radius.card))
                 .hzBoxShadow(theme.shadows.elevation1, fill: .color(theme.colors.panel),
-                             in: RoundedRectangle(cornerRadius: T.Radius.card))
-                .hzAuditTag("dock.panel", radius: T.Radius.card)
+                             in: RoundedRectangle(cornerRadius: hz.radius.card))
+                .hzAuditTag("dock.panel", radius: hz.radius.card)
         } else {
             panel.hzAuditTag("dock.panel")
         }
     }
 
     private var header: some View {
-        HStack(spacing: T.Space.s4) {
+        HStack(spacing: hz(T.Space.s4)) {
             Text(title)
-                .hzFont(HzDesktopTextStyle(T.Typography.sm, weight: T.Typography.Weight.semibold))
+                .hzFont(HzDesktopTextStyle(hz.type.sm, weight: T.Typography.Weight.semibold))
                 .foregroundStyle(theme.colors.fg)
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
@@ -244,9 +247,9 @@ public struct HzDockPanel<Actions: View, Content: View>: View {
             }
             .hzAuditTag("dock.header.hide")
         }
-        .padding(.leading, 14) // web: pl-3.5
-        .padding(.trailing, T.Space.s8)
-        .frame(height: 40)
+        .padding(.leading, hz(14)) // web: pl-3.5
+        .padding(.trailing, hz(T.Space.s8))
+        .frame(height: hz(40))
         .hzAuditTag("dock.header")
     }
 }

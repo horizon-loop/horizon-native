@@ -238,9 +238,11 @@ internal fun number(value: Double): String = jsonNumberText(value)
 
 // region Type
 
+@androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable
 internal fun mono(size: Int, line: Int, weight: Int = 400): TextStyle =
     HzType.code.copy(fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(weight))
 
+@androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable
 internal fun sans(size: Int, line: Int, weight: Int = 400): TextStyle =
     HzType.body.copy(fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(weight))
 
@@ -289,16 +291,16 @@ internal fun MobileSpinner(size: Dp, tint: Color = LocalHzContentColor.current) 
 @Composable
 internal fun MobileLead(icon: String, modifier: Modifier = Modifier, tone: MobileTone = MobileTone.Neutral, large: Boolean = false) {
     val (tint, fg) = tone.colors()
-    val side = if (large) HzTokens.Size.leadLarge else HzTokens.Size.rowLead
-    val radius = if (large) HzTokens.Radius.leadLarge else HzTokens.Radius.rowLead
+    val side = if (large) HzTheme.size.leadLarge else HzTheme.size.rowLead
+    val radius = if (large) HzTheme.radius.leadLarge else HzTheme.radius.rowLead
     Box(modifier.size(side).background(tint, RoundedCornerShape(radius)), contentAlignment = Alignment.Center) {
-        NamedIcon(icon, size = if (large) HzTokens.Size.icon else HzTokens.Size.iconSmall, tint = fg)
+        NamedIcon(icon, size = if (large) HzTheme.size.icon else HzTheme.size.iconSmall, tint = fg)
     }
 }
 
 /** A step / item status as a mark: done check circle, active spinner, error cross, skipped ban, pending ring. */
 @Composable
-internal fun MobileStatusMark(status: String?, size: Dp = HzTokens.Size.iconSmall) {
+internal fun MobileStatusMark(status: String?, size: Dp = HzTheme.size.iconSmall) {
     val c = HzTheme.colors
     when (status) {
         "done", "success", "ok", "accepted" -> HzIcon(HzIcons.CircleCheck, size = size, tint = c.okFg)
@@ -338,18 +340,19 @@ internal fun MobilePill(
         else -> Modifier.background(tint, shape)
     }
     Row(
-        modifier.height(HzTokens.Size.tag).then(background).padding(horizontal = 10.dp),
+        modifier.height(HzTheme.size.tag).then(background).padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (spinner) MobileSpinner(12.dp, content)
-        if (dot != null) Box(Modifier.size(HzTokens.Size.dot).background(dot, CircleShape))
+        if (dot != null) Box(Modifier.size(HzTheme.size.dot).background(dot, CircleShape))
         if (icon != null) NamedIcon(icon, size = 12.dp, tint = content)
         HzText(text, style = if (mono) monoCaption else HzType.caption, color = content, maxLines = 1)
     }
 }
 
-private val monoCaption = mono(12, 16, 500)
+private val monoCaption: TextStyle
+    @androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable get() = mono(12, 16, 500)
 
 /** Muted inline-Markdown text (footnote by default). */
 @Composable
@@ -364,24 +367,24 @@ internal fun inline(text: String): AnnotatedString = A2uiMarkdown.inline(text, H
 /** A sunken rounded well (the `HzField` recipe: r14 × 52, or the 44 pill) with 16 side padding. */
 @Composable
 internal fun Modifier.mobileFieldWell(pill: Boolean = false): Modifier {
-    val shape = if (pill) CircleShape else RoundedCornerShape(HzTokens.Radius.field)
+    val shape = if (pill) CircleShape else RoundedCornerShape(HzTheme.radius.field)
     return this
-        .heightIn(min = if (pill) HzTokens.Size.fieldPill else HzTokens.Size.field)
+        .heightIn(min = if (pill) HzTheme.size.fieldPill else HzTheme.size.field)
         .hzDepth(HzTheme.depths.sunken, shape)
-        .padding(horizontal = HzTokens.Space.lg)
+        .padding(horizontal = HzTheme.space.lg)
 }
 
 /** A sunken r14 well around free content (code, stack traces). */
 @Composable
 internal fun Modifier.mobileCodeWell(): Modifier =
-    hzDepth(HzTheme.depths.sunken, RoundedCornerShape(HzTokens.Radius.code))
+    hzDepth(HzTheme.depths.sunken, RoundedCornerShape(HzTheme.radius.code))
 
 /** Mono (or footnote) text in a sunken r14 well. */
 @Composable
 internal fun MobileCodeWell(text: String, mono: Boolean = true) {
     HzText(
         text,
-        Modifier.fillMaxWidth().mobileCodeWell().padding(HzTokens.Space.md),
+        Modifier.fillMaxWidth().mobileCodeWell().padding(HzTheme.space.md),
         style = if (mono) HzType.code else HzType.footnote,
         color = HzTheme.colors.fg,
         maxLines = 14,
@@ -497,12 +500,12 @@ private class FloatArrayHolder {
 @Composable
 internal fun MobileRowGroup(
     modifier: Modifier = Modifier,
-    separatorInset: Dp = HzTokens.Space.lg,
+    separatorInset: Dp = HzTheme.space.lg,
     edges: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val cardInset = LocalCardInset.current
-    val shape = RoundedCornerShape(HzTokens.Radius.card)
+    val shape = RoundedCornerShape(HzTheme.radius.card)
     if (cardInset != null) {
         val hair = HzTheme.colors.hair
         val lead = if (separatorInset == 0.dp) 0.dp else cardInset
@@ -542,7 +545,7 @@ internal fun MobileCardIfNeeded(modifier: Modifier = Modifier, content: @Composa
         Column(modifier.fillMaxWidth(), content = content)
     } else {
         HzCard(modifier.fillMaxWidth()) {
-            CompositionLocalProvider(LocalCardInset provides HzTokens.Space.lg) { content() }
+            CompositionLocalProvider(LocalCardInset provides HzTheme.space.lg) { content() }
         }
     }
 }
