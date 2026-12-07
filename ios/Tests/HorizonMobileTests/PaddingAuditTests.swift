@@ -35,8 +35,8 @@ final class PaddingAuditTests: XCTestCase {
             + violations.map { "  - \($0)" }.joined(separator: "\n"), file: file, line: line)
     }
 
-    /// Question's Tell me more: the field opens under the picked row, inside its 12-radius card (12 at the sides,
-    /// 10 under it); unpicked (or without allowMore) there is no field and the row stays a 38 pill.
+    /// Question's Tell me more: the field opens under the picked row, inside its 12-radius card (12 at the sides and
+    /// under it); unpicked (or without allowMore) there is no field and the row stays a 38 pill.
     func testQuestionTellMeMore() throws {
         func question(_ value: [String], allowMore: Bool = true) -> HzQuestion {
             HzQuestion(title: HzAgentDemo.notesTitle, options: HzAgentDemo.notes, allowMore: allowMore,
@@ -47,7 +47,7 @@ final class PaddingAuditTests: XCTestCase {
         let field = try XCTUnwrap(asking["question.more.field"]?.frame)
         XCTAssertEqual(field.minX - card.minX, 12, accuracy: 0.5)
         XCTAssertEqual(card.maxX - field.maxX, 12, accuracy: 0.5)
-        XCTAssertEqual(card.maxY - field.maxY, 10, accuracy: 0.5)
+        XCTAssertEqual(card.maxY - field.maxY, 12, accuracy: 0.5)
         XCTAssertEqual(asking["question.more"]?.radius, 12)
         let unpicked = layout(question(["sqlite"]))
         XCTAssertNil(unpicked["question.more.field"])

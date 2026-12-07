@@ -190,10 +190,12 @@ struct HzAgentField<Trailing: View>: View {
     var body: some View {
         HStack(spacing: hz(6)) {
             ZStack(alignment: .leading) {
-                if text.isEmpty {
-                    Text(placeholder).foregroundStyle(theme.colors.subtle).lineLimit(1).allowsHitTesting(false)
+                // An offscreen render cannot draw a UIKit text field: the placeholder or the text stands in.
+                if text.isEmpty || isStatic {
+                    Text(text.isEmpty ? placeholder : text)
+                        .foregroundStyle(text.isEmpty ? theme.colors.subtle : theme.colors.fg)
+                        .lineLimit(1).fixedSize(horizontal: true, vertical: false).allowsHitTesting(false)
                 }
-                // An offscreen render cannot draw a UIKit text field: the placeholder stands in.
                 if !isStatic {
                     TextField("", text: $text)
                         .foregroundStyle(theme.colors.fg)
@@ -204,7 +206,8 @@ struct HzAgentField<Trailing: View>: View {
                 }
             }
             .hzFont(HzAgentType.base)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+            .clipped()
             trailing
         }
         .padding(.horizontal, hz(10))

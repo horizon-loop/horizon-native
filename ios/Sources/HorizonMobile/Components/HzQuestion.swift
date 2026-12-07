@@ -210,7 +210,7 @@ public struct HzQuestion: View {
     }
 
     /// Tell me more: the row (a pill), and under it once picked the field for what the user wants explained (the
-    /// pill becomes a 12-radius card: 12 in, 10 under the field, like the web's `px-3 pb-2.5`).
+    /// pill becomes a 12-radius card: 12 around the field, like the phone's even container padding).
     private var more: some View {
         let on = value.contains(HzQuestionLogic.more)
         let shape = RoundedRectangle(cornerRadius: asking ? 12 : hz(19))
@@ -236,10 +236,10 @@ public struct HzQuestion: View {
                     .accessibilityLabel(HzQuestionLogic.morePlaceholder)
                     .hzAuditTag("question.more.field", radius: hz(8))
                     .padding(.horizontal, hz(12))
-                    .padding(.bottom, hz(10))
+                    .padding(.bottom, hz(12))
             }
         }
-        .background { HzDepthPaint(depth: theme.depths.raised, shape: shape) }
+        .background { HzDepthPaint(depth: theme.depths.card, shape: shape) }
         .hzAuditTag("question.more", radius: asking ? 12 : hz(19))
     }
 
