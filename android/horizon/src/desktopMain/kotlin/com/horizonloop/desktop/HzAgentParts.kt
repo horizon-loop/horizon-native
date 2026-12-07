@@ -167,10 +167,11 @@ private fun HzChipText(text: String, style: TextStyle, code: TextStyle, baseline
     )
 }
 
-/** Text in the AI gradient (web `text-hz-ai`). */
+/** Text in the AI text gradient (web `text-hz-ai`: 110°, ai-text-1, ai-text-2 at 55%, ai-text-3). */
 @Composable
 internal fun HzAiText(text: String, modifier: Modifier = Modifier, step: HzTextStep = HzType.sm, weight: FontWeight = HzType.medium) {
-    val style = hzTextStyle(step, weight).copy(brush = hzAiBrush())
+    val brush = with(HzTheme.colors) { hzLinearGradient(110f, 0f to aiText1, 0.55f to aiText2, 1f to aiText3) }.brush()
+    val style = hzTextStyle(step, weight).copy(brush = brush)
     BasicText(text, modifier.hzWebBaseline(style), style = style, maxLines = 1, softWrap = false)
 }
 
