@@ -1,8 +1,5 @@
 #if os(iOS)
-import A2UICore
-import A2UISwiftUI
 import HorizonMobile
-import JSONSchema
 import SwiftUI
 
 // HorizonUI agent components on the phone: ToolRun, PlanChecklist, PermissionPrompt, DiffReview, DecisionCard,
@@ -15,7 +12,7 @@ import SwiftUI
 /// and duration, and a chevron that opens the arguments and the result.
 struct MobileToolRun: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var isOpen = false
     @Environment(\.hzTheme) private var theme
 
@@ -23,7 +20,7 @@ struct MobileToolRun: View {
                                  "denied": "Denied"]
 
     var body: some View {
-        let call = node.a2uiJSON("call") ?? .object([:])
+        let call = node.json("call") ?? .object([:])
         let status = call.a2uiString("status") ?? "pending"
         let tool = call.a2uiString("tool") ?? ""
         let tone: HzTone = switch status {
@@ -59,7 +56,7 @@ struct MobileToolRun: View {
         }
     }
 
-    @ViewBuilder private func detail(_ call: JSONValue) -> some View {
+    @ViewBuilder private func detail(_ call: HzJSON) -> some View {
         VStack(alignment: .leading, spacing: hz.space.sm) {
             if let args = call["args"], let text = Self.pretty(args) {
                 HzSectionLabel("Arguments", top: 0)
@@ -99,14 +96,14 @@ struct MobileToolRun: View {
     }
 
     /// `tool · first argument value` (mono subtitle).
-    static func summary(_ call: JSONValue) -> String {
+    static func summary(_ call: HzJSON) -> String {
         let tool = call.a2uiString("tool") ?? ""
         guard let args = call["args"]?.objectValue, let first = args.values.first else { return tool }
         let value = first.stringValue ?? pretty(first) ?? ""
         return value.isEmpty ? tool : "\(tool) · \(value)"
     }
 
-    static func pretty(_ json: JSONValue) -> String? {
+    static func pretty(_ json: HzJSON) -> String? {
         if let string = json.stringValue { return string }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .withoutEscapingSlashes]
@@ -137,11 +134,11 @@ struct MobileCodeWell: View {
 /// the step's detail; sub-steps indent. With `onToggle` the mark ticks the step (`itemId`). `capsules`: status tags.
 struct MobilePlanChecklist: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     private struct Line: Identifiable {
-        let item: JSONValue
+        let item: HzJSON
         let depth: Int
         let path: [Int]
         var id: String { item.a2uiString("id") ?? path.map(String.init).joined(separator: ".") }
@@ -176,16 +173,16 @@ struct MobilePlanChecklist: View {
         }
     }
 
-    private func flatten(_ items: [JSONValue], depth: Int, path: [Int]) -> [Line] {
+    private func flatten(_ items: [HzJSON], depth: Int, path: [Int]) -> [Line] {
         items.enumerated().flatMap { index, item in
             [Line(item: item, depth: depth, path: path + [index])]
                 + flatten(item.a2uiList("children"), depth: depth + 1, path: path + [index])
         }
     }
 
-    private func row(_ line: Line, items: [JSONValue]) -> some View {
+    private func row(_ line: Line, items: [HzJSON]) -> some View {
         let status = line.item.a2uiString("status") ?? "pending"
-        let toggles = node.a2uiHasAction("onToggle")
+        let toggles = node.hasAction("onToggle")
         return HStack(alignment: .center, spacing: hz.space.md) {
             Button { toggle(line, items: items) } label: {
                 MobileStatusMark(status: status, size: hz(20))
@@ -215,13 +212,13 @@ struct MobilePlanChecklist: View {
     }
 
     /// Ticks a step (done ↔ pending) in a bound list and fires `onToggle` with its `itemId`.
-    private func toggle(_ line: Line, items: [JSONValue]) {
+    private func toggle(_ line: Line, items: [HzJSON]) {
         let next = line.item.a2uiString("status") == "done" ? "pending" : "done"
-        node.a2uiWrite("items", .array(Self.setting(items, path: line.path[...], status: next)))
-        node.a2uiPerform("onToggle", attaching: ["itemId": .string(line.id)])
+        node.write("items", .array(Self.setting(items, path: line.path[...], status: next)))
+        node.perform("onToggle", attaching: ["itemId": .string(line.id)])
     }
 
-    private static func setting(_ items: [JSONValue], path: ArraySlice<Int>, status: String) -> [JSONValue] {
+    private static func setting(_ items: [HzJSON], path: ArraySlice<Int>, status: String) -> [HzJSON] {
         guard let index = path.first, items.indices.contains(index) else { return items }
         var items = items
         if path.count == 1 {
@@ -242,7 +239,7 @@ struct MobilePlanChecklist: View {
 /// prompt collapses to its receipt.
 struct MobilePermissionPrompt: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var always = false
     @State private var noteOpen = false
     @State private var note = ""
@@ -254,7 +251,7 @@ struct MobilePermissionPrompt: View {
     ]
 
     var body: some View {
-        let action = node.a2uiJSON("action") ?? .object([:])
+        let action = node.json("action") ?? .object([:])
         let decided = node.string(for: "decided").flatMap { $0.isEmpty ? nil : $0 } ?? local?.decision
         MobileCardIfNeeded {
             if let decided {
@@ -268,7 +265,7 @@ struct MobilePermissionPrompt: View {
 
     private var assistant: String { node.string(for: "assistantName") ?? "Apollo" }
 
-    private func receipt(_ decision: String, action: JSONValue) -> some View {
+    private func receipt(_ decision: String, action: HzJSON) -> some View {
         let note = node.string(for: "decidedNote").flatMap { $0.isEmpty ? nil : $0 } ?? local?.note
         let (icon, text, tone): (String, String, HzTone) = switch decision {
         case "allow-always": ("ShieldCheck", "Always allowed", .ok)
@@ -290,7 +287,7 @@ struct MobilePermissionPrompt: View {
         .frame(minHeight: hz.size.minTarget)
     }
 
-    private func pending(_ action: JSONValue) -> some View {
+    private func pending(_ action: HzJSON) -> some View {
         let risk = Self.risks[action.a2uiString("risk") ?? "low"] ?? (.ok, "Low risk")
         let tool = action.a2uiString("tool") ?? "command"
         return VStack(alignment: .leading, spacing: hz.space.lg) {
@@ -375,9 +372,9 @@ struct MobilePermissionPrompt: View {
         HzHaptics.impact()
         let note = note.flatMap { $0.isEmpty ? nil : $0 }
         local = (decision, note)
-        node.a2uiWrite("decided", .string(decision))
-        node.a2uiWrite("decidedNote", .string(note ?? ""))
-        node.a2uiPerform("onDecision")
+        node.write("decided", .string(decision))
+        node.write("decidedNote", .string(note ?? ""))
+        node.perform("onDecision")
     }
 }
 
@@ -389,9 +386,9 @@ struct MobilePermissionPrompt: View {
 /// `onHunkDecision` with `fileIndex`, `hunkId` and `decision`. Unified view only: split columns do not fit a phone.
 struct MobileDiffReview: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var folded: Set<Int> = []
-    @State private var fallback: [JSONValue]?
+    @State private var fallback: [HzJSON]?
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -413,12 +410,12 @@ struct MobileDiffReview: View {
             ForEach(Array(files.enumerated()), id: \.offset) { index, file in
                 fileCard(file, index: index, files: files)
             }
-            if pending > 0, node.a2uiHasAction("onAcceptAll") || node.a2uiHasAction("onRejectAll") {
+            if pending > 0, node.hasAction("onAcceptAll") || node.hasAction("onRejectAll") {
                 HStack(spacing: hz.space.sm) {
-                    if node.a2uiHasAction("onRejectAll") {
+                    if node.hasAction("onRejectAll") {
                         HzButton("Reject all", variant: .ghost, fullWidth: true) { decideAll("rejected", files: files) }
                     }
-                    if node.a2uiHasAction("onAcceptAll") {
+                    if node.hasAction("onAcceptAll") {
                         HzButton("Accept all", variant: .secondary, icon: .check, fullWidth: true) {
                             decideAll("accepted", files: files)
                         }
@@ -428,7 +425,7 @@ struct MobileDiffReview: View {
         }
     }
 
-    private func fileCard(_ file: JSONValue, index: Int, files: [JSONValue]) -> some View {
+    private func fileCard(_ file: HzJSON, index: Int, files: [HzJSON]) -> some View {
         let path = file.a2uiString("path") ?? ""
         let parts = path.split(separator: "/")
         let isFolded = folded.contains(index)
@@ -458,7 +455,7 @@ struct MobileDiffReview: View {
         }
     }
 
-    private func hunkView(_ hunk: JSONValue, fileIndex: Int, files: [JSONValue]) -> some View {
+    private func hunkView(_ hunk: HzJSON, fileIndex: Int, files: [HzJSON]) -> some View {
         let header = hunk.a2uiString("header") ?? ""
         let status = hunk.a2uiString("status") ?? "pending"
         let id = hunk.a2uiString("id") ?? ""
@@ -524,8 +521,8 @@ struct MobileDiffReview: View {
         }
     }
 
-    private func decide(_ hunkID: String, fileIndex: Int, decision: String, files: [JSONValue]) {
-        let next = files.enumerated().map { index, file -> JSONValue in
+    private func decide(_ hunkID: String, fileIndex: Int, decision: String, files: [HzJSON]) {
+        let next = files.enumerated().map { index, file -> HzJSON in
             guard index == fileIndex else { return file }
             return file.a2uiSetting("hunks", .array(file.a2uiList("hunks").map { hunk in
                 hunk.a2uiString("id") == hunkID ? hunk.a2uiSetting("status", .string(decision)) : hunk
@@ -533,23 +530,23 @@ struct MobileDiffReview: View {
         }
         write(next)
         guard decision != "pending" else { return }
-        node.a2uiPerform("onHunkDecision", attaching: [
+        node.perform("onHunkDecision", attaching: [
             "fileIndex": .integer(fileIndex), "hunkId": .string(hunkID), "decision": .string(decision),
         ])
     }
 
-    private func decideAll(_ decision: String, files: [JSONValue]) {
+    private func decideAll(_ decision: String, files: [HzJSON]) {
         let next = files.map { file in
             file.a2uiSetting("hunks", .array(file.a2uiList("hunks").map { hunk in
                 (hunk.a2uiString("status") ?? "pending") == "pending" ? hunk.a2uiSetting("status", .string(decision)) : hunk
             }))
         }
         write(next)
-        node.a2uiPerform(decision == "accepted" ? "onAcceptAll" : "onRejectAll")
+        node.perform(decision == "accepted" ? "onAcceptAll" : "onRejectAll")
     }
 
-    private func write(_ files: [JSONValue]) {
-        if !node.a2uiWrite("files", .array(files)) { fallback = files }
+    private func write(_ files: [HzJSON]) {
+        if !node.write("files", .array(files)) { fallback = files }
     }
 }
 
@@ -559,7 +556,7 @@ struct MobileDiffReview: View {
 /// elapsed time. `compact`: one 24pt line.
 struct MobileAgentStatus: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     private static let labels = ["idle": "Idle", "thinking": "Thinking", "acting": "Working",
@@ -630,14 +627,14 @@ struct MobileAgentStatus: View {
 /// the trend.
 struct MobileTokenUsage: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let currency = node.string(for: "currency") ?? "USD"
         let cost = node.double(for: "cost")
         let budget = node.double(for: "budget") ?? 0
-        let history = (node.a2uiJSON("history")?.arrayValue ?? []).compactMap(\.doubleValue)
+        let history = (node.json("history")?.arrayValue ?? []).compactMap(\.doubleValue)
         MobileCardIfNeeded {
             VStack(alignment: .leading, spacing: hz.space.md) {
                 HStack(alignment: .firstTextBaseline) {
@@ -690,7 +687,7 @@ struct MobileTokenUsage: View {
 /// connectors carrying the edge labels; branches list their targets. A tap fires `onNodeClick` with `nodeId`.
 struct MobileWorkflowGraph: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     private static let labels = ["idle": "Not started", "running": "Running", "done": "Done", "error": "Failed"]
@@ -712,13 +709,13 @@ struct MobileWorkflowGraph: View {
         }
     }
 
-    private func nodeRow(_ item: JSONValue) -> some View {
+    private func nodeRow(_ item: HzJSON) -> some View {
         let id = item.a2uiString("id") ?? ""
         let status = item.a2uiString("status") ?? "idle"
         let tone = MobileTone.status(status)
         return MobileRowGroup(separatorInset: 0, edges: false) {
-            HzRow(action: node.a2uiHasAction("onNodeClick") ? {
-                node.a2uiPerform("onNodeClick", attaching: ["nodeId": .string(id)])
+            HzRow(action: node.hasAction("onNodeClick") ? {
+                node.perform("onNodeClick", attaching: ["nodeId": .string(id)])
             } : nil) {
                 HStack(spacing: hz(12)) {
                     MobileLead(icon: Self.icon(item.a2uiString("kind")), tone: item.a2uiString("kind") == "agent" ? .ai : .neutral)
@@ -734,7 +731,7 @@ struct MobileWorkflowGraph: View {
         }
     }
 
-    private func connector(outgoing: [JSONValue], next: String?, nodes: [JSONValue]) -> some View {
+    private func connector(outgoing: [HzJSON], next: String?, nodes: [HzJSON]) -> some View {
         let toNext = outgoing.first { $0.a2uiString("to") == next }
         let others = outgoing.filter { $0.a2uiString("to") != next }.compactMap { edge -> String? in
             let target = nodes.first { $0.a2uiString("id") == edge.a2uiString("to") }
@@ -762,7 +759,7 @@ struct MobileWorkflowGraph: View {
     }
 
     /// Breadth-first from the nodes nothing points to; unreachable nodes keep their order at the end.
-    static func order(_ nodes: [JSONValue], edges: [JSONValue]) -> [JSONValue] {
+    static func order(_ nodes: [HzJSON], edges: [HzJSON]) -> [HzJSON] {
         let ids = nodes.map { $0.a2uiString("id") ?? "" }
         let targets = Set(edges.compactMap { $0.a2uiString("to") })
         var queue = ids.filter { !targets.contains($0) }
@@ -796,7 +793,7 @@ struct MobileWorkflowGraph: View {
 /// next keys around one dot per page and "Page N of M".
 struct MobileInsightCarousel: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var page = 0
     @Environment(\.hzTheme) private var theme
 
@@ -833,7 +830,7 @@ struct MobileInsightCarousel: View {
         }
     }
 
-    private func card(_ insight: JSONValue) -> some View {
+    private func card(_ insight: HzJSON) -> some View {
         let tone = MobileTone.of(insight.a2uiString("tone"), default: .accent)
         let series = insight.a2uiList("series").compactMap(\.doubleValue)
         return MobileCardIfNeeded {

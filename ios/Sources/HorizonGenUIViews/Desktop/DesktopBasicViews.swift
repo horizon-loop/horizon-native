@@ -1,7 +1,4 @@
 #if os(macOS)
-import A2UICore
-import A2UISwiftUI
-import BasicCatalogSwiftUI
 import HorizonDesktop
 import SwiftUI
 
@@ -12,12 +9,10 @@ private typealias T = HzDesktopTokens
 
 @MainActor
 enum DesktopViews {
-    static let basic: [String: ComponentViewBuilder] = [
+    static let basic: [String: HzViewBuilder] = [
         "Text": { AnyView(DesktopText(node: $0)) },
         "Image": { AnyView(DesktopImage(node: $0)) },
         "Icon": { AnyView(DesktopIcon(node: $0)) },
-        "Video": { node in AnyView(DesktopMediaFrame { A2UIVideo(node: node) }) },
-        "AudioPlayer": { node in AnyView(DesktopMediaFrame { A2UIAudioPlayer(node: node) }) },
         "Row": { node in
             DesktopStack.handles(node, axis: .horizontal) ? AnyView(DesktopStack(node: node, axis: .horizontal))
                 : AnyView(DesktopGapStack(node: node, axis: .horizontal))
@@ -51,7 +46,7 @@ enum DesktopViews {
 
 struct DesktopText: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
@@ -69,14 +64,14 @@ struct DesktopText: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .a2uiAccessibleText(text)
+        .a2uiAccessibleText(text, for: node)
         .a2uiAccessibilityElement(for: node, children: .combine)
     }
 }
 
 struct DesktopImage: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
@@ -99,13 +94,13 @@ struct DesktopImage: View {
 
 struct DesktopIcon: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
         A2UIIconView(source: A2UIIconSource(node: node), size: hz(16), strokeWidth: 1.6)
             .foregroundStyle(theme.colors.fg)
-            .accessibilityHidden(node.explicitAccessibilityAttributes?.label == nil)
+            .accessibilityHidden(node.explicitAccessibilityLabel == nil)
     }
 }
 
@@ -121,7 +116,7 @@ struct DesktopMediaFrame<Content: View>: View {
 /// the `footer` component under a hairline, `padding`, `elevation`, `interactive` cards that fire `onClick`.
 struct DesktopCard: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
@@ -130,7 +125,7 @@ struct DesktopCard: View {
         let title = node.string(for: "title")
         let description = node.string(for: "description")
         let interactive = node.bool(for: "interactive") ?? false
-        let action = { node.a2uiPerform("onClick") }
+        let action = { node.perform("onClick") }
         // HzCard draws its title row whenever it has an actions slot, so the slot is passed only when set.
         Group {
             if let actions = node.child(for: "actions") {
@@ -138,7 +133,7 @@ struct DesktopCard: View {
                        padding: padding, action: action) {
                     content(padding)
                 } actions: {
-                    ComponentNodeView(node: actions)
+                    HzNodeView(node: actions)
                 }
             } else {
                 HzCard(title: title, description: description, elevation: elevation, interactive: interactive,
@@ -153,14 +148,14 @@ struct DesktopCard: View {
 
     private func content(_ padding: HzCardPadding) -> some View {
         VStack(alignment: .leading, spacing: hz(T.Space.s12)) {
-            if let child = node.child(for: "child") { ComponentNodeView(node: child) }
+            if let child = node.child(for: "child") { HzNodeView(node: child) }
             if let footer = node.child(for: "footer") { footerView(footer, padding: padding) }
         }
     }
 
     /// HzCard's footer treatment (a hairline across the card, the card's padding around it) for a component.
-    private func footerView(_ footer: Node, padding: HzCardPadding) -> some View {
-        ComponentNodeView(node: footer)
+    private func footerView(_ footer: HzNode, padding: HzCardPadding) -> some View {
+        HzNodeView(node: footer)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, padding == .lg ? hz(T.Space.s16) : hz(T.Space.s12))
             .padding(.bottom, padding == .none ? hz(T.Space.s16) : 0)
@@ -173,7 +168,7 @@ struct DesktopCard: View {
 
 /// `A2UIListView` 8 apart at the UI scale.
 struct DesktopList: View {
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopMetrics) private var hz
 
     var body: some View { A2UIListView(node: node, spacing: hz(T.Space.s8)) }
@@ -181,7 +176,7 @@ struct DesktopList: View {
 
 /// `A2UIStack` with its gap at the UI scale.
 struct DesktopGapStack: View {
-    let node: Node
+    let node: HzNode
     let axis: Axis
     @Environment(\.hzDesktopMetrics) private var hz
 
@@ -200,7 +195,7 @@ private extension HzCardPadding {
 }
 
 struct DesktopTabs: View {
-    let node: Node
+    let node: HzNode
     @State private var selection = "0"
 
     var body: some View {
@@ -210,7 +205,7 @@ struct DesktopTabs: View {
                size: node.string(for: "size").flatMap(HzTabsSize.init(rawValue:)) ?? .md) {
             ForEach(tabs) { tab in
                 HzTabPanel(String(tab.index)) {
-                    if let child = tab.child { ComponentNodeView(node: child) }
+                    if let child = tab.child { HzNodeView(node: child) }
                 }
             }
         }
@@ -218,7 +213,7 @@ struct DesktopTabs: View {
 }
 
 struct DesktopModal: View {
-    let node: Node
+    let node: HzNode
     @State private var isPresented = false
 
     var body: some View {
@@ -230,7 +225,7 @@ struct DesktopModal: View {
         .sheet(isPresented: $isPresented) {
             HzDialogPanel(onClose: { isPresented = false }) {
                 if let content = node.child(for: "content") {
-                    ComponentNodeView(node: content).environment(\.a2uiModalOpen, nil)
+                    HzNodeView(node: content).environment(\.a2uiModalOpen, nil)
                 }
             }
         }
@@ -240,7 +235,7 @@ struct DesktopModal: View {
 /// `Divider`: a 1pt hairline; `label` splits it around caps text; `dashed` draws a dashed line-strong rule.
 struct DesktopDivider: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
@@ -280,11 +275,11 @@ struct DesktopDivider: View {
 struct DesktopButton: View {
     @Environment(\.hzDesktopSizes) private var sizes
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.a2uiModalOpen) private var modalOpen
     @Environment(\.hzDesktopTheme) private var theme
 
-    static func variant(_ node: Node) -> HzButtonVariant {
+    static func variant(_ node: HzNode) -> HzButtonVariant {
         switch node.string(for: "variant") {
         case "borderless": return .ghost
         case "default", nil: return .secondary
@@ -292,16 +287,16 @@ struct DesktopButton: View {
         }
     }
 
-    static func title(_ node: Node) -> String? {
+    static func title(_ node: HzNode) -> String? {
         if let label = node.string(for: "label"), !label.isEmpty { return label }
         if let child = node.child(for: "child"), child.type == "Text" { return child.string(for: "text") }
         return nil
     }
 
     /// The HzButton a titled Button node draws (nil for a Button whose child is not text).
-    static func hzButton(_ node: Node, extra: @escaping () -> Void = {}) -> HzButton? {
+    static func hzButton(_ node: HzNode, extra: @escaping () -> Void = {}) -> HzButton? {
         guard let title = title(node) else { return nil }
-        let action = { node.a2uiPerform(); extra() }
+        let action = { node.perform(); extra() }
         let size = DesktopProps.size(node.string(for: "size"))
         let loading = node.bool(for: "loading") ?? false
         let fullWidth = node.bool(for: "fullWidth") ?? false
@@ -325,7 +320,7 @@ struct DesktopButton: View {
             } else {
                 // Any other child (an Icon, a Row of icon and text) inside the same control shape.
                 Button(action: press) {
-                    Group { if let child { ComponentNodeView(node: child) } }
+                    Group { if let child { HzNodeView(node: child) } }
                         .foregroundStyle(variant == .primary ? theme.colors.onInk : theme.colors.fg)
                         .padding(.horizontal, hz(child?.type == "Icon" ? 7 : 12))
                         .frame(minWidth: sizes.controlMd, minHeight: sizes.controlMd)
@@ -347,7 +342,7 @@ struct DesktopButton: View {
     }
 
     private func press() {
-        node.a2uiPerform()
+        node.perform()
         modalOpen?()
     }
 }
@@ -356,7 +351,7 @@ struct DesktopButton: View {
 /// `disabled`. Inside a HorizonUI `FormField` (no label, no failing check) it takes the field's validation.
 struct DesktopTextField: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var local: String?
     @Environment(\.hzStaticRendering) private var isStatic
     @Environment(\.hzDesktopTheme) private var theme
@@ -411,7 +406,7 @@ struct DesktopTextField: View {
 
 /// `CheckBox`: HzCheckbox with the HorizonUI `description` and `disabled`.
 struct DesktopCheckBox: View {
-    let node: Node
+    let node: HzNode
     @State private var local: Bool?
 
     var body: some View {
@@ -427,7 +422,7 @@ struct DesktopCheckBox: View {
 /// filter field above when `filterable`.
 struct DesktopChoicePicker: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var fallback: [String] = []
     @State private var filter = ""
 
@@ -467,7 +462,7 @@ struct DesktopChoicePicker: View {
 
 /// `Slider`: HzSlider with the HorizonUI `showValue`, `marks`, `tone` and `disabled`.
 struct DesktopSlider: View {
-    let node: Node
+    let node: HzNode
     @State private var local: Double?
 
     var body: some View {
@@ -478,7 +473,7 @@ struct DesktopSlider: View {
                      step: step ?? (range.upperBound - range.lowerBound) / 100,
                      showValue: node.bool(for: "showValue") ?? true,
                      format: { A2UISliderValue.format($0, step: step) },
-                     marks: DesktopProps.numbers(node.a2uiJSON("marks")),
+                     marks: DesktopProps.numbers(node.json("marks")),
                      tone: node.string(for: "tone").flatMap(HzSliderTone.init(rawValue:)) ?? .accent,
                      accessibilityLabel: node.string(for: "label"))
         }
@@ -489,7 +484,7 @@ struct DesktopSlider: View {
 /// An HzFieldWell showing the value and a calendar glyph; clicking it opens the graphical picker in a popover.
 struct DesktopDateTimeInput: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var fallback = Date()
     @State private var isPresented = false
     @Environment(\.hzDesktopTheme) private var theme

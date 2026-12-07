@@ -1,6 +1,4 @@
 #if os(iOS)
-import A2UICore
-import A2UISwiftUI
 import HorizonMobile
 import SwiftUI
 
@@ -9,7 +7,7 @@ import SwiftUI
 // what stands in for each.
 
 extension MobileViews {
-    static let horizon: [String: ComponentViewBuilder] = [
+    static let horizon: [String: HzViewBuilder] = [
         // Layout and actions
         "Tray": { AnyView(MobileTray(node: $0)) },
         "IconButton": { AnyView(MobileIconButton(node: $0)) },

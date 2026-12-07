@@ -1,10 +1,7 @@
 #if os(macOS)
-import A2UICore
-import A2UISwiftUI
 import AppKit
 import HorizonCore
 import HorizonDesktop
-import JSONSchema
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -15,14 +12,14 @@ private typealias T = HzDesktopTokens
 
 /// `FormField`: HzFormField (label, hint, message, validation, required, orientation) around its child.
 struct DesktopFormField: View {
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         HzFormField(node.string(for: "label"), hint: node.string(for: "hint"), message: node.string(for: "message"),
                     validation: node.string(for: "validation").flatMap(HzValidation.init(rawValue:)) ?? .none,
                     isRequired: node.bool(for: "required") ?? false,
                     orientation: node.string(for: "orientation") == "horizontal" ? .horizontal : .vertical) {
-            if let child = node.child(for: "child") { ComponentNodeView(node: child) }
+            if let child = node.child(for: "child") { HzNodeView(node: child) }
         }
         .a2uiAccessibilityElement(for: node, children: .contain)
     }
@@ -30,7 +27,7 @@ struct DesktopFormField: View {
 
 /// `TextArea`: HzTextArea; `autoGrow` off pins it to `minRows`.
 struct DesktopTextArea: View {
-    let node: Node
+    let node: HzNode
     @State private var local: String?
 
     var body: some View {
@@ -47,7 +44,7 @@ struct DesktopTextArea: View {
 /// chevrons step; values clamp to `min` / `max` (web defaults 0 and 100).
 struct DesktopNumberField: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var local: Double?
     @State private var draft: String?
     @Environment(\.hzDesktopTheme) private var theme
@@ -122,7 +119,7 @@ struct DesktopNumberField: View {
 
 /// `Switch`: HzSwitch.
 struct DesktopSwitch: View {
-    let node: Node
+    let node: HzNode
     @State private var local: Bool?
 
     var body: some View {
@@ -134,7 +131,7 @@ struct DesktopSwitch: View {
 
 /// `Select`: HzSelect with each option's icon, description, disabled flag and group.
 struct DesktopSelect: View {
-    let node: Node
+    let node: HzNode
     @State private var local: String?
 
     var body: some View {
@@ -146,14 +143,14 @@ struct DesktopSelect: View {
         }
         HzSelect(options, selection: node.a2uiText("value", local: $local),
                  placeholder: node.string(for: "placeholder") ?? "", size: DesktopProps.size(node.string(for: "size")),
-                 accessibilityLabel: node.explicitAccessibilityAttributes?.label)
+                 accessibilityLabel: node.explicitAccessibilityLabel)
             .disabled(node.a2uiDisabled)
     }
 }
 
 /// `RadioGroup`: HzRadioGroup (vertical, or wrapping when `orientation` is horizontal); choosing writes `value`.
 struct DesktopRadioGroup: View {
-    let node: Node
+    let node: HzNode
     @State private var local: String?
 
     var body: some View {
@@ -165,7 +162,7 @@ struct DesktopRadioGroup: View {
         }
         HzRadioGroup(options, selection: node.a2uiText("value", local: $local),
                      orientation: node.string(for: "orientation") == "horizontal" ? .horizontal : .vertical,
-                     label: node.explicitAccessibilityAttributes?.label)
+                     label: node.explicitAccessibilityLabel)
             .disabled(node.a2uiDisabled)
     }
 }
@@ -174,7 +171,7 @@ struct DesktopRadioGroup: View {
 /// field removes the last tag. While focused, the unused suggestions show under it as small buttons.
 struct DesktopTagInput: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var local: [String]?
     @State private var text = ""
     @FocusState private var focused: Bool
@@ -189,7 +186,7 @@ struct DesktopTagInput: View {
         let full = max.map { tags.wrappedValue.count >= $0 } ?? false
         let taken = { (tag: String) in tags.wrappedValue.contains { $0.caseInsensitiveCompare(tag) == .orderedSame } }
         let query = text.trimmingCharacters(in: .whitespaces).lowercased()
-        let offered = full || disabled ? [] : DesktopProps.strings(node.a2uiJSON("suggestions"))
+        let offered = full || disabled ? [] : DesktopProps.strings(node.json("suggestions"))
             .filter { !taken($0) && (query.isEmpty || $0.lowercased().contains(query)) }
         let add = { (raw: String) in
             let tag = raw.trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: ","))
@@ -221,7 +218,7 @@ struct DesktopTagInput: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(node.explicitAccessibilityAttributes?.label ?? "Tags")
+        .accessibilityLabel(node.explicitAccessibilityLabel ?? "Tags")
     }
 
     private var wellShadows: [HzShadowLayer] {
@@ -263,7 +260,7 @@ struct DesktopTagInput: View {
 /// files or clicking to browse fires `onFiles` with the files' names, sizes and types attached as `files`.
 struct DesktopFileDrop: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var targeted = false
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.hzStaticRendering) private var isStatic
@@ -363,12 +360,12 @@ struct DesktopFileDrop: View {
     private func send(_ urls: [URL]) {
         let chosen = (node.bool(for: "multiple") ?? false) ? urls : Array(urls.prefix(1))
         guard !chosen.isEmpty else { return }
-        let files: [JSONValue] = chosen.map { url in
+        let files: [HzJSON] = chosen.map { url in
             let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
             let type = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? ""
             return .object(["name": .string(url.lastPathComponent), "size": .integer(size), "type": .string(type)])
         }
-        node.a2uiPerform("onFiles", attaching: ["files": .array(files)])
+        node.perform("onFiles", attaching: ["files": .array(files)])
     }
 
     private func fill(_ status: String) -> Color {

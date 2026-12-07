@@ -1,36 +1,26 @@
 import A2UICore
 import A2UISwiftUI
+import BasicCatalogSwiftUI
+import HorizonGenUIViews
 import SwiftUI
 
-/// The view builders of this platform's kit: HorizonMobile on iOS, HorizonDesktop on macOS.
+/// The view builders of this platform's kit (HorizonMobile on iOS, HorizonDesktop on macOS): HorizonGenUIViews'
+/// views, handed each node as `HzNodeProps`, and the A2UI Basic Catalog media players in the kit's frame.
 @MainActor
 enum HorizonA2UIViews {
-    #if os(iOS)
-    static let builders = MobileViews.basic.merging(MobileViews.horizon) { basic, _ in basic }
-    static let substitutes = MobileViews.basicSubstitutes.merging(MobileViews.horizonSubstitutes) { basic, _ in basic }
-    #elseif os(macOS)
-    static let builders = DesktopViews.basic.merging(DesktopViews.horizon) { basic, _ in basic }
-    static let substitutes = DesktopViews.basicSubstitutes.merging(DesktopViews.horizonSubstitutes) { basic, _ in basic }
-    #else
-    static let builders: [String: ComponentViewBuilder] = [:]
-    static let substitutes: [String: String] = [:]
-    #endif
+    static let builders: [String: ComponentViewBuilder] = HzGenUIViews.builders.mapValues(bridge).merging([
+        "Video": { HzGenUIViews.mediaFrame(AnyView(A2UIVideo(node: $0))) },
+        "AudioPlayer": { HzGenUIViews.mediaFrame(AnyView(A2UIAudioPlayer(node: $0))) },
+    ]) { views, _ in views }
+    static var substitutes: [String: String] { HzGenUIViews.substitutes }
 
     /// A component this platform has no view for draws its `child` / `children` (nothing if it has none), so a
     /// newer catalog never breaks a surface; `HorizonA2UITests` fails while any catalog component lacks a view.
     static func builder(for name: String) -> ComponentViewBuilder {
-        builders[name] ?? { AnyView(A2UIChildrenOnly(node: $0)) }
+        builders[name] ?? bridge(HzGenUIViews.builder(for: name))
     }
-}
 
-/// The fallback view: the node's `child` and `children`, stacked.
-struct A2UIChildrenOnly: View {
-    let node: Node
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let child = node.child(for: "child") { ComponentNodeView(node: child) }
-            ForEach(node.children(for: "children")) { ComponentNodeView(node: $0) }
-        }
+    private static func bridge(_ build: @escaping HzViewBuilder) -> ComponentViewBuilder {
+        { node in AnyView(A2UIPropsView(node: node, build: build)) }
     }
 }

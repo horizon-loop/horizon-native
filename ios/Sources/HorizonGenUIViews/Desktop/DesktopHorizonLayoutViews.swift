@@ -1,6 +1,4 @@
 #if os(macOS)
-import A2UICore
-import A2UISwiftUI
 import HorizonDesktop
 import SwiftUI
 
@@ -15,22 +13,20 @@ private typealias T = HzDesktopTokens
 /// web's full-width flex row); end / center / spaceBetween fill the width. `DesktopViews.basic` sends the other
 /// justify values to `A2UIStack`.
 struct DesktopStack: View {
-    let node: Node
+    let node: HzNode
     let axis: Axis
-    @Environment(\.a2uiCatalogs) private var catalogs
-    @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
     @Environment(\.hzDesktopMetrics) private var hz
 
     /// Whether this view draws the node's `justify` (else `A2UIStack` does).
-    static func handles(_ node: Node, axis: Axis) -> Bool {
+    static func handles(_ node: HzNode, axis: Axis) -> Bool {
         let justify = node.string(for: "justify") ?? "start"
         return axis == .vertical ? justify == "start" : ["start", "center", "end", "spaceBetween"].contains(justify)
     }
 
-    static func gap(_ node: Node) -> CGFloat { CGFloat(node.int(for: "gap") ?? 3) * 4 }
+    static func gap(_ node: HzNode) -> CGFloat { CGFloat(node.int(for: "gap") ?? 3) * 4 }
 
     var body: some View {
-        let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
+        let children = node.renderedChildren(for: "children")
         let gap = hz(Self.gap(node))
         Group {
             if axis == .vertical {
@@ -42,13 +38,13 @@ struct DesktopStack: View {
         .a2uiAccessibilityElement(for: node, children: .contain)
     }
 
-    private func vertical(_ children: [Node], gap: CGFloat) -> some View {
+    private func vertical(_ children: [HzNode], gap: CGFloat) -> some View {
         let align = node.string(for: "align") ?? "stretch"
         let alignment: HorizontalAlignment = align == "center" ? .center : align == "end" ? .trailing : .leading
         let frame: Alignment = align == "center" ? .center : align == "end" ? .trailing : .leading
         return VStack(alignment: alignment, spacing: gap) {
-            ForEach(children) { child in
-                ComponentNodeView(node: child)
+            ForEach(children, id: \.id) { child in
+                HzNodeView(node: child)
                     .frame(maxWidth: align == "stretch" ? .infinity : nil, alignment: .leading)
                     .frame(maxHeight: child.a2uiWeight != nil ? .infinity : nil)
             }
@@ -57,13 +53,13 @@ struct DesktopStack: View {
     }
 
     @ViewBuilder
-    private func horizontal(_ children: [Node], gap: CGFloat) -> some View {
+    private func horizontal(_ children: [HzNode], gap: CGFloat) -> some View {
         let align = node.string(for: "align") ?? "center"
         let justify = node.string(for: "justify") ?? "start"
         let alignment: VerticalAlignment = align == "start" ? .top : align == "end" ? .bottom : .center
         if node.bool(for: "wrap") == true {
             A2UIFlowLayout(spacing: gap) {
-                ForEach(children) { ComponentNodeView(node: $0) }
+                ForEach(children, id: \.id) { HzNodeView(node: $0) }
             }
             .frame(maxWidth: .infinity,
                    alignment: justify == "end" ? .trailing : justify == "center" ? .center : .leading)
@@ -71,7 +67,7 @@ struct DesktopStack: View {
             HStack(alignment: alignment, spacing: justify == "spaceBetween" ? 0 : gap) {
                 if justify == "end" || justify == "center" { Spacer(minLength: 0) }
                 ForEach(Array(children.enumerated()), id: \.element.id) { index, child in
-                    ComponentNodeView(node: child)
+                    HzNodeView(node: child)
                         .frame(maxWidth: child.a2uiWeight != nil ? .infinity : nil,
                                maxHeight: align == "stretch" ? .infinity : nil)
                         .layoutPriority(child.a2uiWeight ?? 0)
@@ -86,12 +82,12 @@ struct DesktopStack: View {
 
 /// `Tray`: HzTray around the children.
 struct DesktopTray: View {
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         HzTray(padding: node.string(for: "padding") == "sm" ? .sm : .md,
                radius: node.string(for: "radius") == "key" ? .key : node.string(for: "radius") == "full" ? .full : .tray) {
-            ForEach(node.children(for: "children")) { ComponentNodeView(node: $0) }
+            ForEach(node.children(for: "children"), id: \.id) { HzNodeView(node: $0) }
         }
         .a2uiAccessibilityElement(for: node, children: .contain)
     }
@@ -99,19 +95,19 @@ struct DesktopTray: View {
 
 /// `IconButton`: HzIconButton; `onClick` fires.
 struct DesktopIconButton: View {
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         DesktopIconButton.button(node).disabled(node.a2uiDisabled)
     }
 
-    static func button(_ node: Node) -> HzIconButton {
+    static func button(_ node: HzNode) -> HzIconButton {
         let variant = node.string(for: "variant").flatMap(HzIconButtonVariant.init(rawValue:)) ?? .ghost
         return HzIconButton(DesktopProps.icon(node.string(for: "icon")) ?? .help, label: node.string(for: "label") ?? "",
                             variant: variant, size: DesktopProps.size(node.string(for: "size")),
                             isSelected: node.bool(for: "selected") ?? false,
                             isLoading: node.bool(for: "loading") ?? false,
-                            tooltip: node.bool(for: "tooltip") ?? true) { node.a2uiPerform("onClick") }
+                            tooltip: node.bool(for: "tooltip") ?? true) { node.perform("onClick") }
     }
 }
 
@@ -119,7 +115,7 @@ struct DesktopIconButton: View {
 /// the children in a row.
 struct DesktopButtonGroup: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         let children = node.children(for: "children")
@@ -136,7 +132,7 @@ struct DesktopButtonGroup: View {
                     for button in buttons { button }
                 }
             } else {
-                HStack(spacing: hz(T.Space.s8)) { ForEach(children) { ComponentNodeView(node: $0) } }
+                HStack(spacing: hz(T.Space.s8)) { ForEach(children, id: \.id) { HzNodeView(node: $0) } }
             }
         }
         .a2uiAccessibilityElement(for: node, children: .contain)
@@ -145,7 +141,7 @@ struct DesktopButtonGroup: View {
 
 /// `SegmentedControl`: HzSegmentedControl writing the chosen value.
 struct DesktopSegmentedControl: View {
-    let node: Node
+    let node: HzNode
     @State private var local: String?
 
     var body: some View {
@@ -156,7 +152,7 @@ struct DesktopSegmentedControl: View {
         }
         let value = node.a2uiText("value", local: $local, default: options.first?.value ?? "")
         HzSegmentedControl(options, selection: value, size: DesktopProps.size(node.string(for: "size")),
-                           label: node.explicitAccessibilityAttributes?.label ?? "")
+                           label: node.explicitAccessibilityLabel ?? "")
             .disabled(node.a2uiDisabled)
     }
 }
@@ -164,7 +160,7 @@ struct DesktopSegmentedControl: View {
 /// `Link`: accent (or muted) text opening `href`, with the external-link glyph when `external`.
 struct DesktopLink: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.openURL) private var openURL
     @State private var hovered = false

@@ -1,10 +1,7 @@
 #if os(macOS)
-import A2UICore
-import A2UISwiftUI
 import AppKit
 import HorizonCore
 import HorizonDesktop
-import JSONSchema
 import SwiftUI
 
 // HorizonUI feedback and disclosure: Banner, InlineAlert, ProgressBar, ProgressSteps, EmptyState, ErrorCard,
@@ -35,7 +32,7 @@ extension HzTone {
 /// button when `onDismiss` is set; dismissing collapses it.
 struct DesktopBanner: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var dismissed = false
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -48,11 +45,11 @@ struct DesktopBanner: View {
                     + Text(node.string(for: "text") ?? ""))
                     .hzFont(HzDesktopTextStyle(hz.type.base))
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if let action = node.child(for: "action") { ComponentNodeView(node: action).fixedSize() }
-                if node.a2uiHasAction("onDismiss") {
+                if let action = node.child(for: "action") { HzNodeView(node: action).fixedSize() }
+                if node.hasAction("onDismiss") {
                     HzIconButton(.close, label: "Dismiss", size: .sm, tooltip: false,
                                  tint: tone.tintText(theme.colors)) {
-                        node.a2uiPerform("onDismiss")
+                        node.perform("onDismiss")
                         withAnimation(.easeOut(duration: 0.2)) { dismissed = true }
                     }
                 }
@@ -71,7 +68,7 @@ struct DesktopBanner: View {
 /// `InlineAlert`: a tinted, ringed callout: icon (16), bold title and text.
 struct DesktopInlineAlert: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
@@ -105,7 +102,7 @@ struct DesktopInlineAlert: View {
 /// `ProgressBar`: HzProgressBar under the web's label / percent row.
 struct DesktopProgressBar: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
@@ -236,7 +233,7 @@ struct DesktopStepRow: View {
 /// `ProgressSteps`: numbered nodes (spinner while active) joined by connectors, horizontal or vertical.
 struct DesktopProgressSteps: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         let steps = node.a2uiItems("steps").map {
@@ -268,7 +265,7 @@ struct DesktopProgressSteps: View {
 /// `EmptyState`: a centred hover-2 icon tile (40), title md semibold, description and the `actions` component.
 struct DesktopEmptyState: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
@@ -288,7 +285,7 @@ struct DesktopEmptyState: View {
                     .frame(maxWidth: hz(320))
             }
             if let actions = node.child(for: "actions") {
-                ComponentNodeView(node: actions).fixedSize().padding(.top, hz(T.Space.s4))
+                HzNodeView(node: actions).fixedSize().padding(.top, hz(T.Space.s4))
             }
         }
         .multilineTextAlignment(.center)
@@ -302,7 +299,7 @@ struct DesktopEmptyState: View {
 /// Retry (`onRetry`), Copy and Report (`onReport`) in the footer.
 struct DesktopErrorCard: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var open = false
     @State private var copied = false
     @Environment(\.hzDesktopTheme) private var theme
@@ -342,14 +339,14 @@ struct DesktopErrorCard: View {
                     }
                 }
                 HStack(spacing: hz(T.Space.s8)) {
-                    HzButton("Retry", size: .sm, leading: .refresh) { node.a2uiPerform("onRetry") }
+                    HzButton("Retry", size: .sm, leading: .refresh) { node.perform("onRetry") }
                     HzButton(copied ? "Copied" : "Copy", variant: .ghost, size: .sm, leading: copied ? .check : .copy) {
                         let pasteboard = NSPasteboard.general
                         pasteboard.clearContents()
                         copied = pasteboard.setString(stack ?? node.string(for: "message") ?? "", forType: .string)
                     }
-                    if node.a2uiHasAction("onReport") {
-                        HzButton("Report", variant: .ghost, size: .sm) { node.a2uiPerform("onReport") }
+                    if node.hasAction("onReport") {
+                        HzButton("Report", variant: .ghost, size: .sm) { node.perform("onReport") }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -368,7 +365,7 @@ struct DesktopErrorCard: View {
 /// that turns; `single` keeps one open. `value` holds the open sections (written back when bound).
 struct DesktopAccordion: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var local: [String]?
     @Environment(\.hzDesktopTheme) private var theme
 
@@ -377,27 +374,15 @@ struct DesktopAccordion: View {
         let title: String
         let icon: String?
         let meta: String?
-        let content: Node?
+        let content: HzNode?
         var id: String { value }
     }
 
     private var items: [Item] {
-        if let array = node.array(for: "items") {
-            return array.enumerated().map { index, element in
-                let dictionary = element as? ResolvedDictionary
-                let content = (dictionary?["content"] as? Node)
-                    ?? node.allChildNodes.first { $0.id == (dictionary?["content"] as? String ?? "") }
-                return Item(value: Node.resolvedString(dictionary?["value"]) ?? String(index),
-                            title: Node.resolvedString(dictionary?["title"]) ?? "",
-                            icon: Node.resolvedString(dictionary?["icon"]), meta: Node.resolvedString(dictionary?["meta"]),
-                            content: content)
-            }
-        }
-        return node.a2uiItems("items").enumerated().map { index, item in
-            let contentID = item["content"]?.stringValue ?? ""
-            return Item(value: item["value"]?.stringValue ?? String(index), title: item["title"]?.stringValue ?? "",
-                        icon: item["icon"]?.stringValue, meta: item["meta"]?.stringValue,
-                        content: node.allChildNodes.first { $0.id == contentID })
+        node.a2uiItems("items").enumerated().map { index, item in
+            Item(value: item["value"]?.stringValue ?? String(index), title: item["title"]?.stringValue ?? "",
+                 icon: item["icon"]?.stringValue, meta: item["meta"]?.stringValue,
+                 content: node.itemChild("items", field: "content", index: index))
         }
     }
 
@@ -439,7 +424,7 @@ struct DesktopAccordion: View {
                     .accessibilityLabel(item.title)
                     .accessibilityValue(isOpen ? "expanded" : "collapsed")
                     if isOpen, let content = item.content {
-                        ComponentNodeView(node: content)
+                        HzNodeView(node: content)
                             .hzFont(HzDesktopTextStyle(hz.type.md))
                             .foregroundStyle(theme.colors.fgMuted)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -465,18 +450,16 @@ struct DesktopAccordion: View {
 /// written back when bound.
 struct DesktopStepper: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var local: Double?
     @Environment(\.hzDesktopTheme) private var theme
-    @Environment(\.a2uiCatalogs) private var catalogs
-    @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
 
     var body: some View {
         let steps = node.a2uiItems("steps")
         let last = max(steps.count - 1, 0)
         let current = node.a2uiNumber("current", local: $local)
         let index = min(max(Int(current.wrappedValue), 0), last)
-        let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
+        let children = node.renderedChildren(for: "children")
         VStack(alignment: .leading, spacing: hz(T.Space.s20)) {
             DesktopStepRow(steps: steps.enumerated().map { offset, step in
                 (label: step["label"]?.stringValue ?? "", description: step["description"]?.stringValue,
@@ -484,7 +467,7 @@ struct DesktopStepper: View {
             }, spinner: false)
             Group {
                 if index < children.count {
-                    ComponentNodeView(node: children[index])
+                    HzNodeView(node: children[index])
                 } else {
                     Text(steps.indices.contains(index) ? steps[index]["description"]?.stringValue
                          ?? "Step \(index + 1) of \(steps.count)" : "")
@@ -500,7 +483,7 @@ struct DesktopStepper: View {
                 if index < last {
                     HzButton("Next", variant: .primary) { current.wrappedValue = Double(index + 1) }
                 } else {
-                    HzButton("Finish", variant: .primary) { node.a2uiPerform("onFinish") }
+                    HzButton("Finish", variant: .primary) { node.perform("onFinish") }
                 }
             }
         }

@@ -15,6 +15,9 @@ import PackageDescription
 //                   views with the official A2UI SwiftUI renderer (github.com/a2ui-project/a2ui, Swift tags
 //                   vX.Y.Z+swift; its manifest needs Swift 6.1, so Xcode 16.3+). Only apps that add this product
 //                   build the renderer; SwiftPM still resolves the a2ui package for every consumer.
+//   HorizonGenUIViews  the generative-UI component views both renderers share (A2UI here, OpenUI), on HorizonMobile
+//                   and HorizonDesktop, reading props through `HzNodeProps`; no renderer dependency. A target, not
+//                   a product: an implementation detail of HorizonA2UI.
 let package = Package(
     name: "horizon-native",
     platforms: [.iOS(.v17), .macOS(.v14)],
@@ -47,11 +50,15 @@ let package = Package(
                 path: "ios/Sources/HorizonDesktopGallery"),
         .testTarget(name: "HorizonDesktopTests", dependencies: ["HorizonDesktop", "HorizonDesktopGallery"],
                     path: "ios/Tests/HorizonDesktopTests"),
+        // The renderer-neutral component views. `Resources/icons.json` (tools/a2ui-icons.py) is the single copy of
+        // the icon table, which the Gradle build also reads.
+        .target(name: "HorizonGenUIViews", dependencies: ["HorizonCore", "HorizonMobile", "HorizonDesktop"],
+                path: "ios/Sources/HorizonGenUIViews", resources: [.copy("Resources/icons.json")]),
         // The HorizonUI catalog's JSON (`Resources/catalog.json`, synced from the web library by
         // tools/sync-a2ui-catalog.py) is the single copy, which the Gradle build also reads.
         .target(name: "HorizonA2UI",
                 dependencies: [
-                    "HorizonCore", "HorizonMobile", "HorizonDesktop",
+                    "HorizonCore", "HorizonMobile", "HorizonDesktop", "HorizonGenUIViews",
                     .product(name: "A2UISwiftCore", package: "a2ui"),
                     .product(name: "A2UISwiftUI", package: "a2ui"),
                     .product(name: "BasicCatalog", package: "a2ui"),
@@ -60,11 +67,11 @@ let package = Package(
                 ],
                 // Files, not the folder: a top-level `Resources` directory makes the iOS bundle unsignable.
                 path: "ios/Sources/HorizonA2UI",
-                resources: [.copy("Resources/catalog.json"), .copy("Resources/icons.json")]),
+                resources: [.copy("Resources/catalog.json")]),
         // Renders the shared fixtures (`Fixtures`, synced with the catalog) on iOS and macOS.
         .testTarget(name: "HorizonA2UITests",
                     dependencies: [
-                        "HorizonA2UI", "HorizonMobile", "HorizonDesktop",
+                        "HorizonA2UI", "HorizonGenUIViews", "HorizonMobile", "HorizonDesktop",
                         .product(name: "A2UISwiftCore", package: "a2ui"),
                         .product(name: "A2UISwiftUI", package: "a2ui"),
                         .product(name: "BasicCatalog", package: "a2ui"),

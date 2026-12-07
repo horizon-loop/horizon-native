@@ -1,8 +1,5 @@
 #if os(iOS)
-import A2UICore
-import A2UISwiftUI
 import HorizonMobile
-import JSONSchema
 import SwiftUI
 
 // What the HorizonUI component views share on the phone: tones, list props as JSON, the nested-card context, small
@@ -84,7 +81,7 @@ enum MobileTone {
 
 // MARK: - JSON props
 
-extension JSONValue {
+extension HzJSON {
     func a2uiString(_ key: String) -> String? {
         guard let value = self[key] else { return nil }
         if let string = value.stringValue { return string }
@@ -96,11 +93,11 @@ extension JSONValue {
 
     func a2uiDouble(_ key: String) -> Double? { self[key]?.doubleValue }
     func a2uiBool(_ key: String) -> Bool { self[key]?.boolValue ?? false }
-    func a2uiList(_ key: String) -> [JSONValue] { self[key]?.arrayValue ?? [] }
+    func a2uiList(_ key: String) -> [HzJSON] { self[key]?.arrayValue ?? [] }
     func a2uiStrings(_ key: String) -> [String] { a2uiList(key).compactMap(\.stringValue) }
 
     /// A copy with `key` set (objects only).
-    func a2uiSetting(_ key: String, _ value: JSONValue) -> JSONValue {
+    func a2uiSetting(_ key: String, _ value: HzJSON) -> HzJSON {
         guard case .object(var members) = self else { return self }
         members[key] = value
         return .object(members)
@@ -108,9 +105,9 @@ extension JSONValue {
 }
 
 @MainActor
-extension Node {
+extension HzNodeProps {
     /// A list prop (literal or bound) as JSON items.
-    func a2uiList(_ key: String) -> [JSONValue] { a2uiJSON(key)?.arrayValue ?? [] }
+    func a2uiList(_ key: String) -> [HzJSON] { json(key)?.arrayValue ?? [] }
 
     /// A string-list prop (literal or bound).
     func a2uiStrings(_ key: String) -> [String] { a2uiList(key).compactMap(\.stringValue) }
@@ -120,17 +117,6 @@ extension Node {
     /// A `gap` step (0 1 2 3 4 6 8, 4pt each) on the phone's spacing scale.
     func a2uiGap(default step: Double) -> CGFloat {
         CGFloat(min(max(double(for: "gap") ?? step, 0), 8)) * 4
-    }
-
-    /// The node a list item's component-id field names (`content`, `child`): resolved in place, or by id.
-    func a2uiItemNode(_ key: String, field: String, index: Int) -> Node? {
-        if let array = array(for: key), array.indices.contains(index),
-           let dictionary = array[index] as? ResolvedDictionary {
-            if let node = dictionary[field] as? Node { return node }
-            if let id = Node.resolvedString(dictionary[field]) { return allChildNodes.first { $0.id == id } }
-        }
-        guard let id = a2uiList(key)[safe: index]?.a2uiString(field) else { return nil }
-        return allChildNodes.first { $0.id == id }
     }
 }
 

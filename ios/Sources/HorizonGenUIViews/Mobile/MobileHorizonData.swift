@@ -1,8 +1,5 @@
 #if os(iOS)
-import A2UICore
-import A2UISwiftUI
 import HorizonMobile
-import JSONSchema
 import SwiftUI
 
 // HorizonUI labels, people, metrics and data views on the phone: Badge, Tag, ResourceChip, Avatar, AvatarStack,
@@ -10,7 +7,7 @@ import SwiftUI
 
 /// `Badge`: an `HzTag`-style tinted pill (soft), or solid / outline, with an optional icon.
 struct MobileBadge: View {
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         MobilePill(text: node.string(for: "label") ?? "", tone: MobileTone.of(node.string(for: "tone")),
@@ -20,15 +17,15 @@ struct MobileBadge: View {
 
 /// `Tag`: a neutral chip with a categorical dot or an icon, removable when `onRemove` is set.
 struct MobileTagChip: View {
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let label = node.string(for: "label") ?? ""
         let color = node.string(for: "color").map { MobileTone.category($0, theme) }
-        if node.a2uiHasAction("onRemove") {
+        if node.hasAction("onRemove") {
             MobileRemovableChip(title: label, dot: color, icon: node.string(for: "icon")) {
-                node.a2uiPerform("onRemove")
+                node.perform("onRemove")
             }
         } else {
             MobilePill(text: label, icon: node.string(for: "icon"), dot: color)
@@ -49,7 +46,7 @@ enum MobileInitials {
 /// `onClick` is set.
 struct MobileResourceChip: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -73,8 +70,8 @@ struct MobileResourceChip: View {
         .frame(height: hz.size.chip)
         .background(Capsule().fill(theme.colors.hover))
         .fixedSize()
-        if node.a2uiHasAction("onClick") {
-            Button { node.a2uiPerform("onClick") } label: { chip.frame(minHeight: hz.size.minTarget) }
+        if node.hasAction("onClick") {
+            Button { node.perform("onClick") } label: { chip.frame(minHeight: hz.size.minTarget) }
                 .buttonStyle(HzPressStyle(shape: Capsule()))
                 .disabled(node.a2uiDisabled)
                 .opacity(node.a2uiDisabled ? 0.5 : 1)
@@ -133,7 +130,7 @@ struct MobileAvatarCircle: View {
 }
 
 struct MobileAvatar: View {
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         MobileAvatarCircle(name: node.string(for: "name") ?? "", src: node.string(for: "src"),
@@ -145,7 +142,7 @@ struct MobileAvatar: View {
 /// `AvatarStack`: overlapping avatars ringed in the background colour, then a "+N" chip.
 struct MobileAvatarStack: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -177,7 +174,7 @@ struct MobileAvatarStack: View {
 /// `StatusPill`: an `HzTag` with the status dot (the busy arc while syncing), the label and the detail.
 struct MobileStatusPill: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     private static let labels = ["ok": "OK", "syncing": "Syncing", "error": "Error", "warning": "Warning",
@@ -211,7 +208,7 @@ struct MobileStatusPill: View {
 /// `DeltaPill`: the value (mono) and its change as a tinted tag (up ok, down risk, unless a tone is given).
 struct MobileDeltaPill: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -231,12 +228,12 @@ struct MobileDeltaPill: View {
 /// a card or a row of stats.
 struct MobileStat: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let tone = MobileTone.of(node.string(for: "tone"), default: .accent)
-        let spark = (node.a2uiJSON("spark")?.arrayValue ?? []).compactMap(\.doubleValue)
+        let spark = (node.json("spark")?.arrayValue ?? []).compactMap(\.doubleValue)
         VStack(alignment: .leading, spacing: hz.space.xs) {
             HStack(spacing: hz(6)) {
                 if let icon = node.string(for: "icon") { MobileNamedIcon(name: icon, size: hz(14)) }
@@ -267,11 +264,11 @@ struct MobileStat: View {
 
 /// `Sparkline`: the trend line in the tone's colour.
 struct MobileSparklineView: View {
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
-        MobileSparkline(values: (node.a2uiJSON("data")?.arrayValue ?? []).compactMap(\.doubleValue),
+        MobileSparkline(values: (node.json("data")?.arrayValue ?? []).compactMap(\.doubleValue),
                         color: MobileTone.solid(MobileTone.of(node.string(for: "tone"), default: .accent), theme),
                         area: node.bool(for: "area") == true, height: CGFloat(node.double(for: "height") ?? 32))
     }
@@ -281,7 +278,7 @@ struct MobileSparklineView: View {
 /// a section label that folds it when `collapsibleGroups`.
 struct MobilePropertyGrid: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var folded: Set<String> = []
     @Environment(\.hzTheme) private var theme
 
@@ -327,7 +324,7 @@ struct MobilePropertyGrid: View {
         .disabled(!collapsible)
     }
 
-    private func line(_ row: JSONValue) -> some View {
+    private func line(_ row: HzJSON) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: hz.space.md) {
             Text(row.a2uiString("key") ?? "").hzFont(hz.type.body).foregroundStyle(theme.colors.muted)
                 .lineLimit(1)
@@ -347,7 +344,7 @@ struct MobilePropertyGrid: View {
 /// `Timeline`: events on a 1pt rail, each with a status mark (or its icon), title, time and description.
 struct MobileTimeline: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -378,7 +375,7 @@ struct MobileTimeline: View {
         }
     }
 
-    @ViewBuilder private func mark(_ item: JSONValue) -> some View {
+    @ViewBuilder private func mark(_ item: HzJSON) -> some View {
         let status = item.a2uiString("status")
         if let icon = item.a2uiString("icon") {
             let (tint, fg) = theme.tone(MobileTone.status(status))
@@ -394,13 +391,13 @@ struct MobileTimeline: View {
 /// `onActivate` with its `nodeId`. Git status letters and badges trail.
 struct MobileTree: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var open: Set<String>?
     @State private var fallbackSelection: String?
     @Environment(\.hzTheme) private var theme
 
     private struct Line: Identifiable {
-        let item: JSONValue
+        let item: HzJSON
         let depth: Int
         var id: String { item.a2uiString("id") ?? "" }
         var isFolder: Bool { !(item.a2uiList("children").isEmpty) || (item.a2uiString("kind") ?? "").hasPrefix("folder") }
@@ -418,7 +415,7 @@ struct MobileTree: View {
         }
     }
 
-    private func flatten(_ items: [JSONValue], depth: Int, open: Set<String>) -> [Line] {
+    private func flatten(_ items: [HzJSON], depth: Int, open: Set<String>) -> [Line] {
         items.flatMap { item -> [Line] in
             let line = Line(item: item, depth: depth)
             guard open.contains(line.id) else { return [line] }
@@ -438,8 +435,8 @@ struct MobileTree: View {
                 open = next
             } else {
                 fallbackSelection = line.id
-                node.a2uiWrite("selected", .string(line.id))
-                node.a2uiPerform("onActivate", attaching: ["nodeId": .string(line.id)])
+                node.write("selected", .string(line.id))
+                node.perform("onActivate", attaching: ["nodeId": .string(line.id)])
             }
         } label: {
             HStack(spacing: hz(8)) {
@@ -512,7 +509,7 @@ struct MobileTree: View {
 /// `ResourceTable`: one row per resource: status-tinted lead tile, name, mono type · updated · size, status tag.
 struct MobileResourceTable: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
 
     private static let labels = ["ok": "OK", "syncing": "Syncing", "warning": "Warning", "error": "Error"]
 
@@ -552,14 +549,14 @@ struct MobileResourceTable: View {
 /// box per row (writing `selected`); a row tap fires `onRowActivate` with its `rowId`.
 struct MobileDataGrid: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var sort: (key: String, ascending: Bool)?
     @State private var fallbackSelection: [String] = []
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let columns = node.a2uiList("columns")
-        let initial = node.a2uiJSON("sort")
+        let initial = node.json("sort")
         let active = sort ?? initial.flatMap { json in
             json.a2uiString("key").map { ($0, json.a2uiString("dir") != "desc") }
         }
@@ -591,10 +588,10 @@ struct MobileDataGrid: View {
     }
 
     private var selection: [String] {
-        node.a2uiJSON("selected")?.arrayValue?.compactMap(\.stringValue) ?? fallbackSelection
+        node.json("selected")?.arrayValue?.compactMap(\.stringValue) ?? fallbackSelection
     }
 
-    private func line(_ row: JSONValue, columns: [JSONValue]) -> some View {
+    private func line(_ row: HzJSON, columns: [HzJSON]) -> some View {
         let id = row.a2uiString("id") ?? ""
         let first = columns.first
         let trailing = columns.dropFirst().first { $0.a2uiString("align") == "right" }
@@ -602,7 +599,7 @@ struct MobileDataGrid: View {
         let selectable = node.bool(for: "selectable") == true
         let isSelected = selection.contains(id)
         let compact = node.string(for: "density") == "compact"
-        let activates = node.a2uiHasAction("onRowActivate")
+        let activates = node.hasAction("onRowActivate")
         let subtitle = rest.compactMap { column in column.a2uiString("key").flatMap { row.a2uiString($0) } }
             .filter { !$0.isEmpty }.joined(separator: " · ")
         let content = HStack(spacing: hz(12)) {
@@ -640,7 +637,7 @@ struct MobileDataGrid: View {
         .contentShape(Rectangle())
         return Button {
             if activates {
-                node.a2uiPerform("onRowActivate", attaching: ["rowId": .string(id)])
+                node.perform("onRowActivate", attaching: ["rowId": .string(id)])
             } else if selectable {
                 toggle(id)
             }
@@ -664,10 +661,10 @@ struct MobileDataGrid: View {
         var next = selection
         if let index = next.firstIndex(of: id) { next.remove(at: index) } else { next.append(id) }
         fallbackSelection = next
-        node.a2uiWrite("selected", .array(next.map(JSONValue.string)))
+        node.write("selected", .array(next.map(HzJSON.string)))
     }
 
-    private func sorted(_ rows: [JSONValue], by sort: (key: String, ascending: Bool)?) -> [JSONValue] {
+    private func sorted(_ rows: [HzJSON], by sort: (key: String, ascending: Bool)?) -> [HzJSON] {
         guard let sort else { return rows }
         return rows.sorted { lhs, rhs in
             let a = lhs[sort.key], b = rhs[sort.key]

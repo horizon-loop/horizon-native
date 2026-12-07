@@ -1,8 +1,5 @@
 #if os(iOS)
-import A2UICore
-import A2UISwiftUI
 import HorizonMobile
-import JSONSchema
 import SwiftUI
 
 // HorizonUI layout and action components on the phone: the shared button bar (Row), Tray, IconButton, ButtonGroup,
@@ -12,13 +9,13 @@ import SwiftUI
 /// primary first.
 struct MobileButtonBar: View {
     @Environment(\.hzMetrics) private var hz
-    let buttons: [Node]
+    let buttons: [HzNode]
 
     var body: some View {
         let main = ["primary", "accent", "danger", "ai"]
         MobileEqualBar(spacing: hz.space.sm) {
-            ForEach(buttons) { button in
-                ComponentNodeView(node: button)
+            ForEach(buttons, id: \.id) { button in
+                HzNodeView(node: button)
                     .layoutValue(key: MobileStackOrder.self,
                                  value: main.contains(button.string(for: "variant") ?? "") ? 0 : 1)
             }
@@ -86,16 +83,14 @@ private struct MobileEqualBar: Layout {
 /// `Tray`: the raised tray (the screen's one raised strip) holding controls.
 struct MobileTray: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
-    @Environment(\.a2uiCatalogs) private var catalogs
-    @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
-        let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
+        let children = node.renderedChildren(for: "children")
         let padding: CGFloat = node.string(for: "padding") == "sm" ? 6 : 8
         let content = HStack(spacing: padding == 6 ? 4 : 8) {
-            ForEach(children) { ComponentNodeView(node: $0) }
+            ForEach(children, id: \.id) { HzNodeView(node: $0) }
         }
         .padding(padding)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -115,7 +110,7 @@ struct MobileTray: View {
 /// HorizonUI icon name.
 struct MobileIconButton: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -129,7 +124,7 @@ struct MobileIconButton: View {
         case "lg": hz.size.icon
         default: hz.size.iconSmall
         }
-        Button { node.a2uiPerform("onClick") } label: {
+        Button { node.perform("onClick") } label: {
             Group {
                 if loading {
                     MobileSpinner(size: iconSize)
@@ -158,20 +153,18 @@ struct MobileIconButton: View {
 /// `ButtonGroup`: buttons side by side; `attached` sets them in one sunken pill well (the segmented recipe).
 struct MobileButtonGroup: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
-    @Environment(\.a2uiCatalogs) private var catalogs
-    @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
-        let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
+        let children = node.renderedChildren(for: "children")
         if node.bool(for: "attached") == true {
-            HStack(spacing: hz.size.segmentedGap) { ForEach(children) { ComponentNodeView(node: $0) } }
+            HStack(spacing: hz.size.segmentedGap) { ForEach(children, id: \.id) { HzNodeView(node: $0) } }
                 .padding(hz.size.segmentedPadding)
                 .hzDepth(theme.depths.sunken, in: Capsule())
                 .accessibilityElement(children: .contain)
         } else {
-            HStack(spacing: hz.space.sm) { ForEach(children) { ComponentNodeView(node: $0) } }
+            HStack(spacing: hz.space.sm) { ForEach(children, id: \.id) { HzNodeView(node: $0) } }
                 .accessibilityElement(children: .contain)
         }
     }
@@ -179,7 +172,7 @@ struct MobileButtonGroup: View {
 
 /// `SegmentedControl`: `HzSegmented`; the choice writes the option's value to the bound path.
 struct MobileSegmentedControl: View {
-    let node: Node
+    let node: HzNode
     @State private var fallback = ""
 
     var body: some View {
@@ -191,7 +184,7 @@ struct MobileSegmentedControl: View {
             set: { index in
                 guard let option = options[safe: index], !option.a2uiBool("disabled") else { return }
                 fallback = values[index]
-                node.a2uiWrite("value", .string(values[index]))
+                node.write("value", .string(values[index]))
             })
         HzSegmented(options.map { $0.a2uiString("label") ?? $0.a2uiString("value") ?? "" }, selection: selection,
                     textStyle: node.string(for: "size") == "lg" ? .sans(15, line: 20, weight: 500)
@@ -204,7 +197,7 @@ struct MobileSegmentedControl: View {
 /// `Link`: accent text (muted when `muted`) with a 44pt tap target; external links show an arrow.
 struct MobileLink: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.openURL) private var openURL
     @Environment(\.hzTheme) private var theme
 
@@ -231,7 +224,7 @@ struct MobileLink: View {
 /// validation message in its tone. Horizontal: the label beside the input.
 struct MobileFormField: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -268,7 +261,7 @@ struct MobileFormField: View {
     }
 
     @ViewBuilder private var input: some View {
-        if let child = node.child(for: "child") { ComponentNodeView(node: child) }
+        if let child = node.child(for: "child") { HzNodeView(node: child) }
     }
 
     @ViewBuilder private var footer: some View {

@@ -1,15 +1,12 @@
 #if os(macOS)
-import A2UICore
-import A2UISwiftUI
 import HorizonDesktop
-import JSONSchema
 import SwiftUI
 
 // The HorizonUI catalog components drawn with HorizonDesktop. Where the kit has a counterpart the view maps the A2UI
 // props onto it; the rest are composed from kit primitives and listed in `horizonSubstitutes`.
 
 extension DesktopViews {
-    static let horizon: [String: ComponentViewBuilder] = [
+    static let horizon: [String: HzViewBuilder] = [
         // Layout and actions (DesktopHorizonLayoutViews.swift)
         "Tray": { AnyView(DesktopTray(node: $0)) },
         "IconButton": { AnyView(DesktopIconButton(node: $0)) },
@@ -125,12 +122,12 @@ enum DesktopProps {
         return all[min(max(index, 1), 8) - 1]
     }
 
-    static func numbers(_ json: JSONValue?) -> [Double] { json?.arrayValue?.compactMap(\.doubleValue) ?? [] }
+    static func numbers(_ json: HzJSON?) -> [Double] { json?.arrayValue?.compactMap(\.doubleValue) ?? [] }
 
-    static func strings(_ json: JSONValue?) -> [String] { json?.arrayValue?.compactMap(\.stringValue) ?? [] }
+    static func strings(_ json: HzJSON?) -> [String] { json?.arrayValue?.compactMap(\.stringValue) ?? [] }
 
     /// A JSON value as the web shows a non-string argument.
-    static func display(_ json: JSONValue) -> String {
+    static func display(_ json: HzJSON) -> String {
         switch json {
         case .string(let string): return string
         case .integer(let int): return String(int)
@@ -144,49 +141,38 @@ enum DesktopProps {
 }
 
 @MainActor
-extension Node {
-    /// Whether `key` is bound to the data model (inputs write there; literals keep local state).
-    func a2uiIsBound(_ key: String) -> Bool {
-        switch properties[key] {
-        case is DataBinding<String>, is DataBinding<Double>, is DataBinding<Bool>, is DataBinding<[String]>,
-             is DataBinding<JSONValue>, is DataBinding<Int>:
-            return true
-        default:
-            return false
-        }
-    }
-
+extension HzNodeProps {
     /// The value of an input prop: the data model's when bound (writes go there), else the literal, with the
     /// user's edits kept in `local`.
     func a2uiValue<Value>(_ key: String, local: Binding<Value?>, default fallback: Value,
-                          read: @escaping (Node) -> Value?, json: @escaping (Value) -> JSONValue) -> Binding<Value> {
-        let bound = a2uiIsBound(key)
+                          read: @escaping (HzNode) -> Value?, json: @escaping (Value) -> HzJSON) -> Binding<Value> {
+        let bound = isBound(key)
         return Binding(
             get: { bound ? (read(self) ?? fallback) : (local.wrappedValue ?? read(self) ?? fallback) },
             set: { value in
-                if !self.a2uiWrite(key, json(value)) { local.wrappedValue = value }
+                if !self.write(key, json(value)) { local.wrappedValue = value }
             })
     }
 
     func a2uiBool(_ key: String, local: Binding<Bool?>, default fallback: Bool = false) -> Binding<Bool> {
-        a2uiValue(key, local: local, default: fallback, read: { $0.bool(for: key) }, json: JSONValue.boolean)
+        a2uiValue(key, local: local, default: fallback, read: { $0.bool(for: key) }, json: HzJSON.boolean)
     }
 
     func a2uiText(_ key: String, local: Binding<String?>, default fallback: String = "") -> Binding<String> {
-        a2uiValue(key, local: local, default: fallback, read: { $0.string(for: key) }, json: JSONValue.string)
+        a2uiValue(key, local: local, default: fallback, read: { $0.string(for: key) }, json: HzJSON.string)
     }
 
     func a2uiNumber(_ key: String, local: Binding<Double?>, default fallback: Double = 0) -> Binding<Double> {
-        a2uiValue(key, local: local, default: fallback, read: { $0.double(for: key) }, json: JSONValue.number)
+        a2uiValue(key, local: local, default: fallback, read: { $0.double(for: key) }, json: HzJSON.number)
     }
 
     func a2uiStrings(_ key: String, local: Binding<[String]?>) -> Binding<[String]> {
-        a2uiValue(key, local: local, default: [], read: { node in node.a2uiJSON(key)?.arrayValue?.compactMap(\.stringValue) },
-                  json: { .array($0.map(JSONValue.string)) })
+        a2uiValue(key, local: local, default: [], read: { node in node.json(key)?.arrayValue?.compactMap(\.stringValue) },
+                  json: { .array($0.map(HzJSON.string)) })
     }
 
     /// A list prop (literal or bound) as JSON objects.
-    func a2uiItems(_ key: String) -> [JSONValue] { a2uiJSON(key)?.arrayValue ?? [] }
+    func a2uiItems(_ key: String) -> [HzJSON] { json(key)?.arrayValue ?? [] }
 
     /// `disabled` (literal or bound).
     var a2uiDisabled: Bool { bool(for: "disabled") ?? false }
@@ -209,7 +195,7 @@ struct DesktopGlyph: View {
 
 /// The web's A2UI `Field`: an input with failing checks gets an HzFormField showing their messages (error).
 struct DesktopCheckField<Content: View>: View {
-    let node: Node
+    let node: HzNode
     @ViewBuilder let content: Content
 
     var body: some View {

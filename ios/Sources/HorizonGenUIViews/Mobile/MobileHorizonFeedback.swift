@@ -1,8 +1,5 @@
 #if os(iOS)
-import A2UICore
-import A2UISwiftUI
 import HorizonMobile
-import JSONSchema
 import SwiftUI
 import UIKit
 
@@ -24,7 +21,7 @@ enum MobileToneIcon {
 /// `Banner`: a full-width tinted strip (r16): tone icon, title and message, the action, and a 44pt close key.
 struct MobileBanner: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -44,9 +41,9 @@ struct MobileBanner: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let action = node.child(for: "action") { ComponentNodeView(node: action) }
-            if node.a2uiHasAction("onDismiss") {
-                Button { node.a2uiPerform("onDismiss") } label: {
+            if let action = node.child(for: "action") { HzNodeView(node: action) }
+            if node.hasAction("onDismiss") {
+                Button { node.perform("onDismiss") } label: {
                     HzIconView(.x, size: hz.size.iconSmall).foregroundStyle(theme.colors.muted)
                         .frame(width: hz.size.minTarget, height: hz.size.minTarget)
                         .contentShape(Rectangle())
@@ -68,7 +65,7 @@ struct MobileBanner: View {
 /// `InlineAlert`: a tinted callout (r14, 16 padding) with the tone icon, title and text.
 struct MobileInlineAlert: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -99,7 +96,7 @@ struct MobileInlineAlert: View {
 /// `ProgressBar`: label and value over a sunken track filled in the tone (indeterminate: a sweeping segment).
 struct MobileProgressBar: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -139,7 +136,7 @@ struct MobileProgressBar: View {
 /// connectors with the labels under them.
 struct MobileProgressSteps: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -186,7 +183,7 @@ struct MobileProgressSteps: View {
         }
     }
 
-    private func isDone(_ step: JSONValue?) -> Bool { step?.a2uiString("status") == "done" }
+    private func isDone(_ step: HzJSON?) -> Bool { step?.a2uiString("status") == "done" }
 
     private func connector(visible: Bool, done: Bool) -> some View {
         (visible ? (done ? theme.colors.ok : theme.colors.hair) : Color.clear).frame(height: 1.5)
@@ -197,7 +194,7 @@ struct MobileProgressSteps: View {
 /// `EmptyState`: centred large lead tile, title, description and the actions under them.
 struct MobileEmptyState: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -211,7 +208,7 @@ struct MobileEmptyState: View {
             }
             .multilineTextAlignment(.center)
             if let actions = node.child(for: "actions") {
-                ComponentNodeView(node: actions).padding(.top, hz.space.sm)
+                HzNodeView(node: actions).padding(.top, hz.space.sm)
             }
         }
         .padding(.vertical, small ? hz.space.xxl : hz.space.xxxl + hz.space.sm)
@@ -224,7 +221,7 @@ struct MobileEmptyState: View {
 /// sunken well), and Retry / Report / Copy.
 struct MobileErrorCard: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var showsStack = false
     @Environment(\.hzTheme) private var theme
 
@@ -262,11 +259,11 @@ struct MobileErrorCard: View {
                     }
                 }
                 HStack(spacing: hz.space.sm) {
-                    if node.a2uiHasAction("onRetry") {
-                        HzButton("Retry", variant: .secondary, size: .small, icon: .retry) { node.a2uiPerform("onRetry") }
+                    if node.hasAction("onRetry") {
+                        HzButton("Retry", variant: .secondary, size: .small, icon: .retry) { node.perform("onRetry") }
                     }
-                    if node.a2uiHasAction("onReport") {
-                        HzButton("Report", variant: .ghost, size: .small) { node.a2uiPerform("onReport") }
+                    if node.hasAction("onReport") {
+                        HzButton("Report", variant: .ghost, size: .small) { node.perform("onReport") }
                     }
                     if let stack, !stack.isEmpty {
                         HzButton("Copy", variant: .ghost, size: .small) {
@@ -284,7 +281,7 @@ struct MobileErrorCard: View {
 /// `single` keeps one open. Open sections write back to a bound `value`.
 struct MobileAccordion: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var open: [String]?
     @Environment(\.hzTheme) private var theme
 
@@ -300,7 +297,7 @@ struct MobileAccordion: View {
         }
     }
 
-    private func sections(_ items: [JSONValue], current: [String]) -> some View {
+    private func sections(_ items: [HzJSON], current: [String]) -> some View {
         ForEach(Array(items.enumerated()), id: \.offset) { index, item in
             let value = item.a2uiString("value") ?? "\(index)"
             let isOpen = current.contains(value)
@@ -317,8 +314,8 @@ struct MobileAccordion: View {
                 }
                 .padding(.horizontal, node.string(for: "variant") == "plain" ? -16 : 0)
                 .accessibilityValue(isOpen ? "expanded" : "collapsed")
-                if isOpen, let content = node.a2uiItemNode("items", field: "content", index: index) {
-                    ComponentNodeView(node: content)
+                if isOpen, let content = node.itemChild("items", field: "content", index: index) {
+                    HzNodeView(node: content)
                         .padding(.horizontal, node.string(for: "variant") == "plain" ? 0 : hz.space.lg)
                         .padding(.bottom, hz.space.lg)
                         .environment(\.mobileCardInset, node.string(for: "variant") == "plain" ? nil : hz.space.lg)
@@ -335,7 +332,7 @@ struct MobileAccordion: View {
             next = node.string(for: "type") == "multiple" ? next + [value] : [value]
         }
         withAnimation(.easeOut(duration: HzTokens.Motion.base)) { open = next }
-        node.a2uiWrite("value", .array(next.map(JSONValue.string)))
+        node.write("value", .array(next.map(HzJSON.string)))
     }
 }
 
@@ -343,17 +340,15 @@ struct MobileAccordion: View {
 /// (Finish on the last step, firing `onFinish`). The current index writes back to a bound `current`.
 struct MobileStepper: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var fallback: Int?
-    @Environment(\.a2uiCatalogs) private var catalogs
-    @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         let steps = node.a2uiList("steps")
         let current = min(max(fallback ?? node.int(for: "current") ?? node.double(for: "current").map(Int.init) ?? 0, 0),
                           max(steps.count - 1, 0))
-        let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
+        let children = node.renderedChildren(for: "children")
         VStack(alignment: .leading, spacing: hz.space.lg) {
             HStack(spacing: hz(6)) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, _ in
@@ -372,7 +367,7 @@ struct MobileStepper: View {
                     if let description = step.a2uiString("description") { MobileCaption(text: description) }
                 }
             }
-            if let child = children[safe: current] { ComponentNodeView(node: child) }
+            if let child = children[safe: current] { HzNodeView(node: child) }
             HStack(spacing: hz.space.sm) {
                 HzButton("Back", variant: .secondary, fullWidth: true) { move(to: current - 1) }
                     .disabled(current == 0)
@@ -380,7 +375,7 @@ struct MobileStepper: View {
                 if current < steps.count - 1 {
                     HzButton("Next", fullWidth: true) { move(to: current + 1) }
                 } else {
-                    HzButton("Finish", fullWidth: true) { node.a2uiPerform("onFinish") }
+                    HzButton("Finish", fullWidth: true) { node.perform("onFinish") }
                 }
             }
         }
@@ -406,7 +401,7 @@ struct MobileStepper: View {
         let steps = node.a2uiList("steps")
         guard steps.indices.contains(index) else { return }
         fallback = index
-        node.a2uiWrite("current", .number(Double(index)))
+        node.write("current", .number(Double(index)))
     }
 }
 
@@ -461,7 +456,7 @@ enum MobileMarkdownBlock {
 /// rows. `streaming` fades the last block.
 struct MobileMarkdown: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -475,7 +470,7 @@ struct MobileMarkdown: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .a2uiAccessibleText(source)
+        .a2uiAccessibleText(source, for: node)
     }
 
     @ViewBuilder private func block(_ block: MobileMarkdownBlock) -> some View {
@@ -563,7 +558,7 @@ struct MobileCodeLine: View {
 /// Copy, Insert and Apply (or the Applied tag) under it.
 struct MobileCodeBlockView: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -592,13 +587,13 @@ struct MobileCodeBlockView: View {
             HStack(spacing: hz.space.sm) {
                 HzButton("Copy", variant: .ghost, size: .small) { UIPasteboard.general.string = code }
                 Spacer(minLength: 0)
-                if node.a2uiHasAction("onInsert") {
-                    HzButton("Insert", variant: .secondary, size: .small) { node.a2uiPerform("onInsert") }
+                if node.hasAction("onInsert") {
+                    HzButton("Insert", variant: .secondary, size: .small) { node.perform("onInsert") }
                 }
                 if node.bool(for: "applied") == true {
                     HzTag("Applied", tone: .ok, dot: true)
-                } else if node.a2uiHasAction("onApply") {
-                    HzButton("Apply", variant: .accent, size: .small) { node.a2uiPerform("onApply") }
+                } else if node.hasAction("onApply") {
+                    HzButton("Apply", variant: .accent, size: .small) { node.perform("onApply") }
                 }
             }
         }

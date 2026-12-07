@@ -1,8 +1,5 @@
 #if os(iOS)
-import A2UICore
-import A2UISwiftUI
 import HorizonMobile
-import JSONSchema
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -12,7 +9,7 @@ import UniformTypeIdentifiers
 /// `TextArea`: the sunken r14 well, `minRows`…`maxRows` lines tall (fixed at `minRows` unless `autoGrow`).
 struct MobileTextArea: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
     @Environment(\.hzStaticRendering) private var isStatic
 
@@ -47,7 +44,7 @@ struct MobileTextArea: View {
 /// `step` within `min`…`max`.
 struct MobileNumberField: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
     @Environment(\.hzStaticRendering) private var isStatic
 
@@ -136,7 +133,7 @@ struct MobileCheckMark: View {
 /// `Switch`: the 56pt setting row with `HzSwitch`; the whole row toggles it.
 struct MobileSwitchRow: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -161,7 +158,7 @@ struct MobileSwitchRow: View {
 /// `RadioGroup`: a row group with a check on the chosen row (vertical), or `HzChip`s (horizontal).
 struct MobileRadioGroup: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var fallback = ""
     @Environment(\.hzTheme) private var theme
 
@@ -203,7 +200,7 @@ struct MobileRadioGroup: View {
 
     private func choose(_ value: String) {
         fallback = value
-        node.a2uiWrite("value", .string(value))
+        node.write("value", .string(value))
     }
 }
 
@@ -211,7 +208,7 @@ struct MobileRadioGroup: View {
 /// with icons and descriptions).
 struct MobileSelect: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var fallback = ""
     @State private var isPresented = false
     @Environment(\.hzTheme) private var theme
@@ -256,11 +253,11 @@ struct MobileSelect: View {
         }
     }
 
-    private func row(_ option: JSONValue, current: String) -> some View {
+    private func row(_ option: HzJSON, current: String) -> some View {
         let value = option.a2uiString("value") ?? ""
         return HzRow(action: {
             fallback = value
-            node.a2uiWrite("value", .string(value))
+            node.write("value", .string(value))
             isPresented = false
         }) {
             HStack(spacing: hz(12)) {
@@ -279,12 +276,12 @@ struct MobileSelect: View {
 
     private struct OptionGroup: Hashable {
         let name: String
-        let items: [JSONValue]
+        let items: [HzJSON]
     }
 
-    private func groups(_ options: [JSONValue]) -> [OptionGroup] {
+    private func groups(_ options: [HzJSON]) -> [OptionGroup] {
         var order: [String] = []
-        var items: [String: [JSONValue]] = [:]
+        var items: [String: [HzJSON]] = [:]
         for option in options {
             let name = option.a2uiString("group") ?? ""
             if items[name] == nil { order.append(name) }
@@ -329,14 +326,14 @@ struct MobileRemovableChip: View {
 /// `TagInput`: the tags as removable chips and a field in a sunken well; unused suggestions follow as `HzChip`s.
 struct MobileTagInput: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var draft = ""
     @State private var fallback: [String] = []
     @Environment(\.hzTheme) private var theme
     @Environment(\.hzStaticRendering) private var isStatic
 
     var body: some View {
-        let tags = node.a2uiJSON("value")?.arrayValue?.compactMap(\.stringValue) ?? fallback
+        let tags = node.json("value")?.arrayValue?.compactMap(\.stringValue) ?? fallback
         let limit = node.int(for: "max") ?? node.double(for: "max").map(Int.init)
         let full = limit.map { tags.count >= $0 } ?? false
         let suggestions = node.a2uiStrings("suggestions").filter { !tags.contains($0) }
@@ -389,7 +386,7 @@ struct MobileTagInput: View {
 
     private func write(_ tags: [String]) {
         fallback = tags
-        node.a2uiWrite("value", .array(tags.map(JSONValue.string)))
+        node.write("value", .array(tags.map(HzJSON.string)))
     }
 }
 
@@ -397,7 +394,7 @@ struct MobileTagInput: View {
 /// document picker; the picked files go to `onFiles` as `files` (name, size, type). Uploading shows the bar.
 struct MobileFileDrop: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var isPicking = false
     @Environment(\.hzTheme) private var theme
 
@@ -431,7 +428,7 @@ struct MobileFileDrop: View {
         .fileImporter(isPresented: $isPicking, allowedContentTypes: contentTypes,
                       allowsMultipleSelection: node.bool(for: "multiple") == true) { result in
             guard case .success(let urls) = result, !urls.isEmpty else { return }
-            node.a2uiPerform("onFiles", attaching: ["files": .array(urls.map(Self.describe))])
+            node.perform("onFiles", attaching: ["files": .array(urls.map(Self.describe))])
         }
         .accessibilityElement(children: .contain)
     }
@@ -455,7 +452,7 @@ struct MobileFileDrop: View {
         return types.isEmpty ? [.item] : types
     }
 
-    private static func describe(_ url: URL) -> JSONValue {
+    private static func describe(_ url: URL) -> HzJSON {
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentTypeKey])

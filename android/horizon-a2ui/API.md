@@ -170,8 +170,8 @@ platform regex), `catalog.rs` (`Catalog`, loaded at run time from 1.0 documents)
 `ErrorKind`, `ErrorCode`). Errors are thrown as `A2uiError`; the session's methods return them.
 
 The catalogs and the icon table are compiled in (`build/generated/a2uiData`, from
-`ios/Sources/HorizonA2UI/Resources/{catalog,icons}.json` and `android/horizon-a2ui/catalogs/`), so every target reads
-them synchronously.
+`ios/Sources/HorizonA2UI/Resources/catalog.json`, `ios/Sources/HorizonGenUIViews/Resources/icons.json` and
+`android/horizon-a2ui/catalogs/`), so every target reads them synchronously.
 
 ## Testing
 

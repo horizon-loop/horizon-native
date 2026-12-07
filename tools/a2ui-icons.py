@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Writes the A2UI icon table: ios/Sources/HorizonA2UI/Resources/icons.json.
+"""Writes the A2UI icon table: ios/Sources/HorizonGenUIViews/Resources/icons.json.
 
 Two name sets, both drawn as Lucide outlines flattened to SVG path data in the 24x24 viewBox (circles, rects, lines
 and polylines become paths):
 - `basic`: the A2UI Basic Catalog `Icon` names (`accountCircle`, `add`, ...), each mapped to the closest Lucide icon;
 - `horizon`: the HorizonUI icon names that the HorizonUI catalog's `icon` props take (`Check`, `GitBranch`, ...), read
   from the web library's `src/icons/index.ts`.
-Swift (HorizonA2UI) and Compose (horizon-a2ui) both read the one JSON file. The sources are the web library's icon
+Swift (HorizonGenUIViews) and Compose (horizon-a2ui) both read the one JSON file. The sources are the web library's icon
 module and its `lucide-react` (ISC licence):
 
     python3 tools/a2ui-icons.py [--web ../horizon-ui] [--check]
@@ -18,7 +18,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / "ios/Sources/HorizonA2UI/Resources/icons.json"
+OUT = ROOT / "ios/Sources/HorizonGenUIViews/Resources/icons.json"
 
 # A2UI v1.0 Basic Catalog icon name -> Lucide icon.
 ICONS = {

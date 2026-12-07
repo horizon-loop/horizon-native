@@ -1,7 +1,4 @@
-import A2UICore
-import A2UISwiftUI
 import HorizonCore
-import JSONSchema
 import SwiftUI
 
 // The agent components' A2UI props (Blueprint, Question, ReviewFinding, DecisionCard) read into the shared
@@ -10,27 +7,27 @@ import SwiftUI
 
 @MainActor
 enum A2UIAgent {
-    static func strings(_ json: JSONValue?) -> [String] { json?.arrayValue?.compactMap(\.stringValue) ?? [] }
+    static func strings(_ json: HzJSON?) -> [String] { json?.arrayValue?.compactMap(\.stringValue) ?? [] }
 
-    static func diagram(_ node: Node) -> HzBlueprintDiagram {
+    static func diagram(_ node: HzNode) -> HzBlueprintDiagram {
         HzBlueprintDiagram(
             title: node.string(for: "title"),
-            nodes: (node.a2uiJSON("nodes")?.arrayValue ?? []).map {
+            nodes: (node.json("nodes")?.arrayValue ?? []).map {
                 HzBlueprintNode(id: $0["id"]?.stringValue ?? "", label: $0["label"]?.stringValue ?? "",
                                 detail: $0["detail"]?.stringValue,
                                 kind: $0["kind"]?.stringValue.flatMap(HzBlueprintKind.init(rawValue:)) ?? .service,
                                 group: $0["group"]?.stringValue)
             },
-            groups: (node.a2uiJSON("groups")?.arrayValue ?? []).map {
+            groups: (node.json("groups")?.arrayValue ?? []).map {
                 HzBlueprintGroup(id: $0["id"]?.stringValue ?? "", label: $0["label"]?.stringValue ?? "",
                                  parent: $0["parent"]?.stringValue)
             },
-            edges: (node.a2uiJSON("edges")?.arrayValue ?? []).map {
+            edges: (node.json("edges")?.arrayValue ?? []).map {
                 HzBlueprintEdge(from: $0["from"]?.stringValue ?? "", to: $0["to"]?.stringValue ?? "",
                                 label: $0["label"]?.stringValue,
                                 kind: $0["kind"]?.stringValue.flatMap(HzBlueprintEdgeKind.init(rawValue:)) ?? .data)
             },
-            flows: (node.a2uiJSON("flows")?.arrayValue ?? []).map { flow in
+            flows: (node.json("flows")?.arrayValue ?? []).map { flow in
                 HzBlueprintFlow(id: flow["id"]?.stringValue ?? "", label: flow["label"]?.stringValue ?? "",
                                 steps: (flow["steps"]?.arrayValue ?? []).map {
                                     HzBlueprintStep(from: $0["from"]?.stringValue ?? "", to: $0["to"]?.stringValue ?? "",
@@ -40,7 +37,7 @@ enum A2UIAgent {
     }
 
     /// Question options (`label`), or DecisionCard options (`title`).
-    static func options(_ json: JSONValue?) -> [HzQuestionOption] {
+    static func options(_ json: HzJSON?) -> [HzQuestionOption] {
         (json?.arrayValue ?? []).map {
             HzQuestionOption(id: $0["id"]?.stringValue ?? "",
                              label: $0["label"]?.stringValue ?? $0["title"]?.stringValue ?? "",
@@ -51,7 +48,7 @@ enum A2UIAgent {
         }
     }
 
-    static func thread(_ json: JSONValue?) -> [HzThreadReply] {
+    static func thread(_ json: HzJSON?) -> [HzThreadReply] {
         (json?.arrayValue ?? []).map {
             HzThreadReply(id: $0["id"]?.stringValue, author: $0["author"]?.stringValue ?? "",
                           text: $0["text"]?.stringValue ?? "", meta: $0["meta"]?.stringValue,
@@ -60,11 +57,11 @@ enum A2UIAgent {
     }
 
     /// `thread` with the user's reply appended (`{ author: "You", text }`).
-    static func appending(_ text: String, to thread: JSONValue?) -> JSONValue {
+    static func appending(_ text: String, to thread: HzJSON?) -> HzJSON {
         .array((thread?.arrayValue ?? []) + [.object(["author": .string("You"), "text": .string(text)])])
     }
 
-    static func findings(_ json: JSONValue?) -> [HzFinding] {
+    static func findings(_ json: HzJSON?) -> [HzFinding] {
         (json?.arrayValue ?? []).map {
             HzFinding(id: $0["id"]?.stringValue ?? "",
                       severity: $0["severity"]?.stringValue.flatMap(HzFindingSeverity.init(rawValue:)) ?? .minor,
@@ -82,8 +79,8 @@ enum A2UIAgent {
     }
 
     /// `findings` with `key` of finding `id` set to `value(old)`.
-    static func updating(_ findings: JSONValue, id: String, key: String,
-                         _ value: (JSONValue?) -> JSONValue) -> JSONValue {
+    static func updating(_ findings: HzJSON, id: String, key: String,
+                         _ value: (HzJSON?) -> HzJSON) -> HzJSON {
         .array((findings.arrayValue ?? []).map { item in
             guard var object = item.objectValue, item["id"]?.stringValue == id else { return item }
             object[key] = value(object[key])
@@ -96,28 +93,28 @@ enum A2UIAgent {
 /// change in local state (web `useTwoWay`).
 @MainActor
 struct A2UIAgentBindings {
-    let node: Node
+    let node: HzNode
 
-    func json(_ key: String, local: Binding<JSONValue?>) -> Binding<JSONValue> {
-        Binding(get: { local.wrappedValue ?? node.a2uiJSON(key) ?? .array([]) },
-                set: { if !node.a2uiWrite(key, $0) { local.wrappedValue = $0 } })
+    func json(_ key: String, local: Binding<HzJSON?>) -> Binding<HzJSON> {
+        Binding(get: { local.wrappedValue ?? node.json(key) ?? .array([]) },
+                set: { if !node.write(key, $0) { local.wrappedValue = $0 } })
     }
 
     func text(_ key: String, local: Binding<String?>, default fallback: String = "") -> Binding<String> {
-        Binding(get: { local.wrappedValue ?? node.a2uiJSON(key)?.stringValue ?? fallback },
-                set: { if !node.a2uiWrite(key, .string($0)) { local.wrappedValue = $0 } })
+        Binding(get: { local.wrappedValue ?? node.json(key)?.stringValue ?? fallback },
+                set: { if !node.write(key, .string($0)) { local.wrappedValue = $0 } })
     }
 
     func strings(_ key: String, local: Binding<[String]?>) -> Binding<[String]> {
-        Binding(get: { local.wrappedValue ?? A2UIAgent.strings(node.a2uiJSON(key)) },
-                set: { if !node.a2uiWrite(key, .array($0.map(JSONValue.string))) { local.wrappedValue = $0 } })
+        Binding(get: { local.wrappedValue ?? A2UIAgent.strings(node.json(key)) },
+                set: { if !node.write(key, .array($0.map(HzJSON.string))) { local.wrappedValue = $0 } })
     }
 
     /// `step` as an index.
     func step(local: Binding<Int?>) -> Binding<Int> {
-        Binding(get: { local.wrappedValue ?? node.a2uiJSON("step")?.intValue
-                    ?? node.a2uiJSON("step")?.doubleValue.map { Int($0) } ?? 0 },
-                set: { if !node.a2uiWrite("step", .number(Double($0))) { local.wrappedValue = $0 } })
+        Binding(get: { local.wrappedValue ?? node.json("step")?.intValue
+                    ?? node.json("step")?.doubleValue.map { Int($0) } ?? 0 },
+                set: { if !node.write("step", .number(Double($0))) { local.wrappedValue = $0 } })
     }
 }
 
@@ -131,44 +128,44 @@ enum A2UIAgentActions {
                 set: { flow.wrappedValue = $0 })
     }
 
-    static func nodeClick(_ node: Node) -> ((String) -> Void)? {
-        node.a2uiHasAction("onNodeClick") ? { node.a2uiPerform("onNodeClick", attaching: ["nodeId": .string($0)]) } : nil
+    static func nodeClick(_ node: HzNode) -> ((String) -> Void)? {
+        node.hasAction("onNodeClick") ? { node.perform("onNodeClick", attaching: ["nodeId": .string($0)]) } : nil
     }
 
     /// Send: the status becomes `answered`, then `onSubmit` fires (value and otherText are in the data model).
-    static func submit(_ node: Node, status: Binding<String>) -> ([String], String?) -> Void {
+    static func submit(_ node: HzNode, status: Binding<String>) -> ([String], String?) -> Void {
         { _, _ in
             status.wrappedValue = "answered"
-            node.a2uiPerform("onSubmit")
+            node.perform("onSubmit")
         }
     }
 
     /// A reply: appended to `thread`, then `onReply` with its `text`; nil without the action (no reply field).
-    static func reply(_ node: Node, thread: Binding<JSONValue>) -> ((String) -> Void)? {
-        guard node.a2uiHasAction("onReply") else { return nil }
+    static func reply(_ node: HzNode, thread: Binding<HzJSON>) -> ((String) -> Void)? {
+        guard node.hasAction("onReply") else { return nil }
         return { text in
             thread.wrappedValue = A2UIAgent.appending(text, to: thread.wrappedValue)
-            node.a2uiPerform("onReply", attaching: ["text": .string(text)])
+            node.perform("onReply", attaching: ["text": .string(text)])
         }
     }
 
     /// A finding action: its JSON changed (status, replies), then the action with `findingId` (and `text`).
-    static func finding(_ node: Node, findings: Binding<JSONValue>, action: String, status: String?)
+    static func finding(_ node: HzNode, findings: Binding<HzJSON>, action: String, status: String?)
         -> (String) -> Void {
         { id in
             if let status {
                 findings.wrappedValue = A2UIAgent.updating(findings.wrappedValue, id: id, key: "status") { _ in .string(status) }
             }
-            node.a2uiPerform(action, attaching: ["findingId": .string(id)])
+            node.perform(action, attaching: ["findingId": .string(id)])
         }
     }
 
-    static func findingReply(_ node: Node, findings: Binding<JSONValue>) -> (String, String) -> Void {
+    static func findingReply(_ node: HzNode, findings: Binding<HzJSON>) -> (String, String) -> Void {
         { id, text in
             findings.wrappedValue = A2UIAgent.updating(findings.wrappedValue, id: id, key: "replies") {
                 A2UIAgent.appending(text, to: $0)
             }
-            node.a2uiPerform("onReply", attaching: ["findingId": .string(id), "text": .string(text)])
+            node.perform("onReply", attaching: ["findingId": .string(id), "text": .string(text)])
         }
     }
 }

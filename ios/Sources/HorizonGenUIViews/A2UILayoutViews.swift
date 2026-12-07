@@ -1,5 +1,3 @@
-import A2UICore
-import A2UISwiftUI
 import SwiftUI
 
 // Layout pieces both kits share; the spacing comes from each kit's scale.
@@ -7,11 +5,9 @@ import SwiftUI
 /// `Row` (horizontal) and `Column` (vertical): `justify` along the main axis, `align` across it, `weight`ed
 /// children grow (CSS flex-grow).
 struct A2UIStack: View {
-    let node: Node
+    let node: HzNode
     let axis: Axis
     let spacing: CGFloat
-    @Environment(\.a2uiCatalogs) private var catalogs
-    @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
 
     private var justify: String { node.string(for: "justify") ?? "start" }
     private var align: String { node.string(for: "align") ?? "stretch" }
@@ -20,7 +16,7 @@ struct A2UIStack: View {
     private var trailingSpacer: Bool { ["center", "spaceAround", "spaceEvenly"].contains(justify) }
 
     var body: some View {
-        let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
+        let children = node.renderedChildren(for: "children")
         let fills = isDistributed || justify == "stretch"
         Group {
             if axis == .horizontal {
@@ -34,15 +30,15 @@ struct A2UIStack: View {
         .a2uiAccessibilityElement(for: node, children: .contain)
     }
 
-    @ViewBuilder private func content(_ children: [Node]) -> some View {
+    @ViewBuilder private func content(_ children: [HzNode]) -> some View {
         if leadingSpacer { Spacer(minLength: 0) }
         ForEach(Array(children.enumerated()), id: \.element.id) { index, child in
             let grows = child.a2uiWeight != nil || justify == "stretch"
             Group {
                 if axis == .horizontal {
-                    ComponentNodeView(node: child).frame(maxWidth: grows ? .infinity : nil)
+                    HzNodeView(node: child).frame(maxWidth: grows ? .infinity : nil)
                 } else {
-                    ComponentNodeView(node: child)
+                    HzNodeView(node: child)
                         .frame(maxWidth: align == "stretch" ? .infinity : nil, alignment: frameAlignment)
                         .frame(maxHeight: grows ? .infinity : nil)
                 }
@@ -80,7 +76,7 @@ struct A2UIStack: View {
 
 /// `List`: its children stacked (vertical) or in a horizontal scroller.
 struct A2UIListView: View {
-    let node: Node
+    let node: HzNode
     let spacing: CGFloat
 
     var body: some View {
@@ -90,13 +86,13 @@ struct A2UIListView: View {
             if node.string(for: "direction") == "horizontal" {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: align == "center" ? .center : align == "end" ? .bottom : .top, spacing: spacing) {
-                        ForEach(children) { ComponentNodeView(node: $0) }
+                        ForEach(children, id: \.id) { HzNodeView(node: $0) }
                     }
                 }
             } else {
                 VStack(alignment: align == "center" ? .center : align == "end" ? .trailing : .leading, spacing: spacing) {
-                    ForEach(children) { child in
-                        ComponentNodeView(node: child).frame(maxWidth: align == "stretch" ? .infinity : nil,
+                    ForEach(children, id: \.id) { child in
+                        HzNodeView(node: child).frame(maxWidth: align == "stretch" ? .infinity : nil,
                                                              alignment: .leading)
                     }
                 }
@@ -197,7 +193,7 @@ enum A2UISliderValue {
 extension A2UIDateValue {
     /// `min` / `max` of a `DateTimeInput` as a closed range (open ends at the distant past / future).
     @MainActor
-    static func range(_ node: Node) -> ClosedRange<Date> {
+    static func range(_ node: HzNode) -> ClosedRange<Date> {
         let low = parse(node.string(for: "min")) ?? .distantPast
         let high = parse(node.string(for: "max")) ?? .distantFuture
         return low...max(low, high)

@@ -1,7 +1,4 @@
 #if os(iOS)
-import A2UICore
-import A2UISwiftUI
-import BasicCatalogSwiftUI
 import HorizonMobile
 import SwiftUI
 
@@ -10,12 +7,10 @@ import SwiftUI
 
 @MainActor
 enum MobileViews {
-    static let basic: [String: ComponentViewBuilder] = [
+    static let basic: [String: HzViewBuilder] = [
         "Text": { AnyView(MobileText(node: $0)) },
         "Image": { AnyView(MobileImage(node: $0)) },
         "Icon": { AnyView(MobileIcon(node: $0)) },
-        "Video": { node in AnyView(MobileMediaFrame { A2UIVideo(node: node) }) },
-        "AudioPlayer": { node in AnyView(MobileMediaFrame { A2UIAudioPlayer(node: node) }) },
         "Row": { AnyView(MobileRow(node: $0)) },
         "Column": { AnyView(MobileGapColumn(node: $0)) },
         "List": { AnyView(MobileList(node: $0)) },
@@ -95,7 +90,7 @@ extension A2UIMarkdownBlock {
 
 struct MobileText: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -118,7 +113,7 @@ struct MobileText: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .a2uiAccessibleText(text)
+        .a2uiAccessibleText(text, for: node)
         .a2uiAccessibilityElement(for: node, children: .combine)
     }
 
@@ -151,7 +146,7 @@ struct MobileText: View {
 
 struct MobileImage: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -175,14 +170,14 @@ struct MobileImage: View {
 
 struct MobileIcon: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
         A2UIIconView(source: A2UIIconSource(node: node), size: hz.size.icon,
                      strokeWidth: HzTokens.Size.strokeWidth)
             .foregroundStyle(theme.colors.fg)
-            .accessibilityHidden(node.explicitAccessibilityAttributes?.label == nil)
+            .accessibilityHidden(node.explicitAccessibilityLabel == nil)
     }
 }
 
@@ -191,18 +186,16 @@ struct MobileIcon: View {
 /// that does not fit on one line stacks.
 struct MobileRow: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
-    @Environment(\.a2uiCatalogs) private var catalogs
-    @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
+    let node: HzNode
 
     var body: some View {
-        let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
+        let children = node.renderedChildren(for: "children")
         let gap = hz(node.a2uiGap(default: 2))
         if children.count > 1, children.allSatisfy({ $0.type == "Button" }) {
             MobileButtonBar(buttons: children)
                 .a2uiAccessibilityElement(for: node, children: .contain)
         } else if node.bool(for: "wrap") == true {
-            A2UIFlowLayout(spacing: gap) { ForEach(children) { ComponentNodeView(node: $0) } }
+            A2UIFlowLayout(spacing: gap) { ForEach(children, id: \.id) { HzNodeView(node: $0) } }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .a2uiAccessibilityElement(for: node, children: .contain)
         } else if children.contains(where: { $0.a2uiWeight != nil }) {
@@ -211,7 +204,7 @@ struct MobileRow: View {
             ViewThatFits(in: .horizontal) {
                 A2UIStack(node: node, axis: .horizontal, spacing: gap)
                 VStack(alignment: .leading, spacing: max(gap, hz.space.sm)) {
-                    ForEach(children) { ComponentNodeView(node: $0) }
+                    ForEach(children, id: \.id) { HzNodeView(node: $0) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .a2uiAccessibilityElement(for: node, children: .contain)
@@ -232,7 +225,7 @@ struct MobileMediaFrame<Content: View>: View {
 /// footer. Interactive cards press like rows. Inside another card it draws no second card, only its content.
 struct MobileCard: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.mobileCardInset) private var outerInset
     @Environment(\.hzTheme) private var theme
 
@@ -246,11 +239,11 @@ struct MobileCard: View {
     }
 
     var body: some View {
-        let interactive = node.bool(for: "interactive") == true && node.a2uiHasAction("onClick")
+        let interactive = node.bool(for: "interactive") == true && node.hasAction("onClick")
         let disabled = node.a2uiDisabled
         Group {
             if interactive {
-                Button { node.a2uiPerform("onClick") } label: { surface }
+                Button { node.perform("onClick") } label: { surface }
                     .buttonStyle(HzPressStyle(shape: RoundedRectangle(cornerRadius: hz.radius.card,
                                                                       style: .circular)))
                     .disabled(disabled)
@@ -273,8 +266,8 @@ struct MobileCard: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: hz.space.lg) {
             header
-            if let child = node.child(for: "child") { ComponentNodeView(node: child) }
-            if let footer = node.child(for: "footer") { ComponentNodeView(node: footer) }
+            if let child = node.child(for: "child") { HzNodeView(node: child) }
+            if let footer = node.child(for: "footer") { HzNodeView(node: footer) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -293,7 +286,7 @@ struct MobileCard: View {
                     if let description { MobileCaption(text: description) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if let actions { ComponentNodeView(node: actions) }
+                if let actions { HzNodeView(node: actions) }
             }
         }
     }
@@ -302,7 +295,7 @@ struct MobileCard: View {
 /// `Tabs`: `HzSegmented` (pill) or text tabs over a hairline with an ink underline (underline).
 struct MobileTabs: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var selection = 0
     @Environment(\.hzTheme) private var theme
 
@@ -334,14 +327,14 @@ struct MobileTabs: View {
                 HzSegmented(tabs.map(\.title), selection: $selection, textStyle: style)
             }
             if tabs.indices.contains(selection), let child = tabs[selection].child {
-                ComponentNodeView(node: child)
+                HzNodeView(node: child)
             }
         }
     }
 }
 
 struct MobileModal: View {
-    let node: Node
+    let node: HzNode
     @State private var isPresented = false
 
     var body: some View {
@@ -353,7 +346,7 @@ struct MobileModal: View {
         .hzSheet(isPresented: $isPresented) {
             HzSheet(style: .presented) {
                 if let content = node.child(for: "content") {
-                    ComponentNodeView(node: content).environment(\.a2uiModalOpen, nil)
+                    HzNodeView(node: content).environment(\.a2uiModalOpen, nil)
                         .environment(\.mobileCardInset, nil).environment(\.mobileFillButtons, false)
                 }
             }
@@ -365,7 +358,7 @@ struct MobileModal: View {
 /// running on after it.
 struct MobileDivider: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -400,7 +393,7 @@ struct MobileDivider: View {
 /// leading HorizonUI icon; any other child sits in the same pill. Loading shows the spinner and ignores taps.
 struct MobileButton: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.a2uiModalOpen) private var modalOpen
     @Environment(\.mobileFillButtons) private var fillsBar
     @Environment(\.hzTheme) private var theme
@@ -441,7 +434,7 @@ struct MobileButton: View {
                             Text(title).hzFont(small ? hz.type.buttonSmall : hz.type.headline)
                                 .lineLimit(1)
                         } else if let child {
-                            ComponentNodeView(node: child)
+                            HzNodeView(node: child)
                         }
                     }
                     .foregroundStyle(foreground)
@@ -480,7 +473,7 @@ struct MobileButton: View {
     }
 
     private func press() {
-        node.a2uiPerform()
+        node.perform()
         modalOpen?()
     }
 }
@@ -489,7 +482,7 @@ struct MobileButton: View {
 /// icon, mono text, a clear key while it has a value, disabled.
 struct MobileTextField: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
     @Environment(\.hzStaticRendering) private var isStatic
 
@@ -573,7 +566,7 @@ struct MobileFieldWell: ViewModifier {
 /// HorizonUI `description` and `disabled`, and the first failing check.
 struct MobileCheckBox: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -608,7 +601,7 @@ struct MobileCheckBox: View {
 
 struct MobileChoicePicker: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var fallback: [String] = []
     @State private var filter = ""
     @Environment(\.hzTheme) private var theme
@@ -646,7 +639,7 @@ struct MobileChoicePicker: View {
 /// AI fill (`tone`), disabled.
 struct MobileSlider: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
@@ -654,7 +647,7 @@ struct MobileSlider: View {
         let value = node.binding(for: "value", default: range.lowerBound)
         let label = node.string(for: "label") ?? ""
         let disabled = node.a2uiDisabled
-        let marks = (node.a2uiJSON("marks")?.arrayValue ?? []).compactMap(\.doubleValue)
+        let marks = (node.json("marks")?.arrayValue ?? []).compactMap(\.doubleValue)
         MobileFieldFrame(label: label, error: node.a2uiErrorMessage) {
             HStack(spacing: hz.space.md) {
                 MobileSliderTrack(value: value, range: range, step: step, marks: marks,
@@ -724,7 +717,7 @@ struct MobileSliderTrack: View {
 /// picker.
 struct MobileDateTimeInput: View {
     @Environment(\.hzMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var fallback = Date()
     @State private var isPresented = false
     @Environment(\.hzTheme) private var theme
@@ -775,7 +768,7 @@ struct MobileDateTimeInput: View {
 }
 /// `A2UIListView` with the scale's `space.sm` between items.
 struct MobileList: View {
-    let node: Node
+    let node: HzNode
     @Environment(\.hzMetrics) private var hz
 
     var body: some View { A2UIListView(node: node, spacing: hz.space.sm) }
@@ -783,7 +776,7 @@ struct MobileList: View {
 
 /// A Column: `A2UIStack` with its gap at the UI scale.
 struct MobileGapColumn: View {
-    let node: Node
+    let node: HzNode
     @Environment(\.hzMetrics) private var hz
 
     var body: some View { A2UIStack(node: node, axis: .vertical, spacing: hz(node.a2uiGap(default: 2))) }

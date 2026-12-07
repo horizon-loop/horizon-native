@@ -2,6 +2,7 @@ import A2UICore
 import A2UISwiftUI
 import BasicCatalog
 @testable import HorizonA2UI
+@testable import HorizonGenUIViews
 import JSONSchema
 import SwiftUI
 import XCTest
@@ -113,8 +114,8 @@ final class HorizonA2UITests: XCTestCase {
         func find(_ id: String, in node: Node) -> Node? {
             node.id == id ? node : node.allChildNodes.lazy.compactMap { find(id, in: $0) }.first
         }
-        let asking = try XCTUnwrap(find("asking", in: root))
-        let plain = try XCTUnwrap(find("plain", in: root))
+        let asking = A2UINodeProps(node: try XCTUnwrap(find("asking", in: root)), catalogs: [:], defaultCatalogID: nil)
+        let plain = A2UINodeProps(node: try XCTUnwrap(find("plain", in: root)), catalogs: [:], defaultCatalogID: nil)
 
         var local: String?
         let more = A2UIAgentBindings(node: asking).text("moreText", local: Binding(get: { local }, set: { local = $0 }))

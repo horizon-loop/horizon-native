@@ -1,9 +1,6 @@
 #if os(macOS)
-import A2UICore
-import A2UISwiftUI
 import HorizonCore
 import HorizonDesktop
-import JSONSchema
 import SwiftUI
 
 // HorizonUI data display: Badge, Tag, ResourceChip, Avatar, AvatarStack, StatusPill, DeltaPill, Stat, Sparkline,
@@ -13,7 +10,7 @@ private typealias T = HzDesktopTokens
 
 /// `Badge`: HzBadge.
 struct DesktopBadge: View {
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         HzBadge(node.string(for: "label") ?? "", tone: DesktopProps.tone(node.string(for: "tone")) ?? .accent,
@@ -25,12 +22,12 @@ struct DesktopBadge: View {
 
 /// `Tag`: a neutral chip with an optional categorical dot, icon and remove button (`onRemove`).
 struct DesktopTag: View {
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         DesktopTagChip(label: node.string(for: "label") ?? "", color: node.string(for: "color"),
                        icon: node.string(for: "icon"),
-                       onRemove: node.a2uiHasAction("onRemove") ? { node.a2uiPerform("onRemove") } : nil)
+                       onRemove: node.hasAction("onRemove") ? { node.perform("onRemove") } : nil)
     }
 }
 
@@ -72,13 +69,13 @@ struct DesktopTagChip: View {
 /// it a button.
 struct DesktopResourceChip: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
         let name = node.string(for: "name") ?? ""
-        if node.a2uiHasAction("onClick") {
-            HzPressable(isEnabled: !node.a2uiDisabled, cursor: .pointer, action: { node.a2uiPerform("onClick") }) { interaction in
+        if node.hasAction("onClick") {
+            HzPressable(isEnabled: !node.a2uiDisabled, cursor: .pointer, action: { node.perform("onClick") }) { interaction in
                 chip(name, hovered: interaction.isHovered, down: interaction.isPressed)
                     .hzFocusRing(interaction.isFocused, in: Capsule())
                     .hzDisabledLook(!interaction.isEnabled)
@@ -115,7 +112,7 @@ struct DesktopResourceChip: View {
 
 /// `Avatar`: HzAvatar; a `src` image covers the initials once it loads.
 struct DesktopAvatar: View {
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         DesktopAvatarFace(name: node.string(for: "name") ?? "", src: node.string(for: "src"),
@@ -149,7 +146,7 @@ struct DesktopAvatarFace: View {
 /// `AvatarStack`: up to `max` (3) avatars overlapping by 6 with a surface ring, then a +N counter.
 struct DesktopAvatarStack: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
@@ -180,7 +177,7 @@ struct DesktopAvatarStack: View {
 
 /// `StatusPill`: HzStatusPill.
 struct DesktopStatusPill: View {
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         HzStatusPill(node.string(for: "status").flatMap(HzStatusPillStatus.init(rawValue:)) ?? .ok,
@@ -190,7 +187,7 @@ struct DesktopStatusPill: View {
 
 /// `DeltaPill`: HzDeltaPill.
 struct DesktopDeltaPill: View {
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         HzDeltaPill(value: node.string(for: "value"), delta: node.double(for: "delta") ?? 0,
@@ -200,26 +197,26 @@ struct DesktopDeltaPill: View {
 
 /// `Stat`: HzStat.
 struct DesktopStat: View {
-    let node: Node
+    let node: HzNode
 
     var body: some View {
         HzStat(label: node.string(for: "label"), value: node.string(for: "value") ?? "—",
                delta: node.double(for: "delta"), unit: node.string(for: "unit"),
-               spark: DesktopProps.numbers(node.a2uiJSON("spark")), tone: DesktopProps.tone(node.string(for: "tone")),
+               spark: DesktopProps.numbers(node.json("spark")), tone: DesktopProps.tone(node.string(for: "tone")),
                icon: DesktopProps.icon(node.string(for: "icon")))
     }
 }
 
 /// `Sparkline`: HzSparkline filling the width.
 struct DesktopSparkline: View {
-    let node: Node
+    let node: HzNode
 
     var body: some View {
-        HzSparkline(DesktopProps.numbers(node.a2uiJSON("data")), width: .fill,
+        HzSparkline(DesktopProps.numbers(node.json("data")), width: .fill,
                     height: CGFloat(node.double(for: "height") ?? 32),
                     tone: DesktopProps.tone(node.string(for: "tone")) ?? .accent, area: node.bool(for: "area") ?? true,
                     animate: node.bool(for: "animate") ?? true,
-                    label: node.explicitAccessibilityAttributes?.label ?? "Trend")
+                    label: node.explicitAccessibilityLabel ?? "Trend")
     }
 }
 
@@ -227,14 +224,14 @@ struct DesktopSparkline: View {
 /// when `collapsibleGroups`.
 struct DesktopPropertyGrid: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @State private var closed: Set<String> = []
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.hzDesktopSizes) private var sizes
 
     private struct RowGroup: Identifiable {
         let name: String?
-        var rows: [JSONValue]
+        var rows: [HzJSON]
         var id: String { name ?? "" }
     }
 
@@ -286,7 +283,7 @@ struct DesktopPropertyGrid: View {
         }
     }
 
-    private func rowView(_ row: JSONValue) -> some View {
+    private func rowView(_ row: HzJSON) -> some View {
         let mono = row["mono"]?.boolValue ?? false
         return DesktopKeyValueRow(keyFraction: 0.4, spacing: hz(T.Space.s12)) {
             Text(row["key"]?.stringValue ?? "").foregroundStyle(theme.colors.fgMuted).lineLimit(1)
@@ -330,7 +327,7 @@ struct DesktopKeyValueRow: Layout {
 /// `Timeline`: status nodes (16) on a 1pt rail; title md medium with a mono time, description sm muted.
 struct DesktopTimeline: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
@@ -390,22 +387,22 @@ struct DesktopTimeline: View {
 
 /// `Tree`: HzTree; the selection writes `selected`, `onActivate` fires with the node's id as `nodeId`.
 struct DesktopTree: View {
-    let node: Node
+    let node: HzNode
     @State private var local: String?
 
     var body: some View {
         let selected = node.a2uiText("selected", local: $local)
         HzTree(nodes: node.a2uiItems("nodes").map(Self.treeNode),
-               defaultExpanded: Set(DesktopProps.strings(node.a2uiJSON("expanded"))),
+               defaultExpanded: Set(DesktopProps.strings(node.json("expanded"))),
                selected: Binding(get: { selected.wrappedValue.isEmpty ? nil : selected.wrappedValue },
                                  set: { selected.wrappedValue = $0 ?? "" }),
                focused: false, indentGuides: node.bool(for: "indentGuides") ?? true,
-               accessibilityLabel: node.explicitAccessibilityAttributes?.label ?? "Tree") { tree in
-            node.a2uiPerform("onActivate", attaching: ["nodeId": .string(tree.id)])
+               accessibilityLabel: node.explicitAccessibilityLabel ?? "Tree") { tree in
+            node.perform("onActivate", attaching: ["nodeId": .string(tree.id)])
         }
     }
 
-    static func treeNode(_ json: JSONValue) -> HzTreeNode {
+    static func treeNode(_ json: HzJSON) -> HzTreeNode {
         let label = json["label"]?.stringValue ?? ""
         let children = json["children"]?.arrayValue?.map(treeNode) ?? []
         let kind = json["kind"]?.stringValue.flatMap(HzFileKind.init(rawValue:))
@@ -421,9 +418,9 @@ struct DesktopTree: View {
 /// One `DataGrid` / `ResourceTable` row: its id and fields.
 struct DesktopGridRow: Identifiable {
     let id: String
-    let fields: JSONValue
+    let fields: HzJSON
 
-    init(_ json: JSONValue, index: Int) {
+    init(_ json: HzJSON, index: Int) {
         id = json["id"]?.stringValue ?? json["id"]?.intValue.map(String.init) ?? String(index)
         fields = json
     }
@@ -441,7 +438,7 @@ struct DesktopGridRow: Identifiable {
 /// `ResourceTable`: a compact HzDataGrid (name, type, status dot, updated, size).
 struct DesktopResourceTable: View {
     @Environment(\.hzDesktopMetrics) private var hz
-    let node: Node
+    let node: HzNode
     @Environment(\.hzDesktopTheme) private var theme
 
     private static let statuses: [String: (HzStatusDotStatus, String)] = [
@@ -474,7 +471,7 @@ struct DesktopResourceTable: View {
 
 /// `DataGrid`: HzDataGrid over the JSON rows; `selected` is two-way, `onRowActivate` fires with `rowId`.
 struct DesktopDataGrid: View {
-    let node: Node
+    let node: HzNode
     @State private var local: [String]?
 
     var body: some View {
@@ -489,7 +486,7 @@ struct DesktopDataGrid: View {
                 value: { $0.value(key) })
         }
         let rows = node.a2uiItems("rows").enumerated().map { DesktopGridRow($1, index: $0) }
-        let sort = node.a2uiJSON("sort")
+        let sort = node.json("sort")
         let selected = node.a2uiStrings("selected", local: $local)
         HzDataGrid(columns: columns, rows: rows,
                    defaultSort: sort?["key"]?.stringValue.map {
@@ -503,9 +500,9 @@ struct DesktopDataGrid: View {
                    density: node.string(for: "density") == "compact" ? .compact : .comfortable,
                    maxHeight: node.double(for: "maxHeight").map { CGFloat($0) },
                    loading: node.bool(for: "loading") ?? false,
-                   accessibilityLabel: node.explicitAccessibilityAttributes?.label,
-                   onRowActivate: node.a2uiHasAction("onRowActivate") ? { row in
-                       node.a2uiPerform("onRowActivate", attaching: ["rowId": .string(row.id)])
+                   accessibilityLabel: node.explicitAccessibilityLabel,
+                   onRowActivate: node.hasAction("onRowActivate") ? { row in
+                       node.perform("onRowActivate", attaching: ["rowId": .string(row.id)])
                    } : nil)
     }
 }

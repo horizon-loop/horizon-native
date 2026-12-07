@@ -20,7 +20,7 @@ val a2uiData = tasks.register<A2uiData>("a2uiData") {
     val repo = rootProject.layout.projectDirectory.dir("..")
     files.from(
         repo.file("ios/Sources/HorizonA2UI/Resources/catalog.json"),
-        repo.file("ios/Sources/HorizonA2UI/Resources/icons.json"),
+        repo.file("ios/Sources/HorizonGenUIViews/Resources/icons.json"),
         layout.projectDirectory.file("catalogs/basic_catalog.json"),
         layout.projectDirectory.file("catalogs/common_types.json"),
     )
@@ -105,7 +105,8 @@ kotlin {
 /**
  * The catalogs and the icon table as Kotlin text (every target reads them synchronously, iOS included):
  * - `catalog.json` (the HorizonUI catalog, synced from the web library by tools/sync-a2ui-catalog.py) and
- *   `icons.json` (tools/a2ui-icons.py) live once, in the Swift package's `ios/Sources/HorizonA2UI/Resources`;
+ *   `icons.json` (tools/a2ui-icons.py) live once, in the Swift package (`ios/Sources/HorizonA2UI/Resources`,
+ *   `ios/Sources/HorizonGenUIViews/Resources`);
  * - the A2UI 1.0 Basic Catalog and `common_types.json`, vendored from the A2UI project in `catalogs/`.
  * Written to `build/generated/a2uiData` as `com.horizonloop.a2ui.core.A2uiData`; string constants are split into
  * chunks (a JVM class file caps one constant at 65535 bytes).
