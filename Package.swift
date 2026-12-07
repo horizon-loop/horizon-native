@@ -100,6 +100,15 @@ let package = Package(
                     .product(name: "OpenUILang", package: "openui", condition: .when(traits: ["OpenUI"])),
                 ],
                 path: "ios/Sources/HorizonOpenUI"),
+        // The spec, OpenUI's conformance cases and HorizonUI's fixtures (`Fixtures`, synced from the web library by
+        // tools/sync-openui.py), and the fixtures' shots. Only meaningful with the trait (`--traits OpenUI`).
+        .testTarget(name: "HorizonOpenUITests",
+                    dependencies: [
+                        "HorizonOpenUI", "HorizonGenUIViews", "HorizonMobile", "HorizonDesktop",
+                        .product(name: "OpenUI", package: "openui", condition: .when(traits: ["OpenUI"])),
+                        .product(name: "OpenUILang", package: "openui", condition: .when(traits: ["OpenUI"])),
+                    ],
+                    path: "ios/Tests/HorizonOpenUITests", resources: [.copy("Fixtures")]),
     ],
     swiftLanguageModes: [.v5]
 )

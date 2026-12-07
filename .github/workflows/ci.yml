@@ -116,6 +116,11 @@ jobs:
           persist-credentials: false
       - name: Swift package builds for SwiftPM consumers
         run: swift build
+      # The OpenUI trait (HorizonOpenUI) needs Swift 6.4 and is off by default: a consumer without it must resolve and
+      # build on this runner's older Swift without fetching openui. Trait-on builds and tests need Xcode 27, which the
+      # hosted runners do not have yet; they run locally (ios/OpenUI.xcworkspace, `swift test --traits OpenUI`).
+      - name: SwiftPM consumer without the OpenUI trait
+        run: tools/check-swiftpm-consumer.sh
       # The a2ui package (HorizonA2UI) runs a build-tool plugin, which xcodebuild only runs once allowed:
       # -skipPackagePluginValidation is that consent in CI.
       - name: macOS tests
