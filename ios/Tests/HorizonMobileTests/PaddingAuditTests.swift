@@ -1,4 +1,5 @@
 #if os(iOS)
+import HorizonCore
 import HorizonMobile
 import SwiftUI
 import XCTest
@@ -32,6 +33,26 @@ final class PaddingAuditTests: XCTestCase {
         let violations = HzPaddingAudit.audit(outer: container, items: shapes, rule: rule)
         XCTAssert(violations.isEmpty, "padding rules broken in `\(name)`:\n"
             + violations.map { "  - \($0)" }.joined(separator: "\n"), file: file, line: line)
+    }
+
+    /// Question's Tell me more: the field opens under the picked row, inside its 12-radius card (12 at the sides,
+    /// 10 under it); unpicked (or without allowMore) there is no field and the row stays a 38 pill.
+    func testQuestionTellMeMore() throws {
+        func question(_ value: [String], allowMore: Bool = true) -> HzQuestion {
+            HzQuestion(title: HzAgentDemo.notesTitle, options: HzAgentDemo.notes, allowMore: allowMore,
+                       value: .constant(value), moreText: .constant("How much slower?"), onSubmit: { _, _ in })
+        }
+        let asking = layout(question([HzQuestionLogic.more]))
+        let card = try XCTUnwrap(asking["question.more"]?.frame)
+        let field = try XCTUnwrap(asking["question.more.field"]?.frame)
+        XCTAssertEqual(field.minX - card.minX, 12, accuracy: 0.5)
+        XCTAssertEqual(card.maxX - field.maxX, 12, accuracy: 0.5)
+        XCTAssertEqual(card.maxY - field.maxY, 10, accuracy: 0.5)
+        XCTAssertEqual(asking["question.more"]?.radius, 12)
+        let unpicked = layout(question(["sqlite"]))
+        XCTAssertNil(unpicked["question.more.field"])
+        XCTAssertEqual(try XCTUnwrap(unpicked["question.more"]?.frame).height, 38, accuracy: 0.5)
+        XCTAssertNil(layout(question([HzQuestionLogic.more], allowMore: false))["question.more"])
     }
 
     func testTabBar() {

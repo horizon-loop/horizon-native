@@ -53,8 +53,14 @@ public enum DesktopStories {
         dataGridStories + chatStories + codeStories + composerStories + agentStories
     }
 
-    /// The component stories of one playground section.
-    @MainActor public static func section(_ id: String) -> [DesktopStory] { components.filter { $0.section == id } }
+    /// The component stories of one playground section, then its gallery-only ones.
+    @MainActor public static func section(_ id: String) -> [DesktopStory] {
+        (components + galleryOnly).filter { $0.section == id }
+    }
+
+    /// Stories the gallery shows that have no web reference shot yet (not in the manifest, so not screenshot-scored):
+    /// the web design-sync previews ported by hand.
+    @MainActor static var galleryOnly: [DesktopStory] { agentGalleryStories }
 
     /// The shell stories (the Shell page), in manifest order.
     @MainActor public static var shell: [DesktopStory] { shellStories }

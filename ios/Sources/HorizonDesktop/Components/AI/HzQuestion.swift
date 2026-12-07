@@ -227,7 +227,9 @@ private struct HzRowsSeparated<Content: View>: View {
 /// wide it takes the narrow layout (taller rows, the star alone, a 36 Send). Cmd-Return sends from anywhere in it;
 /// the arrow keys move between the answers of a single-answer question.
 ///
-/// `value`, `otherText` and `status` are controlled when bound; without a `status` Send answers in place.
+/// `value`, `otherText`, `moreText` and `status` are controlled when bound; without a `status` Send answers in place.
+/// Picking Tell me more opens a field under it for what the user wants explained (Return asks) and Send reads "Ask";
+/// `submitLabel` names Send otherwise.
 public struct HzQuestion: View {
     @Environment(\.hzDesktopMetrics) private var hz
     let title: String
@@ -238,6 +240,9 @@ public struct HzQuestion: View {
     let allowMore: Bool
     let externalValue: Binding<[String]>?
     let externalOther: Binding<String>?
+    let externalMore: Binding<String>?
+    let morePlaceholder: String
+    let submitLabel: String?
     let statusProp: HzQuestionStatus?
     let thread: [HzThreadReply]
     let disabled: Bool
@@ -246,6 +251,7 @@ public struct HzQuestion: View {
 
     @State private var ownValue: [String]
     @State private var ownOther = ""
+    @State private var ownMore: String
     @State private var sent = false
     @State private var isOpen: Bool
     @State private var expanded: String?
@@ -255,7 +261,9 @@ public struct HzQuestion: View {
 
     public init(title: String, description: String? = nil, options: [HzQuestionOption], multiple: Bool = false,
                 allowOther: Bool = false, allowMore: Bool = false, value: Binding<[String]>? = nil,
-                defaultValue: [String] = [], otherText: Binding<String>? = nil, status: HzQuestionStatus? = nil,
+                defaultValue: [String] = [], otherText: Binding<String>? = nil, moreText: Binding<String>? = nil,
+                defaultMoreText: String = "", morePlaceholder: String = HzQuestionLogic.morePlaceholder,
+                submitLabel: String? = nil, status: HzQuestionStatus? = nil,
                 thread: [HzThreadReply] = [], disabled: Bool = false, defaultOpen: Bool? = nil,
                 onSubmit: (([String], String?) -> Void)? = nil, onReply: ((String) -> Void)? = nil) {
         self.title = title
@@ -266,6 +274,9 @@ public struct HzQuestion: View {
         self.allowMore = allowMore
         self.externalValue = value
         self.externalOther = otherText
+        self.externalMore = moreText
+        self.morePlaceholder = morePlaceholder
+        self.submitLabel = submitLabel
         self.statusProp = status
         self.thread = thread
         self.disabled = disabled
@@ -273,12 +284,15 @@ public struct HzQuestion: View {
         self.onReply = onReply
         let start = value?.wrappedValue ?? defaultValue
         _ownValue = State(initialValue: start)
+        _ownMore = State(initialValue: defaultMoreText)
         _isOpen = State(initialValue: defaultOpen ?? (status != .answered))
         _expanded = State(initialValue: HzQuestionLogic.initiallyOpen(options, value: start, multiple: multiple))
     }
 
     private var value: [String] { externalValue?.wrappedValue ?? ownValue }
     private var other: String { externalOther?.wrappedValue ?? ownOther }
+    private var moreText: String { externalMore?.wrappedValue ?? ownMore }
+    private var asking: Bool { HzQuestionLogic.isAsking(value, allowMore: allowMore) }
     private var status: HzQuestionStatus { statusProp ?? (sent ? .answered : .open) }
     private var locked: Bool { disabled || status != .open }
     private var narrow: Bool { width > 0 && width < 512 }
@@ -290,6 +304,10 @@ public struct HzQuestion: View {
     private func setOther(_ text: String) {
         if let externalOther { externalOther.wrappedValue = text } else { ownOther = text }
         if let next = HzQuestionLogic.typingOther(text, in: value, multiple: multiple) { setValue(next) }
+    }
+
+    private func setMore(_ text: String) {
+        if let externalMore { externalMore.wrappedValue = text } else { ownMore = text }
     }
 
     private func pick(_ id: String) {
@@ -436,30 +454,45 @@ public struct HzQuestion: View {
         .background(on ? theme.colors.accent.opacity(0.07) : .clear)
     }
 
+    /// Tell me more: the row (a pill), and under it once picked the field for what the user wants explained (the
+    /// pill becomes a card: 12 in, 10 under the field, like the web's `px-3 pb-2.5`).
     private var more: some View {
         let on = value.contains(HzQuestionLogic.more)
-        return HzPressable(isEnabled: !locked, action: { pick(HzQuestionLogic.more) }) { interaction in
-            HStack(spacing: hz(T.Space.s8)) {
-                HzPickMark(on: on, multiple: false)
-                HzIconView(.chat, size: 14).foregroundStyle(theme.colors.fgMuted)
-                Text("Tell me more").hzFont(HzDesktopTextStyle(hz.type.sm, weight: T.Typography.Weight.semibold))
-                    .foregroundStyle(theme.colors.fg).fixedSize()
-                if !narrow {
-                    Text("None of these yet: the agent answers before you pick.")
-                        .hzFont(HzDesktopTextStyle(hz.type.sm)).foregroundStyle(theme.colors.fgMuted)
-                        .lineLimit(1).truncationMode(.tail)
+        let shape = RoundedRectangle(cornerRadius: asking ? hz.radius.card : hz(19))
+        return VStack(alignment: .leading, spacing: 0) {
+            HzPressable(isEnabled: !locked, action: { pick(HzQuestionLogic.more) }) { interaction in
+                HStack(spacing: hz(T.Space.s8)) {
+                    HzPickMark(on: on, multiple: false)
+                    HzIconView(.chat, size: 14).foregroundStyle(theme.colors.fgMuted)
+                    Text("Tell me more").hzFont(HzDesktopTextStyle(hz.type.sm, weight: T.Typography.Weight.semibold))
+                        .foregroundStyle(theme.colors.fg).fixedSize()
+                    if !narrow {
+                        Text("None of these yet: the agent answers before you pick.")
+                            .hzFont(HzDesktopTextStyle(hz.type.sm)).foregroundStyle(theme.colors.fgMuted)
+                            .lineLimit(1).truncationMode(.tail)
+                    }
                 }
+                .padding(.horizontal, hz(T.Space.s12))
+                .frame(maxWidth: .infinity, minHeight: hz(38), alignment: .leading)
+                .hzFocusRing(interaction.isFocused, in: shape)
+                .contentShape(shape)
             }
-            .padding(.horizontal, hz(T.Space.s12))
-            .frame(maxWidth: .infinity, minHeight: hz(38), alignment: .leading)
-            .hzBoxShadow([theme.ring(theme.colors.line)] + theme.shadows.elevation1, fill: .color(theme.colors.surface),
-                         in: Capsule())
-            .hzFocusRing(interaction.isFocused, in: Capsule())
-            .contentShape(Capsule())
+            .accessibilityLabel("Tell me more")
+            .accessibilityHint("None of these yet: the agent answers before you pick.")
+            .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+            if asking {
+                HzTextField(morePlaceholder, text: Binding(get: { moreText }, set: setMore), size: .md,
+                            onSubmit: submit)
+                    .disabled(locked)
+                    .accessibilityLabel(HzQuestionLogic.morePlaceholder)
+                    .hzAuditTag("question.more.field", radius: hz.radius.field)
+                    .padding(.horizontal, hz(T.Space.s12))
+                    .padding(.bottom, hz(T.Space.s10))
+            }
         }
-        .accessibilityLabel("Tell me more")
-        .accessibilityHint("None of these yet: the agent answers before you pick.")
-        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+        .hzBoxShadow([theme.ring(theme.colors.line)] + theme.shadows.elevation1, fill: .color(theme.colors.surface),
+                     in: shape)
+        .hzAuditTag("question.more", radius: asking ? hz.radius.card : hz(19))
     }
 
     private var footer: some View {
@@ -468,8 +501,8 @@ public struct HzQuestion: View {
                 .hzFont(HzDesktopTextStyle(hz.type.xs)).foregroundStyle(theme.colors.fgSubtle)
                 .lineLimit(1).truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            HzButton("Send answer", variant: .primary, size: narrow ? .lg : .sm, isLoading: status == .sending,
-                     action: submit)
+            HzButton(HzQuestionLogic.sendLabel(value, allowMore: allowMore, submitLabel: submitLabel),
+                     variant: .primary, size: narrow ? .lg : .sm, isLoading: status == .sending, action: submit)
                 .disabled(disabled || !HzQuestionLogic.isReady(value, otherText: other))
         }
     }

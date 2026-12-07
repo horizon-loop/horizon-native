@@ -18,6 +18,8 @@ struct AgentComponentsScreen: View {
                     AgentShot.blueprint(level: "client")
                     HzSectionLabel("Question")
                     AgentShot.question
+                    HzSectionLabel("Question: tell me more")
+                    AgentShot.questionTellMeMore
                     HzSectionLabel("Review finding")
                     AgentShot.finding
                     HzSectionLabel("Decision card")
@@ -41,6 +43,13 @@ enum AgentShot {
         HzQuestion(title: HzAgentDemo.questionTitle, description: HzAgentDemo.questionDescription,
                    options: HzAgentDemo.questionOptions, allowOther: true, allowMore: true,
                    defaultValue: HzAgentDemo.questionValue, thread: HzAgentDemo.questionThread, onReply: { _ in })
+    }
+
+    /// The web design-sync preview `TellMeMore`: Tell me more picked, its field filled, Send reads "Ask".
+    @MainActor static var questionTellMeMore: some View {
+        HzQuestion(title: HzAgentDemo.notesTitle, description: HzAgentDemo.notesDescription,
+                   options: HzAgentDemo.notes, allowMore: true, defaultValue: [HzQuestionLogic.more],
+                   defaultMoreText: HzAgentDemo.notesMoreText, onSubmit: { _, _ in })
     }
 
     @MainActor static var finding: some View {

@@ -30,12 +30,14 @@ struct A2UIBlueprint: View {
     }
 }
 
-/// `Question`: `value`, `otherText`, `status` and `thread` are two-way; Send writes `answered` and fires
-/// `onSubmit`; a reply is appended to `thread` and fires `onReply` with its `text`.
+/// `Question`: `value`, `otherText`, `moreText`, `status` and `thread` are two-way; `morePlaceholder` and
+/// `submitLabel` name Tell me more's field and Send; Send writes `answered` and fires `onSubmit`; a reply is appended
+/// to `thread` and fires `onReply` with its `text`.
 struct A2UIQuestion: View {
     let node: Node
     @State private var value: [String]?
     @State private var other: String?
+    @State private var more: String?
     @State private var status: String?
     @State private var thread: JSONValue?
 
@@ -47,12 +49,21 @@ struct A2UIQuestion: View {
                    options: A2UIAgent.options(node.a2uiJSON("options")),
                    multiple: node.bool(for: "multiple") ?? false, allowOther: node.bool(for: "allowOther") ?? false,
                    allowMore: node.bool(for: "allowMore") ?? false, value: props.strings("value", local: $value),
-                   otherText: props.text("otherText", local: $other),
+                   otherText: props.text("otherText", local: $other), moreText: props.text("moreText", local: $more),
+                   morePlaceholder: Self.morePlaceholder(node), submitLabel: Self.submitLabel(node),
                    status: HzQuestionStatus(rawValue: statusBinding.wrappedValue) ?? .open,
                    thread: A2UIAgent.thread(threadBinding.wrappedValue), disabled: node.bool(for: "disabled") ?? false,
                    onSubmit: A2UIAgentActions.submit(node, status: statusBinding),
                    onReply: A2UIAgentActions.reply(node, thread: threadBinding))
     }
+
+    /// `morePlaceholder`, else the kit's "What should the agent explain?".
+    static func morePlaceholder(_ node: Node) -> String {
+        node.string(for: "morePlaceholder") ?? HzQuestionLogic.morePlaceholder
+    }
+
+    /// `submitLabel` (nil: the kit's "Send answer").
+    static func submitLabel(_ node: Node) -> String? { node.string(for: "submitLabel") }
 }
 
 /// `ReviewFinding`: `findings` and `active` are two-way; Apply fix writes `applying`, Dismiss `dismissed`, Reopen

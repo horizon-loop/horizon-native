@@ -9,7 +9,9 @@ import SwiftUI
 /// it read-only).
 ///
 /// The card: the phone's flat card, 12 radius, 14 inside, parts 12 apart; rows 48, Send 36.
-/// `value`, `otherText` and `status` are controlled when bound; without a `status` Send answers in place.
+/// `value`, `otherText`, `moreText` and `status` are controlled when bound; without a `status` Send answers in place.
+/// Picking Tell me more opens a field under it for what the user wants explained (Return asks) and Send reads "Ask";
+/// `submitLabel` names Send otherwise.
 public struct HzQuestion: View {
     @Environment(\.hzMetrics) private var hz
     let title: String
@@ -20,6 +22,9 @@ public struct HzQuestion: View {
     let allowMore: Bool
     let externalValue: Binding<[String]>?
     let externalOther: Binding<String>?
+    let externalMore: Binding<String>?
+    let morePlaceholder: String
+    let submitLabel: String?
     let statusProp: HzQuestionStatus?
     let thread: [HzThreadReply]
     let disabled: Bool
@@ -28,6 +33,7 @@ public struct HzQuestion: View {
 
     @State private var ownValue: [String]
     @State private var ownOther = ""
+    @State private var ownMore: String
     @State private var sent = false
     @State private var isOpen: Bool
     @State private var expanded: String?
@@ -36,7 +42,9 @@ public struct HzQuestion: View {
 
     public init(title: String, description: String? = nil, options: [HzQuestionOption], multiple: Bool = false,
                 allowOther: Bool = false, allowMore: Bool = false, value: Binding<[String]>? = nil,
-                defaultValue: [String] = [], otherText: Binding<String>? = nil, status: HzQuestionStatus? = nil,
+                defaultValue: [String] = [], otherText: Binding<String>? = nil, moreText: Binding<String>? = nil,
+                defaultMoreText: String = "", morePlaceholder: String = HzQuestionLogic.morePlaceholder,
+                submitLabel: String? = nil, status: HzQuestionStatus? = nil,
                 thread: [HzThreadReply] = [], disabled: Bool = false, defaultOpen: Bool? = nil,
                 onSubmit: (([String], String?) -> Void)? = nil, onReply: ((String) -> Void)? = nil) {
         self.title = title
@@ -47,6 +55,9 @@ public struct HzQuestion: View {
         self.allowMore = allowMore
         self.externalValue = value
         self.externalOther = otherText
+        self.externalMore = moreText
+        self.morePlaceholder = morePlaceholder
+        self.submitLabel = submitLabel
         self.statusProp = status
         self.thread = thread
         self.disabled = disabled
@@ -54,12 +65,15 @@ public struct HzQuestion: View {
         self.onReply = onReply
         let start = value?.wrappedValue ?? defaultValue
         _ownValue = State(initialValue: start)
+        _ownMore = State(initialValue: defaultMoreText)
         _isOpen = State(initialValue: defaultOpen ?? (status != .answered))
         _expanded = State(initialValue: HzQuestionLogic.initiallyOpen(options, value: start, multiple: multiple))
     }
 
     private var value: [String] { externalValue?.wrappedValue ?? ownValue }
     private var other: String { externalOther?.wrappedValue ?? ownOther }
+    private var moreText: String { externalMore?.wrappedValue ?? ownMore }
+    private var asking: Bool { HzQuestionLogic.isAsking(value, allowMore: allowMore) }
     private var status: HzQuestionStatus { statusProp ?? (sent ? .answered : .open) }
     private var locked: Bool { disabled || status != .open }
 
@@ -70,6 +84,10 @@ public struct HzQuestion: View {
     private func setOther(_ text: String) {
         if let externalOther { externalOther.wrappedValue = text } else { ownOther = text }
         if let next = HzQuestionLogic.typingOther(text, in: value, multiple: multiple) { setValue(next) }
+    }
+
+    private func setMore(_ text: String) {
+        if let externalMore { externalMore.wrappedValue = text } else { ownMore = text }
     }
 
     private func pick(_ id: String) {
@@ -191,24 +209,38 @@ public struct HzQuestion: View {
         .background(on ? theme.colors.accent.opacity(0.07) : .clear)
     }
 
+    /// Tell me more: the row (a pill), and under it once picked the field for what the user wants explained (the
+    /// pill becomes a 12-radius card: 12 in, 10 under the field, like the web's `px-3 pb-2.5`).
     private var more: some View {
         let on = value.contains(HzQuestionLogic.more)
-        return Button { pick(HzQuestionLogic.more) } label: {
-            HStack(spacing: hz(8)) {
-                HzPickMark(on: on, multiple: false)
-                HzIconView(.chat, size: hz(14)).foregroundStyle(theme.colors.muted)
-                Text("Tell me more").hzFont(HzAgentType.sm.weighted(600)).foregroundStyle(theme.colors.fg)
-                Spacer(minLength: 0)
+        let shape = RoundedRectangle(cornerRadius: asking ? 12 : hz(19))
+        return VStack(alignment: .leading, spacing: 0) {
+            Button { pick(HzQuestionLogic.more) } label: {
+                HStack(spacing: hz(8)) {
+                    HzPickMark(on: on, multiple: false)
+                    HzIconView(.chat, size: hz(14)).foregroundStyle(theme.colors.muted)
+                    Text("Tell me more").hzFont(HzAgentType.sm.weighted(600)).foregroundStyle(theme.colors.fg)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, hz(12))
+                .frame(maxWidth: .infinity, minHeight: hz(38))
+                .contentShape(shape)
             }
-            .padding(.horizontal, hz(12))
-            .frame(maxWidth: .infinity, minHeight: hz(38))
-            .background { HzDepthPaint(depth: theme.depths.raised, shape: Capsule()) }
-            .contentShape(Capsule())
+            .buttonStyle(HzPressStyle(shape: shape, scales: false))
+            .disabled(locked)
+            .accessibilityHint("None of these yet: the agent answers before you pick.")
+            .accessibilityAddTraits(on ? [.isSelected] : [])
+            if asking {
+                HzAgentField(placeholder: morePlaceholder, text: Binding(get: { moreText }, set: setMore),
+                             disabled: locked, onSubmit: submit) { EmptyView() }
+                    .accessibilityLabel(HzQuestionLogic.morePlaceholder)
+                    .hzAuditTag("question.more.field", radius: hz(8))
+                    .padding(.horizontal, hz(12))
+                    .padding(.bottom, hz(10))
+            }
         }
-        .buttonStyle(HzPressStyle(shape: Capsule(), scales: false))
-        .disabled(locked)
-        .accessibilityHint("None of these yet: the agent answers before you pick.")
-        .accessibilityAddTraits(on ? [.isSelected] : [])
+        .background { HzDepthPaint(depth: theme.depths.raised, shape: shape) }
+        .hzAuditTag("question.more", radius: asking ? 12 : hz(19))
     }
 
     private var footer: some View {
@@ -216,8 +248,9 @@ public struct HzQuestion: View {
             Text(HzQuestionLogic.statusLine(status, value: value, multiple: multiple))
                 .hzFont(HzAgentType.xs).foregroundStyle(theme.colors.subtle).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            HzAgentButton(status == .sending ? "Sending…" : "Send answer", variant: .primary, busy: status == .sending,
-                          action: submit)
+            HzAgentButton(status == .sending ? "Sending…"
+                              : HzQuestionLogic.sendLabel(value, allowMore: allowMore, submitLabel: submitLabel),
+                          variant: .primary, busy: status == .sending, action: submit)
                 .disabled(disabled || status != .open || !HzQuestionLogic.isReady(value, otherText: other))
         }
     }

@@ -49,6 +49,19 @@ extension DesktopStories {
             },
         ]
     }
+
+    /// The web design-sync `Question` preview `TellMeMore`: Tell me more picked, its field filled, Send reads "Ask".
+    @MainActor static var agentGalleryStories: [DesktopStory] {
+        [
+            DesktopStory("question-tell-me-more", section: "ai-question", width: 776, height: 330) {
+                AgentShotFrame {
+                    HzQuestion(title: HzAgentDemo.notesTitle, description: HzAgentDemo.notesDescription,
+                               options: HzAgentDemo.notes, allowMore: true, defaultValue: [HzQuestionLogic.more],
+                               defaultMoreText: HzAgentDemo.notesMoreText, onSubmit: { _, _ in })
+                }
+            },
+        ]
+    }
 }
 
 /// The web's agent-component shots: the component on the canvas, 28 from the sides and 22 from the top.

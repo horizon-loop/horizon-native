@@ -64,6 +64,20 @@ public enum HzQuestionLogic {
     public static let other = "other"
     /// Tell me more's value id.
     public static let more = "more"
+    /// Tell me more's field: its default placeholder and its accessibility label.
+    public static let morePlaceholder = "What should the agent explain?"
+    /// Send's label when the caller gives none.
+    public static let submitLabel = "Send answer"
+
+    /// Whether Tell me more is picked (its field shows and Send reads "Ask").
+    public static func isAsking(_ value: [String], allowMore: Bool) -> Bool {
+        allowMore && value.contains(more)
+    }
+
+    /// Send's label: "Ask" while Tell me more is picked, else `submitLabel` (default "Send answer").
+    public static func sendLabel(_ value: [String], allowMore: Bool, submitLabel custom: String?) -> String {
+        isAsking(value, allowMore: allowMore) ? "Ask" : (custom ?? submitLabel)
+    }
 
     /// The value after the user picks `id`: single answers replace the value; Tell me more replaces it (and toggles
     /// it off again when several answers are allowed); several answers toggle `id` and drop Tell me more.

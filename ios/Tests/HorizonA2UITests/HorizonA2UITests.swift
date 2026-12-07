@@ -81,6 +81,53 @@ final class HorizonA2UITests: XCTestCase {
     }
     #endif
 
+    /// Question's Tell me more props: `moreText` writes the user's text back to its data path, `morePlaceholder`
+    /// and `submitLabel` are read (bound or literal), and a Question without them keeps the kit's defaults.
+    func testQuestionMoreTextWritesBackAndLabelsAreRead() async throws {
+        let payload = try JSONDecoder().decode(JSONValue.self, from: Data("""
+        [
+          {"version": "1.0", "createSurface": {"surfaceId": "notes",
+            "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"}},
+          {"version": "1.0", "updateComponents": {"surfaceId": "notes", "components": [
+            {"id": "root", "component": "Column", "children": ["asking", "plain"]},
+            {"id": "asking", "component": "Question", "title": "Where should notes live?",
+             "options": [{"id": "sqlite", "label": "SQLite"}], "allowMore": true, "value": ["more"],
+             "moreText": {"@path": "/answer/more"}, "morePlaceholder": {"@path": "/copy/placeholder"},
+             "submitLabel": "Pick this"},
+            {"id": "plain", "component": "Question", "title": "Ship it?",
+             "options": [{"id": "ship", "label": "Ship"}]}
+          ]}},
+          {"version": "1.0", "updateDataModel": {"surfaceId": "notes", "path": "/",
+            "value": {"answer": {"more": ""}, "copy": {"placeholder": "Ask about the trade-off"}}}}
+        ]
+        """.utf8))
+        let processor = MessageProcessor(catalogs: HorizonA2UI.catalogs())
+        try processor.processMessages(payload)
+        var surface: SurfaceViewModel?
+        for _ in 0..<200 {
+            surface = processor.surfaceGroupModel.allSurfaces()["notes"]
+            if surface?.rootNode != nil { break }
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        let root = try XCTUnwrap(surface?.rootNode)
+        func find(_ id: String, in node: Node) -> Node? {
+            node.id == id ? node : node.allChildNodes.lazy.compactMap { find(id, in: $0) }.first
+        }
+        let asking = try XCTUnwrap(find("asking", in: root))
+        let plain = try XCTUnwrap(find("plain", in: root))
+
+        var local: String?
+        let more = A2UIAgentBindings(node: asking).text("moreText", local: Binding(get: { local }, set: { local = $0 }))
+        more.wrappedValue = "How much slower is search?"
+        XCTAssertEqual(surface?.dataModel.get("/answer/more"), .string("How much slower is search?"))
+        XCTAssertNil(local, "a bound moreText writes the data model, not local state")
+
+        XCTAssertEqual(A2UIQuestion.morePlaceholder(asking), "Ask about the trade-off")
+        XCTAssertEqual(A2UIQuestion.submitLabel(asking), "Pick this")
+        XCTAssertEqual(A2UIQuestion.morePlaceholder(plain), "What should the agent explain?")
+        XCTAssertNil(A2UIQuestion.submitLabel(plain))
+    }
+
     func testRenderFixtures() async throws {
         let urls = try XCTUnwrap(Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: "Fixtures"))
         XCTAssertFalse(urls.isEmpty)

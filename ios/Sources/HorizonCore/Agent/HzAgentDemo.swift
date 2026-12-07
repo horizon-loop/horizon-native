@@ -99,6 +99,15 @@ public enum HzAgentDemo {
         HzQuestionOption(id: "ship", label: "No flag, ship it", description: "One change, no cleanup later."),
     ]
 
+    /// The web's `TellMeMore` question preview: Tell me more picked, asking about JSON files.
+    public static let notesTitle = "Where should notes live?"
+    public static let notesDescription = "Recommend SQLite: search stays fast past a few thousand notes."
+    public static let notes = [
+        HzQuestionOption(id: "sqlite", label: "SQLite", recommended: true),
+        HzQuestionOption(id: "json", label: "JSON files"),
+    ]
+    public static let notesMoreText = "How much slower is search with JSON files at 5,000 notes?"
+
     // MARK: ReviewFinding
 
     static let retryCode = """
