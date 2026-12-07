@@ -35,11 +35,11 @@ One dependency per app, for its platform; an app gets only that platform's libra
 
 | App | Add | You get |
 |---|---|---|
-| Android (plain Android, no Kotlin Multiplatform needed) | `implementation("com.horizonloop:horizon-compose:0.4.1")` | Horizon Mobile, `com.horizonloop.mobile` (the AAR) |
-| Kotlin Multiplatform (Compose Multiplatform, Android and iOS) | `implementation("com.horizonloop:horizon-compose:0.4.1")` in `commonMain` | Horizon Mobile, `com.horizonloop.mobile`: the AAR on `android`, klibs on `iosArm64` and `iosSimulatorArm64` |
-| Desktop JVM (Compose Desktop: macOS, Windows, Linux) | `implementation("com.horizonloop:horizon-compose:0.4.1")` | Horizon Desktop, `com.horizonloop.desktop` (the JVM jar) |
-| iOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.1`, product `HorizonMobile` | Horizon Mobile |
-| macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.1`, product `HorizonDesktop` | Horizon Desktop |
+| Android (plain Android, no Kotlin Multiplatform needed) | `implementation("com.horizonloop:horizon-compose:0.4.2")` | Horizon Mobile, `com.horizonloop.mobile` (the AAR) |
+| Kotlin Multiplatform (Compose Multiplatform, Android and iOS) | `implementation("com.horizonloop:horizon-compose:0.4.2")` in `commonMain` | Horizon Mobile, `com.horizonloop.mobile`: the AAR on `android`, klibs on `iosArm64` and `iosSimulatorArm64` |
+| Desktop JVM (Compose Desktop: macOS, Windows, Linux) | `implementation("com.horizonloop:horizon-compose:0.4.2")` | Horizon Desktop, `com.horizonloop.desktop` (the JVM jar) |
+| iOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.2`, product `HorizonMobile` | Horizon Mobile |
+| macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.2`, product `HorizonDesktop` | Horizon Desktop |
 
 **Gradle.** The artifact is on Maven Central (`mavenCentral()`). Its Gradle module metadata picks the Android AAR for
 Android, the iOS klibs for iOS and the JVM jar for desktop, so every app uses the same line (a Kotlin Multiplatform app
@@ -57,7 +57,7 @@ asks. On iOS the components follow the SwiftUI package's behaviour: selection ha
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.1"),
+    .package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.2"),
 ],
 targets: [
     .target(name: "MyMacApp", dependencies: [.product(name: "HorizonDesktop", package: "horizon-native")]),
@@ -79,8 +79,8 @@ with these native libraries.
 
 | App | Add | Entry point |
 |---|---|---|
-| iOS / macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.1`, product `HorizonA2UI` | `HorizonA2UI.catalogs()` for `MessageProcessor` and `Surface` (HorizonMobile on iOS, HorizonDesktop on macOS) |
-| Compose: Android, desktop JVM, iOS (KMP) | `implementation("com.horizonloop:horizon-compose-a2ui:0.4.1")` in `dependencies` (Android, desktop) or in `kotlin { sourceSets { commonMain.dependencies { ... } } }` (KMP app with iOS) | `A2uiSession(onSend = ...)`, `session.process(json)`, `HorizonA2uiSurface(session, surfaceId)` (Horizon Mobile on Android and iOS, Horizon Desktop on desktop) |
+| iOS / macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.2`, product `HorizonA2UI` | `HorizonA2UI.catalogs()` for `MessageProcessor` and `Surface` (HorizonMobile on iOS, HorizonDesktop on macOS) |
+| Compose: Android, desktop JVM, iOS (KMP) | `implementation("com.horizonloop:horizon-compose-a2ui:0.4.2")` in `dependencies` (Android, desktop) or in `kotlin { sourceSets { commonMain.dependencies { ... } } }` (KMP app with iOS) | `A2uiSession(onSend = ...)`, `session.process(json)`, `HorizonA2uiSurface(session, surfaceId)` (Horizon Mobile on Android and iOS, Horizon Desktop on desktop) |
 
 On every Compose platform the code is the same: keep one `A2uiSession(onSend = { agent.send(it.text) })` next to the
 agent connection, pass each message the agent sends to `session.process(text)`, and inside your `HzTheme` draw

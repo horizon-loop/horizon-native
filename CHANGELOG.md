@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.2 — unreleased
+
+### Added
+
+- Question, as on the web (`@horizonloop/ui` 0.4.13): picking Tell me more opens a field under its row for what the
+  user wants explained; Enter asks. `moreText` is its text (two-way), `morePlaceholder` its placeholder (default
+  "What should the agent explain?"). `submitLabel` sets the send button's label (default "Send answer"); while Tell me
+  more is picked the button reads Ask. Without them a Question behaves as before.
+  - Compose: `HzQuestion(moreText, onMoreTextChange, morePlaceholder, submitLabel)` on desktop and phone.
+  - SwiftUI: `HzQuestion(moreText:, defaultMoreText:, morePlaceholder:, submitLabel:)` on macOS and iOS.
+  - A2UI (Compose and SwiftUI): Question binds `moreText` two-way and reads `morePlaceholder` and `submitLabel`. The
+    catalog is synced from the web's.
+  - Galleries: a Tell me more story (desktop) and section (phone).
+
 ## 0.4.1 — 2026-12-06
 
 ### Added
