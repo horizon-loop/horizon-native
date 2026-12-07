@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.horizonloop.core.HzAgentSamples
+import com.horizonloop.core.HzQuestionOption
 import com.horizonloop.core.HzQuestionStatus
 import com.horizonloop.core.HzThreadReply
 import com.horizonloop.desktop.HzBlueprint
@@ -71,6 +72,18 @@ val agentStories: List<Story>
                 HzQuestion(
                     "Ship the fix behind a feature flag?", HzAgentSamples.flagOptions, value = listOf("ship"),
                     status = HzQuestionStatus.Answered, thread = listOf(HzThreadReply("You", "Ship it.")),
+                )
+            }
+        },
+        // The web story `TellMeMore` (no desktop reference yet): Tell me more picked, its question typed in.
+        Story("question-tell-me-more", 776, 330, referenced = false) {
+            AgentPage {
+                HzQuestion(
+                    "Where should notes live?",
+                    listOf(HzQuestionOption("sqlite", "SQLite", recommended = true), HzQuestionOption("json", "JSON files")),
+                    description = "Recommend SQLite: search stays fast past a few thousand notes.", allowMore = true,
+                    defaultValue = listOf("more"), moreText = "How much slower is search with JSON files at 5,000 notes?",
+                    onSubmit = { _, _ -> },
                 )
             }
         },

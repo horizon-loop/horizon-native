@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
@@ -233,6 +234,26 @@ class DesktopAgentTest {
         s.settle()
         s.action("submit")
         assertEquals("answered", s.data("/status")!!.jsonPrimitive.content)
+        s.noErrors()
+    }
+
+    @Test fun questionTellMeMoreWritesMoreText() = runComposeUiTest {
+        val s = AgentSurface(
+            this,
+            """[{"id":"root","component":"Question","title":"Where should notes live?","allowMore":true,
+              "value":{"@path":"/value"},"moreText":{"@path":"/more"},"morePlaceholder":"Ask the agent","submitLabel":"Pick it",
+              "options":[{"id":"sqlite","label":"SQLite"},{"id":"json","label":"JSON files"}]}]""",
+            """{"value":[],"more":""}""",
+        )
+        onNode(hasText("Pick it") and hasClickAction()).assertExists()
+        onNodeWithText("Tell me more").performClick()
+        s.settle()
+        assertEquals(listOf("more"), s.data("/value")!!.jsonArray.map { it.jsonPrimitive.content })
+        onNode(hasText("Ask") and hasClickAction()).assertExists()
+        onNodeWithText("Ask the agent").assertExists()
+        onNodeWithContentDescription("What should the agent explain?").performTextInput("How fast?")
+        s.settle()
+        assertEquals("How fast?", s.data("/more")!!.jsonPrimitive.content)
         s.noErrors()
     }
 

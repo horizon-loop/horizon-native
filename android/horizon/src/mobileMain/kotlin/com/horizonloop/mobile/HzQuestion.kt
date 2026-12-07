@@ -53,7 +53,7 @@ import kotlinx.coroutines.flow.drop
  * field; a reply shows at once and stays until [thread] changes), and an answered question collapses to its answer,
  * with a chevron to reopen it read-only.
  *
- * [value], [otherText], [status] and [open] are controlled when set (with their callbacks), otherwise kept here from
+ * [value], [otherText], [moreText], [status] and [open] are controlled when set (with their callbacks), otherwise kept here from
  * [defaultValue] and friends; while [status] is null, Send answers in place. Sending shows Send busy and locks the
  * inputs; [enabled] false fades the choices to 45%.
  */
@@ -71,6 +71,10 @@ fun HzQuestion(
     onValueChange: (List<String>) -> Unit = {},
     otherText: String? = null,
     onOtherTextChange: (String) -> Unit = {},
+    moreText: String? = null,
+    onMoreTextChange: (String) -> Unit = {},
+    morePlaceholder: String = "What should the agent explain?",
+    submitLabel: String? = null,
     status: HzQuestionStatus? = null,
     thread: List<HzThreadReply> = emptyList(),
     onSubmit: ((List<String>, String?) -> Unit)? = null,
@@ -86,6 +90,9 @@ fun HzQuestion(
     fun setValue(v: List<String>) { ownValue = v; onValueChange(v) }
     val other = rememberTextFieldState(otherText ?: "")
     LaunchedEffect(otherText) { if (otherText != null && otherText != other.text.toString()) other.setTextAndPlaceCursorAtEnd(otherText) }
+    val more = rememberTextFieldState(moreText ?: "")
+    LaunchedEffect(moreText) { if (moreText != null && moreText != more.text.toString()) more.setTextAndPlaceCursorAtEnd(moreText) }
+    LaunchedEffect(more) { snapshotFlow { more.text.toString() }.drop(1).collect { onMoreTextChange(it) } }
     var sent by remember { mutableStateOf(false) }
     val st = status ?: if (sent) HzQuestionStatus.Answered else HzQuestionStatus.Open
     val answered = st == HzQuestionStatus.Answered
@@ -186,7 +193,7 @@ fun HzQuestion(
                         }
                         if (allowOther) OtherRow(HzQuestionAnswer.Other in current, multiple, !locked, options.isEmpty(), other, { pick(HzQuestionAnswer.Other) }, ::submit)
                     }
-                    if (allowMore) MoreRow(HzQuestionAnswer.More in current, !locked) { pick(HzQuestionAnswer.More) }
+                    if (allowMore) MoreRow(HzQuestionAnswer.More in current, !locked, more, morePlaceholder, { pick(HzQuestionAnswer.More) }, ::submit)
                 }
                 if (!answered) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -194,7 +201,7 @@ fun HzQuestion(
                         // Sending: the status line says so and Send waits (the phone kit's buttons have no busy state).
                         val canSend = enabled && ready && st == HzQuestionStatus.Open
                         Box(Modifier.alpha(if (canSend) 1f else 0.45f)) {
-                            HzButton("Send answer", ::submit, Modifier.testTag(HzAgentTags.Send), size = HzButtonSize.Small, enabled = canSend)
+                            HzButton(if (HzQuestionAnswer.More in current) "Ask" else submitLabel ?: "Send answer", ::submit, Modifier.testTag(HzAgentTags.Send), size = HzButtonSize.Small, enabled = canSend)
                         }
                     }
                 }
@@ -253,25 +260,43 @@ private fun OtherRow(
     }
 }
 
-/** Tell me more: a pill with a radio mark, the chat icon and its label. */
+/**
+ * Tell me more: a pill with a radio mark, the chat icon and its label. Picked, it becomes a card with the field for what
+ * the user wants explained under the row (Enter sends); the pick covers the row only.
+ */
 @Composable
-private fun MoreRow(on: Boolean, enabled: Boolean, onPick: () -> Unit) {
+private fun MoreRow(
+    on: Boolean,
+    enabled: Boolean,
+    state: androidx.compose.foundation.text.input.TextFieldState,
+    placeholder: String,
+    onPick: () -> Unit,
+    onSubmit: () -> Unit,
+) {
     val c = HzTheme.colors
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .testTag(HzAgentTags.Option)
-            .heightIn(min = 44.dp)
-            .agentCard(CircleShape)
-            .hzClickable(CircleShape, enabled = enabled, role = Role.RadioButton, onClick = onPick)
-            .semantics(mergeDescendants = true) { stateDescription = if (on) "Picked" else "Not picked" }
-            .padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PickMark(on, multiple = false)
-        HzIcon(HzIcons.Chat, size = 14.dp, tint = c.muted)
-        HzText("Tell me more", style = AgentType.smSemibold, color = c.fg, maxLines = 1)
+    val shape = if (on) androidx.compose.foundation.shape.RoundedCornerShape(12.dp) else CircleShape
+    Column(Modifier.fillMaxWidth().testTag(HzAgentTags.Option).agentCard(shape)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 44.dp)
+                .hzClickable(shape, enabled = enabled, role = Role.RadioButton, onClick = onPick)
+                .semantics(mergeDescendants = true) { stateDescription = if (on) "Picked" else "Not picked" }
+                .padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PickMark(on, multiple = false)
+            HzIcon(HzIcons.Chat, size = 14.dp, tint = c.muted)
+            HzText("Tell me more", style = AgentType.smSemibold, color = c.fg, maxLines = 1)
+        }
+        if (on) {
+            AgentField(
+                state, placeholder, "What should the agent explain?",
+                Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp).testTag(HzAgentTags.MoreField),
+                enabled, onSend = onSubmit,
+            )
+        }
     }
 }
 

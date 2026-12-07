@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.horizonloop.core.HzAgentSamples
+import com.horizonloop.core.HzQuestionOption
 import com.horizonloop.mobile.HzBlueprint
 import com.horizonloop.mobile.HzDecisionCard
 import com.horizonloop.mobile.HzNavBar
@@ -34,6 +35,8 @@ fun AgentComponentsScreen(safe: PaddingValues, onBack: () -> Unit) {
             DemoBlueprint()
             HzSectionLabel("Question")
             DemoQuestion()
+            HzSectionLabel("Tell me more")
+            DemoTellMeMore()
             HzSectionLabel("Review finding")
             DemoReviewFinding()
             HzSectionLabel("Decision card")
@@ -59,6 +62,15 @@ fun DemoQuestion() = with(HzAgentSamples) {
         defaultValue = questionValue, thread = questionThread, onReply = {},
     )
 }
+
+/** The web story `TellMeMore`: Tell me more picked, its question typed in. */
+@Composable
+fun DemoTellMeMore() = HzQuestion(
+    "Where should notes live?",
+    listOf(HzQuestionOption("sqlite", "SQLite", recommended = true), HzQuestionOption("json", "JSON files")),
+    description = "Recommend SQLite: search stays fast past a few thousand notes.", allowMore = true,
+    defaultValue = listOf("more"), moreText = "How much slower is search with JSON files at 5,000 notes?",
+)
 
 /** The demo findings. */
 @Composable

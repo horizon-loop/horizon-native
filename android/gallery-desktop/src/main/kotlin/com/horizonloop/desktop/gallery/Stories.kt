@@ -48,8 +48,9 @@ import kotlin.math.roundToInt
  * One web playground story rebuilt natively: [id] names the shot (`<id>-<theme>.png`) and the reference it is scored
  * against (`docs/desktop/reference/manifest.json`); [width] x [height] is the reference's CSS size (the shot is 2x).
  * [content] fills that box: a [SpecimenFrame], a [ThemeBlockFrame] or a [PickFrame], exactly as the reference crop.
+ * A story without a web reference yet ([referenced] false) shows in the gallery only and is not shot.
  */
-class Story(val id: String, val width: Int, val height: Int, val content: @Composable () -> Unit)
+class Story(val id: String, val width: Int, val height: Int, val referenced: Boolean = true, val content: @Composable () -> Unit)
 
 /**
  * True while a story is shot (the web playground's single-section mode): menus, popovers, select lists, tooltips and
@@ -179,4 +180,4 @@ fun StoriesPage(title: String, description: String, stories: List<Story>) {
 
 /** Every story the gallery shoots, by family. */
 val allStories: List<Story>
-    get() = GalleryPage.entries.flatMap { it.stories() }
+    get() = GalleryPage.entries.flatMap { it.stories() }.filter { it.referenced }

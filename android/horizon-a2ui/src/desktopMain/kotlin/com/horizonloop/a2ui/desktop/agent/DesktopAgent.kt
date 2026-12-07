@@ -385,7 +385,7 @@ private fun BlueprintView(p: HzProps, m: Modifier) {
     )
 }
 
-/** `value`, `otherText` and `status` write back (Send writes `answered`); `onReply` appends to `thread` and carries `text`. */
+/** `value`, `otherText`, `moreText` and `status` write back (Send writes `answered`); `onReply` appends to `thread` and carries `text`. */
 @Composable
 private fun QuestionView(p: HzProps, m: Modifier) {
     val thread = p.list("thread").objs()
@@ -394,6 +394,9 @@ private fun QuestionView(p: HzProps, m: Modifier) {
         description = p.string("description"), multiple = p.flag("multiple"), allowOther = p.flag("allowOther"), allowMore = p.flag("allowMore"),
         value = p.stringList("value") ?: emptyList(), onValueChange = { p.write("value", it) },
         otherText = p.string("otherText") ?: "", onOtherTextChange = { p.write("otherText", it) },
+        moreText = p.string("moreText") ?: "", onMoreTextChange = { p.write("moreText", it) },
+        morePlaceholder = p.string("morePlaceholder") ?: "What should the agent explain?",
+        submitLabel = p.string("submitLabel"),
         status = enumOf<HzQuestionStatus>(p.string("status")) ?: HzQuestionStatus.Open,
         thread = thread.mapNotNull { it.reply() },
         onSubmit = { _, _ ->

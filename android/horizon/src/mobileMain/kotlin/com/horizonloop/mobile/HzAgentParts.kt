@@ -414,6 +414,7 @@ object HzAgentTags {
     const val Options = "hz-question-options"
     const val Option = "hz-question-option"
     const val Send = "hz-question-send"
+    const val MoreField = "hz-question-more-field"
     const val Finding = "hz-finding-card"
     const val OtherFinding = "hz-finding-other"
     const val Blueprint = "hz-blueprint"

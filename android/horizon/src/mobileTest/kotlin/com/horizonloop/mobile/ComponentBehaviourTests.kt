@@ -10,7 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import kotlin.test.Test
@@ -70,5 +74,46 @@ abstract class ComponentBehaviourTests {
         setContent { HzTheme { HzButton("Approve", { clicks++ }) } }
         onNodeWithText("Approve").performClick()
         assertEquals(1, clicks)
+    }
+
+    @Test fun questionTellMeMoreOpensItsFieldAndAsks() = runMobileUiTest {
+        var value by mutableStateOf(listOf<String>())
+        var text by mutableStateOf("")
+        val options = listOf(com.horizonloop.core.HzQuestionOption("sqlite", "SQLite"), com.horizonloop.core.HzQuestionOption("json", "JSON files"))
+        setContent {
+            HzTheme {
+                HzQuestion(
+                    "Where should notes live?", options, allowMore = true, value = value, onValueChange = { value = it },
+                    moreText = text, onMoreTextChange = { text = it },
+                )
+            }
+        }
+        onNode(hasText("Send answer") and hasClickAction()).assertExists()
+        onNodeWithTag(HzAgentTags.MoreField).assertDoesNotExist()
+        onNodeWithText("Tell me more").performClick()
+        waitForIdle()
+        assertEquals(listOf("more"), value)
+        onNodeWithText("What should the agent explain?").assertExists()
+        onNode(hasText("Ask") and hasClickAction()).assertExists()
+        onNodeWithContentDescription("What should the agent explain?").performTextInput("How fast?")
+        waitForIdle()
+        assertEquals("How fast?", text)
+        text = "Reset"
+        waitForIdle()
+        onNodeWithText("Reset").assertExists()
+    }
+
+    @Test fun questionTakesItsSubmitLabelAndPlaceholder() = runMobileUiTest {
+        val options = listOf(com.horizonloop.core.HzQuestionOption("sqlite", "SQLite"))
+        setContent {
+            HzTheme {
+                HzQuestion("Where?", options, allowMore = true, defaultValue = listOf("sqlite"), submitLabel = "Pick it", morePlaceholder = "Ask away")
+            }
+        }
+        onNode(hasText("Pick it") and hasClickAction()).assertExists()
+        onNodeWithText("Tell me more").performClick()
+        waitForIdle()
+        onNodeWithText("Ask away").assertExists()
+        onNode(hasText("Ask") and hasClickAction()).assertExists()
     }
 }

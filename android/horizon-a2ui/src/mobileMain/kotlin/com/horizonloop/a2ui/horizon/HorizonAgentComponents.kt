@@ -78,7 +78,7 @@ internal fun Blueprint(p: HzProps, modifier: Modifier) {
     )
 }
 
-/** `Question`: `value`, `otherText` and `status` write back (Send writes `answered`), `onReply` carries `text`. */
+/** `Question`: `value`, `otherText`, `moreText` and `status` write back (Send writes `answered`), `onReply` carries `text`. */
 @Composable
 internal fun Question(p: HzProps, modifier: Modifier) {
     val value = p.stringList("value")
@@ -87,6 +87,7 @@ internal fun Question(p: HzProps, modifier: Modifier) {
     val thread = p.list("thread").jsons()
     val setValue = p.writer("value")
     val setOther = p.writer("otherText")
+    val setMore = p.writer("moreText")
     val setStatus = p.writer("status")
     val setThread = p.writer("thread")
     HzQuestion(
@@ -95,6 +96,9 @@ internal fun Question(p: HzProps, modifier: Modifier) {
         allowOther = p.bool("allowOther") == true, allowMore = p.bool("allowMore") == true,
         value = value ?: emptyList(), onValueChange = setValue,
         otherText = other ?: "", onOtherTextChange = setOther,
+        moreText = p.string("moreText") ?: "", onMoreTextChange = setMore,
+        morePlaceholder = p.string("morePlaceholder") ?: "What should the agent explain?",
+        submitLabel = p.string("submitLabel"),
         status = enumOf(status)?.let { s -> HzQuestionStatus.entries.firstOrNull { it.name == s } } ?: HzQuestionStatus.Open,
         thread = thread.orEmpty().mapNotNull { it.reply() },
         onSubmit = { _, _ ->
