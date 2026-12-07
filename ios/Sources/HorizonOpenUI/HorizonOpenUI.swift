@@ -34,9 +34,10 @@ import SwiftUI
 ///   InlineAlert, Link, Modal, NumberField, ProgressBar, ProgressSteps, PropertyGrid, ResourceChip, ResourceTable,
 ///   Stepper, Tag, TagInput, TextField, Timeline.
 ///
-/// OpenUI's Swift runtime 1.3.0 drops the inline objects it cannot decode (`RuntimeLimitTests`): one that holds a
-/// list of objects (Blueprint `flows`, a Tree node or PlanChecklist item with `children`) or a child component
-/// (Tabs `tabs[].child`, Accordion `items[].content`). Those items do not draw until the runtime decodes them.
+/// OpenUI's Swift runtime 1.3.0 drops two kinds of list item (`RuntimeLimitTests`): an object with a `steps` list,
+/// which it reads as an action plan and loses the other fields of (Blueprint `flows`), and an object holding a child
+/// component, which gets no node to draw (Tabs `tabs[].child`, Accordion `items[].content`). Those items do not draw
+/// until the runtime keeps them.
 public enum HorizonOpenUI {
     /// The components this platform draws with a stand-in for a HorizonUI view the kit lacks, and what draws each.
     @MainActor
