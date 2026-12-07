@@ -1,21 +1,20 @@
+#if OpenUI
+import HorizonGenUIViews
 import OpenUI
 import SwiftUI
 
-/// A generated OpenUI component (Generated/Components.swift). Its `body` draws `horizonOpenUIBody`; each component's
-/// renderer implements it in an extension (`extension OUIText { var horizonOpenUIBody: some View { ... } }`) with
-/// HorizonUI's views, the ones the A2UI renderer draws.
+/// A generated OpenUI component (Generated/Components.swift): its `body` draws `horizonOpenUIBody`, HorizonUI's view
+/// for the component (the one the A2UI renderer draws, `HzGenUIViews.builder(for:)`), handed the component's props as
+/// `OpenUINodeProps`. The generated extensions give the name, the two-way props and the props by name.
 @MainActor
-protocol HorizonOpenUIComponent: View {
-    associatedtype HorizonOpenUIBody: View
-    @ViewBuilder var horizonOpenUIBody: HorizonOpenUIBody { get }
+protocol HorizonOpenUIComponent: View, OpenUIPropsSource {
+    /// The component's name in the library (`Text`, `Button`, ...).
+    static var horizonName: String { get }
+    /// The two-way (`$binding<T>`) props, in signature order: the first is the one validation rules check.
+    static var horizonBound: [String] { get }
 }
 
 extension HorizonOpenUIComponent {
-    /// Draws nothing (react's `null`) until the component's renderer is written.
-    var horizonOpenUIBody: OpenUIEmpty { OpenUIEmpty() }
+    var horizonOpenUIBody: some View { OpenUIComponentHost(component: self) }
 }
-
-extension OUIRules {
-    /// The rules as the runtime's form rules, for `OpenUIFormField(name, value:, rules:)`.
-    var openUIRules: OpenUIRules? { OpenUIRules._openUIMake(openUIValue) }
-}
+#endif

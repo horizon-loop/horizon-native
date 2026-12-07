@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.1
 import PackageDescription
 
 // One package, two Horizon scales (see HANDOFF.md). It lives at the repository root so apps can add it by URL
@@ -17,7 +17,13 @@ import PackageDescription
 //                   build the renderer; SwiftPM still resolves the a2ui package for every consumer.
 //   HorizonGenUIViews  the generative-UI component views both renderers share (A2UI here, OpenUI), on HorizonMobile
 //                   and HorizonDesktop, reading props through `HzNodeProps`; no renderer dependency. A target, not
-//                   a product: an implementation detail of HorizonA2UI.
+//                   a product: an implementation detail of HorizonA2UI and HorizonOpenUI.
+//   HorizonOpenUI   HorizonUI as an OpenUI Lang component library (github.com/thesysdev/openui, its Swift runtime):
+//                   the same views, behind the package trait `OpenUI`, off by default. openui's manifest needs Swift
+//                   6.4 (Xcode 27), so a consumer without the trait never loads it: SwiftPM prunes a dependency that
+//                   only trait-conditioned products use, and every HorizonOpenUI source is `#if OpenUI` (the target
+//                   builds empty). Apps opt in with `.package(url: ..., from: ..., traits: ["OpenUI"])`.
+// Tools 6.1 for traits; `swiftLanguageModes: [.v5]` keeps the language mode the 5.9 manifest had.
 let package = Package(
     name: "horizon-native",
     platforms: [.iOS(.v17), .macOS(.v14)],
@@ -28,11 +34,18 @@ let package = Package(
         .library(name: "HorizonMobileGallery", targets: ["HorizonMobileGallery"]),
         .library(name: "HorizonDesktopGallery", targets: ["HorizonDesktopGallery"]),
         .library(name: "HorizonA2UI", targets: ["HorizonA2UI"]),
+        .library(name: "HorizonOpenUI", targets: ["HorizonOpenUI"]),
+    ],
+    traits: [
+        .trait(name: "OpenUI",
+               description: "HorizonOpenUI: the HorizonUI views as an OpenUI Lang library (needs Swift 6.4, Xcode 27)."),
     ],
     dependencies: [
         .package(url: "https://github.com/a2ui-project/a2ui", .upToNextMinor(from: "0.13.0")),
         // JSON Schema for the HorizonUI catalog's component schemas (the version the a2ui package pins).
         .package(url: "https://github.com/ajevans99/swift-json-schema", .upToNextMinor(from: "0.13.1")),
+        // Only the `OpenUI` trait's products use it, so consumers without the trait never fetch or load it.
+        .package(url: "https://github.com/thesysdev/openui", from: "1.3.0"),
     ],
     targets: [
         .target(name: "HorizonCore", path: "ios/Sources/HorizonCore"),
@@ -78,5 +91,15 @@ let package = Package(
                         .product(name: "JSONSchema", package: "swift-json-schema"),
                     ],
                     path: "ios/Tests/HorizonA2UITests", resources: [.copy("Fixtures")]),
-    ]
+        // The OpenUI renderer: the generated `@OpenUIComponent` structs (tools/openui-swift.py) drawing
+        // HorizonGenUIViews. Its sources are `#if OpenUI`: without the trait the target builds empty.
+        .target(name: "HorizonOpenUI",
+                dependencies: [
+                    "HorizonGenUIViews",
+                    .product(name: "OpenUI", package: "openui", condition: .when(traits: ["OpenUI"])),
+                    .product(name: "OpenUILang", package: "openui", condition: .when(traits: ["OpenUI"])),
+                ],
+                path: "ios/Sources/HorizonOpenUI"),
+    ],
+    swiftLanguageModes: [.v5]
 )
