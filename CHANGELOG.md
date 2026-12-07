@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.4.3 — unreleased
+
+### Added
+
+- SwiftUI: `HorizonOpenUI`, HorizonUI as an [OpenUI](https://www.openui.com) library on OpenUI's Swift runtime 1.3.0:
+  `OpenUIView(reply).openUILibrary(HorizonOpenUI.library)` draws OpenUI Lang with the same views as `HorizonA2UI`,
+  on iOS and macOS. Its 67 components come from horizon-ui's `openui/library.json` (`tools/openui-swift.py`);
+  actions reach the host as `<Component>.<prop>` plus JSON arguments, as on the web. It needs Xcode 27 and sits
+  behind the package trait `OpenUI`:
+  `.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.3", traits: ["OpenUI"])`.
+  `HorizonOpenUI.substitutes` lists the components drawn by a stand-in view (Video and AudioPlayer use AVKit and
+  AVFoundation players in the kit's media frame).
+
+### Changed
+
+- Swift package: the manifest is swift-tools 6.1 (Xcode 16.3+, as `HorizonA2UI` already needed); sources still
+  build in the Swift 5 language mode. Without the `OpenUI` trait, toolchains before Swift 6.4 don't fetch OpenUI
+  (Xcode 27 fetches it but doesn't build it).
+- SwiftUI: the A2UI component views moved into the target `HorizonGenUIViews` and read their props through
+  `HzNodeProps`, so A2UI and OpenUI draw with the same code. `HorizonA2UI`'s API is unchanged.
+
+### Fixed
+
+- SwiftUI A2UI: whole-number props given as catalog numbers were ignored, so `Column`/`Row` `gap: 4` drew the
+  default gap (12 instead of 16).
+
 ## 0.4.2 — 2026-12-08
 
 ### Added

@@ -35,11 +35,11 @@ One dependency per app, for its platform; an app gets only that platform's libra
 
 | App | Add | You get |
 |---|---|---|
-| Android (plain Android, no Kotlin Multiplatform needed) | `implementation("com.horizonloop:horizon-compose:0.4.2")` | Horizon Mobile, `com.horizonloop.mobile` (the AAR) |
-| Kotlin Multiplatform (Compose Multiplatform, Android and iOS) | `implementation("com.horizonloop:horizon-compose:0.4.2")` in `commonMain` | Horizon Mobile, `com.horizonloop.mobile`: the AAR on `android`, klibs on `iosArm64` and `iosSimulatorArm64` |
-| Desktop JVM (Compose Desktop: macOS, Windows, Linux) | `implementation("com.horizonloop:horizon-compose:0.4.2")` | Horizon Desktop, `com.horizonloop.desktop` (the JVM jar) |
-| iOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.2`, product `HorizonMobile` | Horizon Mobile |
-| macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.2`, product `HorizonDesktop` | Horizon Desktop |
+| Android (plain Android, no Kotlin Multiplatform needed) | `implementation("com.horizonloop:horizon-compose:0.4.3")` | Horizon Mobile, `com.horizonloop.mobile` (the AAR) |
+| Kotlin Multiplatform (Compose Multiplatform, Android and iOS) | `implementation("com.horizonloop:horizon-compose:0.4.3")` in `commonMain` | Horizon Mobile, `com.horizonloop.mobile`: the AAR on `android`, klibs on `iosArm64` and `iosSimulatorArm64` |
+| Desktop JVM (Compose Desktop: macOS, Windows, Linux) | `implementation("com.horizonloop:horizon-compose:0.4.3")` | Horizon Desktop, `com.horizonloop.desktop` (the JVM jar) |
+| iOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.3`, product `HorizonMobile` | Horizon Mobile |
+| macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.3`, product `HorizonDesktop` | Horizon Desktop |
 
 **Gradle.** The artifact is on Maven Central (`mavenCentral()`). Its Gradle module metadata picks the Android AAR for
 Android, the iOS klibs for iOS and the JVM jar for desktop, so every app uses the same line (a Kotlin Multiplatform app
@@ -57,7 +57,7 @@ asks. On iOS the components follow the SwiftUI package's behaviour: selection ha
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.2"),
+    .package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.3"),
 ],
 targets: [
     .target(name: "MyMacApp", dependencies: [.product(name: "HorizonDesktop", package: "horizon-native")]),
@@ -79,8 +79,8 @@ with these native libraries.
 
 | App | Add | Entry point |
 |---|---|---|
-| iOS / macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.2`, product `HorizonA2UI` | `HorizonA2UI.catalogs()` for `MessageProcessor` and `Surface` (HorizonMobile on iOS, HorizonDesktop on macOS) |
-| Compose: Android, desktop JVM, iOS (KMP) | `implementation("com.horizonloop:horizon-compose-a2ui:0.4.2")` in `dependencies` (Android, desktop) or in `kotlin { sourceSets { commonMain.dependencies { ... } } }` (KMP app with iOS) | `A2uiSession(onSend = ...)`, `session.process(json)`, `HorizonA2uiSurface(session, surfaceId)` (Horizon Mobile on Android and iOS, Horizon Desktop on desktop) |
+| iOS / macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.3`, product `HorizonA2UI` | `HorizonA2UI.catalogs()` for `MessageProcessor` and `Surface` (HorizonMobile on iOS, HorizonDesktop on macOS) |
+| Compose: Android, desktop JVM, iOS (KMP) | `implementation("com.horizonloop:horizon-compose-a2ui:0.4.3")` in `dependencies` (Android, desktop) or in `kotlin { sourceSets { commonMain.dependencies { ... } } }` (KMP app with iOS) | `A2uiSession(onSend = ...)`, `session.process(json)`, `HorizonA2uiSurface(session, surfaceId)` (Horizon Mobile on Android and iOS, Horizon Desktop on desktop) |
 
 On every Compose platform the code is the same: keep one `A2uiSession(onSend = { agent.send(it.text) })` next to the
 agent connection, pass each message the agent sends to `session.process(text)`, and inside your `HzTheme` draw
@@ -97,6 +97,29 @@ common Kotlin (a port of horizon-gpui's, run against the A2UI project's conforma
 `android/horizon-a2ui/README.md` and `API.md`. `tools/sync-a2ui-catalog.py` copies the catalog and its fixtures from
 the web library; `tools/a2ui-icons.py` writes the shared icon table; `tools/a2ui-suites.py` converts the vendored
 conformance suites for the Kotlin tests.
+
+## Generative UI (OpenUI Lang, SwiftUI)
+
+HorizonUI is also an [OpenUI](https://www.openui.com) library: the model writes OpenUI Lang (one prompt,
+`horizonOpenUILibrary.prompt()` from `@horizonloop/a2ui/openui` or the library spec `openui/library.json` in
+horizon-ui) and `HorizonOpenUI` draws it with the same SwiftUI views as `HorizonA2UI`. It needs Xcode 27 (Swift 6.4,
+OpenUI's Swift runtime `https://github.com/thesysdev/openui` 1.3.0), so it sits behind the package trait `OpenUI`;
+without the trait the package resolves and builds as before on Xcode 16.3+.
+
+```swift
+.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.3", traits: ["OpenUI"]),
+// target: .product(name: "HorizonOpenUI", package: "horizon-native")
+
+OpenUIView(reply, isStreaming: streaming)
+    .openUILibrary(HorizonOpenUI.library)
+    .onOpenUIAction { event in agent.send(event) }
+```
+
+Actions reach the host as `<Component>.<prop>` plus JSON arguments, as on the web. OpenUI's macros ask for trust once
+in Xcode; command-line `xcodebuild` needs `-skipMacroValidation` (and `-skipPackagePluginValidation` for A2UI).
+`xcodebuild` has no trait switch: `ios/OpenUI.xcworkspace` enables it for the `HorizonOpenUI` scheme.
+`HorizonOpenUI.substitutes` lists the components drawn by a stand-in view. `tools/openui-swift.py` writes the
+components from `library.json`; `tools/sync-openui.py` copies the spec, fixtures and OpenUI's spec cases for the tests.
 
 ## Layout
 
