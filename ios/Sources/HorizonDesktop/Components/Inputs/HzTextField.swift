@@ -37,14 +37,22 @@ public struct HzFieldWell<Content: View>: View {
     let interaction: HzInteraction
     let validation: HzValidation
     let content: Content
+    /// Sideways padding: 12, or 10 for the agent fields (`HzTextField.agentField()`).
+    let inset: CGFloat
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.hzDesktopSizes) private var sizes
 
     public init(size: HzControlSize = .md, interaction: HzInteraction, validation: HzValidation = .none,
                 @ViewBuilder content: () -> Content) {
+        self.init(size: size, interaction: interaction, validation: validation, inset: T.Space.s12, content: content)
+    }
+
+    init(size: HzControlSize, interaction: HzInteraction, validation: HzValidation, inset: CGFloat,
+         @ViewBuilder content: () -> Content) {
         self.size = size
         self.interaction = interaction
         self.validation = validation
+        self.inset = inset
         self.content = content()
     }
 
@@ -64,7 +72,7 @@ public struct HzFieldWell<Content: View>: View {
         var shadows = focused ? theme.shadows.focus : theme.shadows.well
         if let ring = validation.color(theme) { shadows.insert(theme.ring(ring, width: 2), at: 0) }
         return HStack(spacing: hz(T.Space.s8)) { content }
-            .padding(.horizontal, hz(T.Space.s12))
+            .padding(.horizontal, hz(inset))
             .frame(height: Self.height(size, sizes))
             .hzBoxShadow(shadows, fill: .color(fill), in: shape)
             .foregroundStyle(theme.colors.fg)
@@ -90,6 +98,8 @@ public struct HzTextField<Trailing: View>: View {
     let mono: Bool
     let onSubmit: () -> Void
     let trailing: Trailing
+    /// The agent components' fields (web `hz-field … px-2.5 text-hz-base`): 13px text, 10 sideways.
+    private var agent = false
 
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.hzFieldValidation) private var formValidation
@@ -114,8 +124,15 @@ public struct HzTextField<Trailing: View>: View {
         self.trailing = trailing()
     }
 
+    /// This field as the agent components draw theirs (Question's Other and Tell me more): 13px text, 10 sideways.
+    func agentField() -> Self {
+        var field = self
+        field.agent = true
+        return field
+    }
+
     private var style: HzDesktopTextStyle {
-        HzDesktopTextStyle(hz.type.md, family: mono ? .mono : .sans)
+        HzDesktopTextStyle(agent ? hz.type.base : hz.type.md, family: mono ? .mono : .sans)
     }
 
     public var body: some View {
@@ -123,7 +140,8 @@ public struct HzTextField<Trailing: View>: View {
             let interaction = HzInteraction(isHovered: hover.isHovered,
                                             isFocused: hover.isFocused || (focused && enabled),
                                             isEnabled: hover.isEnabled)
-            HzFieldWell(size: size, interaction: interaction, validation: validation ?? formValidation) {
+            HzFieldWell(size: size, interaction: interaction, validation: validation ?? formValidation,
+                        inset: agent ? T.Space.s10 : T.Space.s12) {
                 if let leading {
                     HzIconView(leading, size: 16).foregroundStyle(theme.colors.fgSubtle)
                         .hzAuditTag("field.leading")

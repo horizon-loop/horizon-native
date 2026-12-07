@@ -444,6 +444,7 @@ public struct HzQuestion: View {
             .accessibilityLabel("Other")
             .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             HzTextField("Your own answer", text: Binding(get: { other }, set: setOther), size: .md, onSubmit: submit)
+                .agentField()
                 .disabled(locked)
                 .padding(.vertical, hz(T.Space.s4))
                 .accessibilityLabel("Your own answer")
@@ -483,6 +484,7 @@ public struct HzQuestion: View {
             if asking {
                 HzTextField(morePlaceholder, text: Binding(get: { moreText }, set: setMore), size: .md,
                             onSubmit: submit)
+                    .agentField()
                     .disabled(locked)
                     .accessibilityLabel(HzQuestionLogic.morePlaceholder)
                     .hzAuditTag("question.more.field", radius: hz.radius.field)
