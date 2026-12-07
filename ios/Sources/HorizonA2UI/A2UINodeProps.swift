@@ -24,7 +24,8 @@ struct A2UINodeProps: HzNodeProps {
 
     func string(for key: String) -> String? { node.string(for: key) }
     func double(for key: String) -> Double? { node.double(for: key) }
-    func int(for key: String) -> Int? { node.int(for: key) }
+    /// Whole numbers too: the catalog types `gap`, `elevation`, ... as "number", which A2UI resolves to a `Double`.
+    func int(for key: String) -> Int? { node.int(for: key) ?? node.double(for: key).flatMap { Int(exactly: $0) } }
     func bool(for key: String) -> Bool? { node.bool(for: key) }
 
     /// Literals, resolved lists and objects, and bound values (lists, objects, scalars).

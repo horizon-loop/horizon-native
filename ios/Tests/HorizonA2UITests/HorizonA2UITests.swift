@@ -129,6 +129,34 @@ final class HorizonA2UITests: XCTestCase {
         XCTAssertNil(A2UIQuestion.submitLabel(plain))
     }
 
+    /// A catalog "number" holding a whole number reads as an Int: `Column` `gap: 4` is 4 (16pt, the web's gap-4), not
+    /// the default 3; a fraction is not an Int.
+    func testWholeNumberPropsReadAsInt() async throws {
+        let payload = try JSONDecoder().decode(JSONValue.self, from: Data("""
+        [
+          {"version": "1.0", "createSurface": {"surfaceId": "gaps",
+            "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"}},
+          {"version": "1.0", "updateComponents": {"surfaceId": "gaps", "components": [
+            {"id": "root", "component": "Column", "gap": 4, "children": ["bar"]},
+            {"id": "bar", "component": "ProgressBar", "value": 0.5}
+          ]}}
+        ]
+        """.utf8))
+        let processor = MessageProcessor(catalogs: HorizonA2UI.catalogs())
+        try processor.processMessages(payload)
+        var root: Node?
+        for _ in 0..<200 {
+            root = processor.surfaceGroupModel.allSurfaces()["gaps"]?.rootNode
+            if root != nil { break }
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        let column = A2UINodeProps(node: try XCTUnwrap(root), catalogs: [:], defaultCatalogID: nil)
+        XCTAssertEqual(column.int(for: "gap"), 4)
+        let bar = try XCTUnwrap(column.children(for: "children").first)
+        XCTAssertEqual(bar.double(for: "value"), 0.5)
+        XCTAssertNil(bar.int(for: "value"))
+    }
+
     func testRenderFixtures() async throws {
         let urls = try XCTUnwrap(Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: "Fixtures"))
         XCTAssertFalse(urls.isEmpty)
