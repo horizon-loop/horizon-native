@@ -121,6 +121,9 @@ in Xcode; command-line `xcodebuild` needs `-skipMacroValidation` (and `-skipPack
 `HorizonOpenUI.substitutes` lists the components drawn by a stand-in view. `tools/openui-swift.py` writes the
 components from `library.json`; `tools/sync-openui.py` copies the spec, fixtures and OpenUI's spec cases for the tests.
 
+Known limits of OpenUI's Swift runtime 1.3.0: Tabs and Accordion draw no items, and Blueprint flows are dropped.
+`HorizonA2UI` draws all three; use it for those surfaces until OpenUI fixes the runtime.
+
 ## Layout
 
 ```

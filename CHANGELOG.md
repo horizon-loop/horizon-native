@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.3 — unreleased
+## 0.4.3 — 2026-12-08
 
 ### Added
 
@@ -12,6 +12,10 @@
   `.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.3", traits: ["OpenUI"])`.
   `HorizonOpenUI.substitutes` lists the components drawn by a stand-in view (Video and AudioPlayer use AVKit and
   AVFoundation players in the kit's media frame).
+- Known limits of OpenUI's Swift runtime 1.3.0, which `HorizonOpenUI` can't work around: Tabs and Accordion draw no
+  items (a component inside a list item gets no node), and Blueprint flows are dropped (an object with a `steps` list
+  is read as an action plan). `HorizonA2UI` draws all three. Tests pin both as expected failures, so they flip once
+  OpenUI fixes them.
 
 ### Changed
 
