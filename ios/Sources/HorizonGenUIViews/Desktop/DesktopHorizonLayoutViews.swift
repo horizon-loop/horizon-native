@@ -9,9 +9,10 @@ private typealias T = HzDesktopTokens
 
 /// `Column` and `Row` drawn like the web renderer's HorizonUI `Stack` / `Inline`: `gap` in 4pt steps (default 3,
 /// web `gap-N`), `align` across the axis (Column stretches, Row centres), Row's `justify` (start, center, end,
-/// spaceBetween) and `wrap`. A start-justified Row hugs its content (inside a stretching Column it reads as the
-/// web's full-width flex row); end / center / spaceBetween fill the width. `DesktopViews.basic` sends the other
-/// justify values to `A2UIStack`.
+/// spaceBetween) and `wrap`. A Row without weighted children is the web's flex row (`A2UIFlexRow`: each child at its
+/// content's width); with weights, the weighted children share the free width. A start-justified Row hugs its content
+/// (inside a stretching Column it reads as the web's full-width flex row); end / center / spaceBetween fill the
+/// width. `DesktopViews.basic` sends the other justify values to `A2UIStack`.
 struct DesktopStack: View {
     let node: HzNode
     let axis: Axis
@@ -63,6 +64,10 @@ struct DesktopStack: View {
             }
             .frame(maxWidth: .infinity,
                    alignment: justify == "end" ? .trailing : justify == "center" ? .center : .leading)
+        } else if !children.contains(where: { $0.a2uiWeight != nil }) {
+            A2UIFlexRow(spacing: gap, justify: justify, alignment: alignment, stretch: align == "stretch") {
+                ForEach(children, id: \.id) { HzNodeView(node: $0) }
+            }
         } else {
             HStack(alignment: alignment, spacing: justify == "spaceBetween" ? 0 : gap) {
                 if justify == "end" || justify == "center" { Spacer(minLength: 0) }

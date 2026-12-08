@@ -199,7 +199,7 @@ internal fun A2uiComponentScope.MobileTextField(props: HzProps, modifier: Modifi
             // The plain field is the kit's own.
             HzField(
                 state, placeholder,
-                Modifier.fillMaxWidth().semantics { contentDescription = label ?: placeholder },
+                Modifier.fillMaxWidth().a2uiInputBasis().semantics { contentDescription = label ?: placeholder },
                 pill = pill, textStyle = style,
             )
             return@FieldFrame
@@ -225,7 +225,7 @@ private fun WellField(
     val modifier = Modifier
         .fillMaxWidth()
         .mobileFieldWell(pill)
-        .then(if (long) Modifier.heightIn(min = 22.dp * 3 + 30.dp) else Modifier)
+        .then(if (long) Modifier.heightIn(min = 22.dp * 3 + 30.dp) else Modifier.a2uiInputBasis(leading != null, clearable && state.text.isNotEmpty()))
         .then(if (enabled) Modifier else Modifier.alpha(0.5f))
         .semantics { contentDescription = label ?: placeholder }
     val decorator: @Composable (@Composable () -> Unit) -> Unit = { inner ->

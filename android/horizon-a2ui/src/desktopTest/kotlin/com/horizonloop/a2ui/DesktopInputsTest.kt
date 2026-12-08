@@ -117,6 +117,30 @@ class DesktopInputsTest {
         assertEquals(JsonPrimitive("pro"), run.data("/plan"))
     }
 
+    /**
+     * A Row without weights is the web's flex row: two full-width fields (OpenUI drops `weight`) each take the web
+     * input's width, side by side; the first no longer takes the whole row. Weighted children keep their 1 : 2 share.
+     */
+    @Test fun weightlessRowLaysOutLikeTheWebAndWeightsKeepTheirRatio() = ui(
+        """[{"id":"root","component":"Column","children":["fields","weighted"]},
+            {"id":"fields","component":"Row","children":["a","b"]},
+            {"id":"a","component":"TextField","label":"First","value":"John"},
+            {"id":"b","component":"TextField","label":"Last","value":"Doe"},
+            {"id":"weighted","component":"Row","children":["one","two"]},
+            {"id":"one","component":"Text","text":"One","weight":1},
+            {"id":"two","component":"Text","text":"Two","weight":2}]""",
+    ) {
+        fun bounds(label: String) = onNodeWithContentDescription(label).fetchSemanticsNode().boundsInRoot
+        val first = bounds("First")
+        val last = bounds("Last")
+        assertEquals("weightless fields get equal widths", first.width, last.width, 1f)
+        assertTrue("side by side: ${first.right} < ${last.left}", first.right < last.left)
+        assertTrue("the web input's width, not the row's: ${first.width}", first.width <= 190 * density.density)
+        val one = onNodeWithText("One").fetchSemanticsNode().boundsInRoot
+        val two = onNodeWithText("Two").fetchSemanticsNode().boundsInRoot
+        assertEquals("weights keep their 1 : 2 share", 2 * one.width, two.width, 2f)
+    }
+
     @Test fun selectWritesTheChoice() = ui(
         """[{"id":"root","component":"Select","value":{"@path":"/model"},"placeholder":"Pick a model",
              "options":[{"value":"fast","label":"Fast"},{"value":"deep","label":"Deep","group":"Reasoning"}]}]""",

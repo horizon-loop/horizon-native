@@ -516,6 +516,10 @@ struct MobileTextField: View {
             .padding(.vertical, lines > 1 ? 15 : 0)
             .frame(minHeight: lines > 1 ? 22 * CGFloat(lines) + 30 : nil, alignment: .topLeading)
             .modifier(MobileFieldWell(pill: node.string(for: "size") == "sm" && lines == 1))
+            .frame(idealWidth: lines > 1 ? nil : A2UIFlexRow.inputBasis(
+                leading: node.string(for: "leading") != nil,
+                clear: node.bool(for: "clearable") == true && !text.wrappedValue.isEmpty && !disabled),
+                   maxWidth: .infinity)
             .disabled(disabled)
             .opacity(disabled ? 0.5 : 1)
         }

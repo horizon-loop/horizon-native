@@ -62,7 +62,8 @@ private fun A2uiComponentScope.weightOf(child: A2uiChild): Float? =
 
 /**
  * `Row` on the phone, `gap` on the 4dp step scale (default 2): a row made only of buttons is the shared button bar;
- * `wrap` flows onto new lines; weighted children share the width; any other row that does not fit on one line stacks.
+ * `wrap` flows onto new lines; weighted children share the width. Any other row lays its children out like the web's
+ * flex row ([A2uiFlexRow]: each at its content's width) when they fit on one line, and stacks them when they do not.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -88,7 +89,7 @@ internal fun A2uiComponentScope.MobileRow(props: HzProps, modifier: Modifier) {
         // Weights share a bounded width; in a horizontally scrolling parent the row lays out as unweighted.
         weights.any { it != null } -> BoxWithConstraints(modifier.fillMaxWidth()) {
             if (!constraints.hasBoundedWidth) {
-                FitsOrStacks(gap, justify, align, Modifier) { children.forEach { HzChild(it) } }
+                A2uiFlexRow(gap, justify, vertical) { children.forEach { HzChild(it) } }
                 return@BoxWithConstraints
             }
             Row(
@@ -102,7 +103,9 @@ internal fun A2uiComponentScope.MobileRow(props: HzProps, modifier: Modifier) {
                 }
             }
         }
-        else -> FitsOrStacks(gap, justify, align, modifier) { children.forEach { HzChild(it) } }
+        else -> A2uiFlexRow(gap, justify, vertical, modifier, stackGap = maxOf(gap, 8.dp)) {
+            children.forEach { HzChild(it) }
+        }
     }
 }
 
@@ -113,61 +116,6 @@ private fun rowArrangement(justify: String, gap: Dp): Arrangement.Horizontal = w
     "spaceAround" -> Arrangement.SpaceAround
     "spaceEvenly" -> Arrangement.SpaceEvenly
     else -> Arrangement.spacedBy(gap)
-}
-
-/**
- * The children side by side (placed by [justify], aligned by [align]) when their widths fit the row, else stacked
- * full width, at least 8dp apart (the iOS renderer's `ViewThatFits`).
- */
-@Composable
-private fun FitsOrStacks(gap: Dp, justify: String, align: String, modifier: Modifier, content: @Composable () -> Unit) {
-    Layout(content, modifier) { measurables, constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val placeables = measurables.map { it.measure(loose) }
-        val spacing = gap.roundToPx()
-        val n = placeables.size
-        val total = placeables.sumOf { it.width } + spacing * (n - 1).coerceAtLeast(0)
-        if (!constraints.hasBoundedWidth || total <= constraints.maxWidth) {
-            val width = if (constraints.hasBoundedWidth && justify != "start" && justify != "stretch") {
-                constraints.maxWidth
-            } else {
-                total.coerceAtLeast(constraints.minWidth)
-            }
-            val height = (placeables.maxOfOrNull { it.height } ?: 0).coerceAtLeast(constraints.minHeight)
-            val free = (width - total).coerceAtLeast(0)
-            val (start, between) = when (justify) {
-                "center" -> free / 2 to spacing
-                "end" -> free to spacing
-                "spaceBetween" -> 0 to if (n > 1) spacing + free / (n - 1) else spacing
-                "spaceAround" -> if (n > 0) (free / n / 2) to spacing + free / n else 0 to spacing
-                "spaceEvenly" -> (free / (n + 1)) to spacing + free / (n + 1)
-                else -> 0 to spacing
-            }
-            layout(width, height) {
-                var x = start
-                for (p in placeables) {
-                    val y = when (align) {
-                        "center" -> (height - p.height) / 2
-                        "end" -> height - p.height
-                        else -> 0
-                    }
-                    p.place(x, y)
-                    x += p.width + between
-                }
-            }
-        } else {
-            val stackGap = maxOf(spacing, 8.dp.roundToPx())
-            val width = constraints.maxWidth
-            val height = placeables.sumOf { it.height } + stackGap * (n - 1).coerceAtLeast(0)
-            layout(width, height) {
-                var y = 0
-                for (p in placeables) {
-                    p.place(0, y)
-                    y += p.height + stackGap
-                }
-            }
-        }
-    }
 }
 
 /**

@@ -3,7 +3,8 @@ import SwiftUI
 // Layout pieces both kits share; the spacing comes from each kit's scale.
 
 /// `Row` (horizontal) and `Column` (vertical): `justify` along the main axis, `align` across it, `weight`ed
-/// children grow (CSS flex-grow).
+/// children grow (CSS flex-grow). A Row without weighted children (and not `stretch`-justified) is the web's flex row
+/// (`A2UIFlexRow`: each child at its content's width).
 struct A2UIStack: View {
     let node: HzNode
     let axis: Axis
@@ -19,7 +20,11 @@ struct A2UIStack: View {
         let children = node.renderedChildren(for: "children")
         let fills = isDistributed || justify == "stretch"
         Group {
-            if axis == .horizontal {
+            if axis == .horizontal, justify != "stretch", !children.contains(where: { $0.a2uiWeight != nil }) {
+                A2UIFlexRow(spacing: spacing, justify: justify, alignment: vertical) {
+                    ForEach(children, id: \.id) { HzNodeView(node: $0) }
+                }
+            } else if axis == .horizontal {
                 HStack(alignment: vertical, spacing: isDistributed ? 0 : spacing) { content(children) }
                     .frame(maxWidth: fills ? .infinity : nil, alignment: .leading)
             } else {
@@ -178,6 +183,108 @@ struct A2UIFlowLayout: Layout {
             rows[rows.count - 1].height = max(rows[rows.count - 1].height, size.height)
         }
         return rows
+    }
+}
+
+/// A `Row` none of whose children has a `weight`, laid out the way the web renderer's row is. There the Row is
+/// HorizonUI's `Inline` (`display: flex`, `gap`, `align-items`, `justify-content`). Each child's host element is
+/// `display: contents`, so each child is a flex item with CSS's defaults, `flex: 0 1 auto` and `min-width: auto`:
+/// - its basis is its max-content width (here its ideal width), so a child that fills the width it is offered
+///   (`maxWidth: .infinity`) takes the width of its content, as on the web;
+/// - no child grows; the free space goes to `justify` (CSS `justify-content`, with the gap);
+/// - children whose bases and gaps overflow the row shrink in proportion to their bases, none below its min-content
+///   width (its width when offered none).
+/// A start-justified row hugs its children; the other `justify` values take the width offered. `stretch` gives every
+/// child the row's height (CSS `align-items: stretch`), else `alignment` places them.
+struct A2UIFlexRow: Layout {
+    let spacing: CGFloat
+    let justify: String
+    let alignment: VerticalAlignment
+    var stretch = false
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = measure(proposal.width, subviews)
+        let total = sizes.map(\.width).reduce(0, +) + gaps(subviews)
+        let width = proposal.width.map { $0.isFinite && justify != "start" && justify != "stretch" ? $0 : min($0, total) }
+        return CGSize(width: width ?? total, height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = measure(bounds.width, subviews)
+        let n = CGFloat(subviews.count)
+        let free = max(0, bounds.width - sizes.map(\.width).reduce(0, +) - gaps(subviews))
+        let (start, between): (CGFloat, CGFloat) = switch justify {
+        case "center": (free / 2, spacing)
+        case "end": (free, spacing)
+        case "spaceBetween": (0, n > 1 ? spacing + free / (n - 1) : spacing)
+        case "spaceAround": (n > 0 ? free / n / 2 : 0, n > 0 ? spacing + free / n : spacing)
+        case "spaceEvenly": (free / (n + 1), spacing + free / (n + 1))
+        default: (0, spacing)
+        }
+        var x = bounds.minX + start
+        for (subview, size) in zip(subviews, sizes) {
+            let y = switch alignment {
+            case _ where stretch: bounds.minY
+            case .center: bounds.minY + (bounds.height - size.height) / 2
+            case .bottom: bounds.maxY - size.height
+            default: bounds.minY
+            }
+            let height = stretch ? bounds.height : size.height
+            subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: size.width, height: height))
+            x += size.width + between
+        }
+    }
+
+    private func gaps(_ subviews: Subviews) -> CGFloat { spacing * CGFloat(max(subviews.count - 1, 0)) }
+
+    /// Each child's size at its flex width in a row [available] wide (nil or infinite: at its basis).
+    private func measure(_ available: CGFloat?, _ subviews: Subviews) -> [CGSize] {
+        let basis = subviews.map { $0.sizeThatFits(.unspecified).width }
+        var widths = basis
+        if let available, available.isFinite {
+            let floor = subviews.map { $0.sizeThatFits(ProposedViewSize(width: 0, height: nil)).width }
+            widths = A2UIFlexRow.shrink(basis: basis, floor: floor, space: max(0, available - gaps(subviews)))
+        }
+        return zip(subviews, widths).map { subview, width in
+            CGSize(width: width, height: subview.sizeThatFits(ProposedViewSize(width: width, height: nil)).height)
+        }
+    }
+
+    /// CSS flex shrinking for items with `flex-shrink: 1`: items that fit keep their [basis]; otherwise the overflow
+    /// is taken from each in proportion to its basis, and an item that would go below its [floor] is frozen there
+    /// while the rest share what is left (CSS Flexbox §9.7, Resolving Flexible Lengths).
+    static func shrink(basis: [CGFloat], floor: [CGFloat], space: CGFloat) -> [CGFloat] {
+        var widths = basis
+        guard basis.reduce(0, +) > space else { return widths }
+        var frozen = Array(repeating: false, count: basis.count)
+        while true {
+            let free = space - basis.indices.map { frozen[$0] ? widths[$0] : basis[$0] }.reduce(0, +)
+            let scaled = basis.indices.map { frozen[$0] ? 0 : basis[$0] }.reduce(0, +)
+            if scaled == 0 || free >= 0 {
+                for i in basis.indices where !frozen[i] { widths[i] = basis[i] }
+                return widths
+            }
+            var violated = false
+            for i in basis.indices where !frozen[i] {
+                let width = basis[i] + free * basis[i] / scaled
+                if width < floor[i] {
+                    widths[i] = floor[i]
+                    frozen[i] = true
+                    violated = true
+                } else {
+                    widths[i] = width
+                }
+            }
+            if !violated { return widths }
+        }
+    }
+
+    /// A single-line field's ideal width, its basis in a weightless Row, as the web's: an `<input>` is as wide as 20
+    /// characters of its font whatever it holds (HTML's default `size`), 166px of the field's `text-hz-md` in
+    /// Chromium, so the web well is 190 wide with its 12 + 12 padding, 24 more with a leading icon (16 and the 8 gap)
+    /// and 28 with the clear button (20 and the gap). The field still fills the width it is given.
+    static func inputBasis(leading: Bool = false, clear: Bool = false) -> CGFloat {
+        190 + (leading ? 24 : 0) + (clear ? 28 : 0)
     }
 }
 

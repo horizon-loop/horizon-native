@@ -50,12 +50,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.horizonloop.a2ui.A2uiChild
 import com.horizonloop.a2ui.A2uiComponentScope
+import com.horizonloop.a2ui.A2uiFlexRow
 import com.horizonloop.a2ui.A2uiIcons
 import com.horizonloop.a2ui.A2uiRenderers
 import com.horizonloop.a2ui.A2uiView
 import com.horizonloop.a2ui.HzChild
 import com.horizonloop.a2ui.HzProps
 import com.horizonloop.a2ui.ProvideA2uiActionInterceptor
+import com.horizonloop.a2ui.a2uiInputBasis
 import com.horizonloop.a2ui.core.DateLocale
 import com.horizonloop.a2ui.core.MomentKind
 import com.horizonloop.a2ui.core.asArray
@@ -343,9 +345,13 @@ private fun A2uiComponentScope.RowView(p: HzProps, m: Modifier) {
         }
         return
     }
+    if (weights.all { it == null }) {
+        // No weights: the web's flex row, each child at its content's width (A2uiFlexRow).
+        A2uiFlexRow(gap, justify ?: "start", align, row) { children.forEach { HzChild(it) } }
+        return
+    }
     // Weighted children take all free space, so a CSS flex `justify` has nothing left to distribute: keep the gap.
-    val rowArrangement = if (weights.any { it != null }) Arrangement.spacedBy(gap) else arrangement
-    Row(row, horizontalArrangement = rowArrangement, verticalAlignment = align) {
+    Row(row, horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = align) {
         children.forEachIndexed { i, child ->
             HzChild(child, weights[i]?.let { Modifier.weight(it) } ?: Modifier)
         }
@@ -549,12 +555,12 @@ private fun A2uiComponentScope.TextFieldView(p: HzProps, m: Modifier) {
             }
             "obscured" -> {
                 val source = remember { MutableInteractionSource() }
-                FieldWell(source, error != null, enabled, Modifier.fillMaxWidth().height(HzTheme.sizes.field)) {
+                FieldWell(source, error != null, enabled, Modifier.fillMaxWidth().height(HzTheme.sizes.field).a2uiInputBasis()) {
                     Box(Modifier.align(Alignment.CenterStart)) { TextInput(text, source, placeholder, enabled, mono, secure = true) }
                 }
             }
             else -> HzTextField(
-                text, Modifier.fillMaxWidth(),
+                text, Modifier.fillMaxWidth().a2uiInputBasis(p.string("leading") != null, p.flag("clearable") && text.text.isNotEmpty()),
                 size = size(p.string("size")),
                 placeholder = placeholder,
                 enabled = enabled,

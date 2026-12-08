@@ -395,11 +395,16 @@ struct DesktopTextField: View {
                 }
                 .hzFont(HzDesktopTextStyle(hz.type.md))
             }
+            .frame(idealWidth: A2UIFlexRow.inputBasis(), maxWidth: .infinity)
         default:
             HzTextField(placeholder, text: text, size: size, validation: validation,
                         leading: DesktopProps.icon(node.string(for: "leading")),
                         clearable: node.bool(for: "clearable") ?? false,
                         mono: mono || node.string(for: "variant") == "number")
+                .frame(idealWidth: A2UIFlexRow.inputBasis(
+                    leading: node.string(for: "leading") != nil,
+                    clear: node.bool(for: "clearable") == true && !text.wrappedValue.isEmpty),
+                       maxWidth: .infinity)
         }
     }
 }

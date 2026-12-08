@@ -157,6 +157,65 @@ final class HorizonA2UITests: XCTestCase {
         XCTAssertNil(bar.int(for: "value"))
     }
 
+    /// A Row without weights is the web's flex row (`A2UIFlexRow`): two full-width fields (OpenUI drops `weight`) each
+    /// take the web input's width, side by side on macOS; on the phone they don't fit side by side, so they stack.
+    /// Weighted fields still share the row.
+    func testWeightlessRowLaysOutLikeTheWebAndWeightedRowsShareTheWidth() async throws {
+        func surface(_ id: String, _ weight: String) -> String {
+            """
+              {"version": "1.0", "createSurface": {"surfaceId": "\(id)",
+                "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"}},
+              {"version": "1.0", "updateComponents": {"surfaceId": "\(id)", "components": [
+                {"id": "root", "component": "Row", "children": ["a", "b"]},
+                {"id": "a", "component": "TextField", "value": "John"\(weight)},
+                {"id": "b", "component": "TextField", "value": "Doe"\(weight)}
+              ]}}
+            """
+        }
+        let payload = try JSONDecoder().decode(JSONValue.self, from: Data(
+            "[\(surface("plain", "")),\(surface("weighted", #", "weight": 1"#))]".utf8))
+        let catalogs = HorizonA2UI.catalogs()
+        let processor = MessageProcessor(catalogs: catalogs)
+        try processor.processMessages(payload)
+        var surfaces: [String: SurfaceViewModel] = [:]
+        for _ in 0..<200 {
+            surfaces = processor.surfaceGroupModel.allSurfaces()
+            if surfaces.count == 2, surfaces.values.allSatisfy({ $0.rootNode != nil }) { break }
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        let plain = try XCTUnwrap(size(of: Surface(viewModel: try XCTUnwrap(surfaces["plain"]), catalogs: catalogs)))
+        let weighted = try XCTUnwrap(size(of: Surface(viewModel: try XCTUnwrap(surfaces["weighted"]), catalogs: catalogs)))
+        #if os(macOS)
+        let basis: CGFloat = 190 // the web's `<input>` well (A2UIFlexRow.inputBasis())
+        XCTAssertEqual(plain.width, 2 * basis + 12, accuracy: 1, "two fields at the web input's width, 12 apart")
+        XCTAssertEqual(weighted.width, Self.rowWidth, accuracy: 1, "weighted fields share the whole row")
+        XCTAssertEqual(plain.height, weighted.height, accuracy: 1, "side by side")
+        #else
+        XCTAssertGreaterThan(plain.height, 1.8 * weighted.height, "two 190 fields do not fit a phone row: they stack")
+        XCTAssertEqual(weighted.width, Self.rowWidth, accuracy: 1, "weighted fields share the whole row")
+        #endif
+    }
+
+    /// The width the row test proposes: the fixture frame's content width (the phone's 390 less its 16 margins).
+    #if os(iOS)
+    static let rowWidth: CGFloat = 358
+    #else
+    static let rowWidth: CGFloat = 712
+    #endif
+
+    /// The laid-out size of [surface] proposed `rowWidth` (1x, light theme, static rendering).
+    private func size(of surface: Surface) -> CGSize? {
+        #if os(iOS)
+        let content = surface.hzStaticRendering().hzTheme(HzTheme.light)
+        #else
+        let content = surface.hzStaticRendering().hzDesktopTheme(HzDesktopTheme.light)
+        #endif
+        let renderer = ImageRenderer(content: content)
+        renderer.proposedSize = ProposedViewSize(width: Self.rowWidth, height: nil)
+        guard let image = renderer.cgImage else { return nil }
+        return CGSize(width: image.width, height: image.height)
+    }
+
     func testRenderFixtures() async throws {
         let urls = try XCTUnwrap(Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: "Fixtures"))
         XCTAssertFalse(urls.isEmpty)

@@ -19,6 +19,15 @@
 - Compose A2UI: `HzProps` and `A2uiComponentScope` gain constructors for another renderer's props, behind the opt-in
   `@HzPropsSeam` (`HzPropsHost`, `HzPropsSource`). The views and the rest of the API are unchanged.
 
+### Fixed
+
+- A2UI and OpenUI `Row` without weighted children now lays out like the web's flex row. Each child takes its
+  content's width and none grows; if the row overflows, children shrink in proportion, none below its narrowest. A
+  single-line field counts as the web input's 190 wide. Before, Compose gave the first full-width child the whole
+  row (OpenUI drops `weight`, so contact-form's Last Name was one letter wide), and stacked full-width Stats on the
+  phone. SwiftUI split the row evenly. Phones still stack a row that doesn't fit, now when the children's content
+  widths don't fit. Rows with weights are unchanged.
+
 ## 0.4.3 — 2026-12-08
 
 ### Added
