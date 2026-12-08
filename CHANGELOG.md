@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.4 — unreleased
+
+### Added
+
+- Compose: `com.horizonloop:horizon-compose-openui`, HorizonUI as an [OpenUI](https://www.openui.com) library on
+  Android, desktop JVM and iOS: `HorizonOpenUiSurface(reply, isStreaming, onAction = ...)` draws OpenUI Lang with the
+  same views as `horizon-compose-a2ui` (Horizon Mobile on Android and iOS, Horizon Desktop on desktop). Its library is
+  horizon-ui's `openui/library.json` (`HorizonOpenUi.libraryJson`); actions reach the host as `<Component>.<prop>` plus
+  JSON arguments, two-way props are state fields, inputs check their validation `rules`, and queries and mutations
+  call your `OpenUIToolProvider`, as on the web. Keep an `OpenUiSession` yourself to hold a message's state across
+  configuration changes.
+- The OpenUI parser and runtime underneath are OpenUI's Kotlin runtime (`kotlin-lang` 1.3.0, MIT) ported to common
+  Kotlin, with two fixes reported upstream (thesysdev/openui #1880, #1881): a plain list of actions is data, and an
+  object with a `steps` list keeps its fields. So Tabs and Accordion items and Blueprint flows draw on Compose, which
+  OpenUI's Swift runtime 1.3.0 still can't. Every target passes OpenUI's 59 spec 1.0 cases (and their 12 interaction
+  cases) and HorizonUI's 36 OpenUI fixtures.
+- Compose A2UI: `HzProps` and `A2uiComponentScope` gain constructors for another renderer's props, behind the opt-in
+  `@HzPropsSeam` (`HzPropsHost`, `HzPropsSource`). The views and the rest of the API are unchanged.
+
 ## 0.4.3 — 2026-12-08
 
 ### Added

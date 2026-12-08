@@ -33,6 +33,8 @@ jobs:
       # The Kotlin A2UI conformance data is generated from the vendored YAML suites (PyYAML).
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-yaml
       - run: python3 horizon-native/tools/a2ui-suites.py --check
+      # The Kotlin OpenUI conformance data is generated from the synced copy of horizon-ui's openui/.
+      - run: python3 horizon-native/tools/openui-suites.py --check
 
   android:
     name: Android (library checks, gallery)
@@ -53,8 +55,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb
       # :horizon:check also runs the desktop unit tests (Compose Desktop): under Xvfb for AWT. :horizon-a2ui:check
       # runs the A2UI conformance suites and renders the A2UI fixtures (android/build/a2ui-shots, phone) and
-      # basic-catalog-all and the contact form (android/build/a2ui-shots-desktop).
-      - run: xvfb-run -a ./gradlew :horizon:check :horizon-a2ui:check :gallery:assembleDebug :gallery:testDebugUnitTest
+      # basic-catalog-all and the contact form (android/build/a2ui-shots-desktop). :horizon-openui:check runs the
+      # OpenUI conformance suite and renders the OpenUI fixtures (android/build/openui-shots, openui-shots-desktop).
+      - run: xvfb-run -a ./gradlew :horizon:check :horizon-a2ui:check :horizon-openui:check :gallery:assembleDebug :gallery:testDebugUnitTest
       - name: Upload phone screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -64,6 +67,8 @@ jobs:
             android/build/hz-shots
             android/build/a2ui-shots
             android/build/a2ui-shots-desktop
+            android/build/openui-shots
+            android/build/openui-shots-desktop
           if-no-files-found: ignore
       - name: Upload test reports
         if: failure()
@@ -168,14 +173,15 @@ jobs:
           echo "Simulator: $udid"
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
       # Both iOS targets compile; the shared phone tests and the reference shots (android/build/hz-shots-ios, for
-      # tools/compare.py) run on the simulator.
+      # tools/compare.py) run on the simulator, and the OpenUI conformance suite and fixture shots
+      # (android/build/openui-shots-ios).
       - name: iOS targets, iOS tests and reference shots
         working-directory: android
         env:
           UDID: ${{ steps.sim.outputs.udid }}
         run: |
           ./gradlew :horizon:compileKotlinIosArm64 :horizon:iosSimulatorArm64Test \
-            :gallery-mobile:iosSimulatorArm64Test -Phz.iosSimulator="$UDID"
+            :gallery-mobile:iosSimulatorArm64Test :horizon-openui:iosSimulatorArm64Test -Phz.iosSimulator="$UDID"
       - name: Publish com.horizonloop:horizon-compose to Maven Local (with the iOS klibs)
         working-directory: android
         run: ./gradlew :horizon:publishToMavenLocal

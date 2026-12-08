@@ -23,3 +23,8 @@ LLC, under the Apache License 2.0: the Basic Catalog and common_types schemas
 examples in android/horizon-a2ui/src/commonTest/a2ui-spec/ (see its ATTRIBUTION and LICENSE),
 and android/horizon-a2ui/src/commonMain/kotlin/com/horizonloop/a2ui/core/RegexSubset.kt is a
 port of its reference regex subset.
+
+android/horizon-openui ports OpenUI's Kotlin parser and runtime (thesysdev/openui, packages/kotlin-lang
+1.3.0), Copyright Thesys Inc., under the MIT License (android/horizon-openui/LICENSE-openui; what was
+ported and changed: android/horizon-openui/src/commonMain/kotlin/com/horizonloop/openui/lang/Provenance.kt).
+Its tests run OpenUI's spec 1.0 conformance cases (MIT; ios/Tests/HorizonOpenUITests/Fixtures/spec-1.0/LICENSE).

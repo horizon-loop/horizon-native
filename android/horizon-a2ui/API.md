@@ -148,6 +148,13 @@ views.
 its trigger's action); return true to consume it. `A2uiActionInterceptor` is `(scope, key) -> Boolean`;
 `LocalA2uiActionInterceptor` holds the nearest one.
 
+The same views draw OpenUI Lang (`com.horizonloop:horizon-compose-openui`) through a second source for `HzProps`,
+behind the opt-in `@HzPropsSeam`: `A2uiComponentScope(session, id, component, renderers, host)` is an instance of a
+tree an `HzPropsHost` draws (child props hold ids, as in A2UI; the host expands, peeks and draws them), and
+`HzProps(scope, resolved, raw, source, interceptor)` reads `resolved` and `raw` as above and hands writes and actions
+to an `HzPropsSource`. A view written against `HzProps` and its scope draws both; nothing else changes for it. The
+seam's shape may change in a patch release.
+
 Rules for views:
 
 - Kit composables and tokens only (AGENTS.md: targets ≥ 44pt on the phone, the depth budget, the padding rules).

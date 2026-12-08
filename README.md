@@ -35,11 +35,11 @@ One dependency per app, for its platform; an app gets only that platform's libra
 
 | App | Add | You get |
 |---|---|---|
-| Android (plain Android, no Kotlin Multiplatform needed) | `implementation("com.horizonloop:horizon-compose:0.4.3")` | Horizon Mobile, `com.horizonloop.mobile` (the AAR) |
-| Kotlin Multiplatform (Compose Multiplatform, Android and iOS) | `implementation("com.horizonloop:horizon-compose:0.4.3")` in `commonMain` | Horizon Mobile, `com.horizonloop.mobile`: the AAR on `android`, klibs on `iosArm64` and `iosSimulatorArm64` |
-| Desktop JVM (Compose Desktop: macOS, Windows, Linux) | `implementation("com.horizonloop:horizon-compose:0.4.3")` | Horizon Desktop, `com.horizonloop.desktop` (the JVM jar) |
-| iOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.3`, product `HorizonMobile` | Horizon Mobile |
-| macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.3`, product `HorizonDesktop` | Horizon Desktop |
+| Android (plain Android, no Kotlin Multiplatform needed) | `implementation("com.horizonloop:horizon-compose:0.4.4")` | Horizon Mobile, `com.horizonloop.mobile` (the AAR) |
+| Kotlin Multiplatform (Compose Multiplatform, Android and iOS) | `implementation("com.horizonloop:horizon-compose:0.4.4")` in `commonMain` | Horizon Mobile, `com.horizonloop.mobile`: the AAR on `android`, klibs on `iosArm64` and `iosSimulatorArm64` |
+| Desktop JVM (Compose Desktop: macOS, Windows, Linux) | `implementation("com.horizonloop:horizon-compose:0.4.4")` | Horizon Desktop, `com.horizonloop.desktop` (the JVM jar) |
+| iOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.4`, product `HorizonMobile` | Horizon Mobile |
+| macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.4`, product `HorizonDesktop` | Horizon Desktop |
 
 **Gradle.** The artifact is on Maven Central (`mavenCentral()`). Its Gradle module metadata picks the Android AAR for
 Android, the iOS klibs for iOS and the JVM jar for desktop, so every app uses the same line (a Kotlin Multiplatform app
@@ -57,7 +57,7 @@ asks. On iOS the components follow the SwiftUI package's behaviour: selection ha
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.3"),
+    .package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.4"),
 ],
 targets: [
     .target(name: "MyMacApp", dependencies: [.product(name: "HorizonDesktop", package: "horizon-native")]),
@@ -79,8 +79,8 @@ with these native libraries.
 
 | App | Add | Entry point |
 |---|---|---|
-| iOS / macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.3`, product `HorizonA2UI` | `HorizonA2UI.catalogs()` for `MessageProcessor` and `Surface` (HorizonMobile on iOS, HorizonDesktop on macOS) |
-| Compose: Android, desktop JVM, iOS (KMP) | `implementation("com.horizonloop:horizon-compose-a2ui:0.4.3")` in `dependencies` (Android, desktop) or in `kotlin { sourceSets { commonMain.dependencies { ... } } }` (KMP app with iOS) | `A2uiSession(onSend = ...)`, `session.process(json)`, `HorizonA2uiSurface(session, surfaceId)` (Horizon Mobile on Android and iOS, Horizon Desktop on desktop) |
+| iOS / macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.4`, product `HorizonA2UI` | `HorizonA2UI.catalogs()` for `MessageProcessor` and `Surface` (HorizonMobile on iOS, HorizonDesktop on macOS) |
+| Compose: Android, desktop JVM, iOS (KMP) | `implementation("com.horizonloop:horizon-compose-a2ui:0.4.4")` in `dependencies` (Android, desktop) or in `kotlin { sourceSets { commonMain.dependencies { ... } } }` (KMP app with iOS) | `A2uiSession(onSend = ...)`, `session.process(json)`, `HorizonA2uiSurface(session, surfaceId)` (Horizon Mobile on Android and iOS, Horizon Desktop on desktop) |
 
 On every Compose platform the code is the same: keep one `A2uiSession(onSend = { agent.send(it.text) })` next to the
 agent connection, pass each message the agent sends to `session.process(text)`, and inside your `HzTheme` draw
@@ -98,16 +98,24 @@ common Kotlin (a port of horizon-gpui's, run against the A2UI project's conforma
 the web library; `tools/a2ui-icons.py` writes the shared icon table; `tools/a2ui-suites.py` converts the vendored
 conformance suites for the Kotlin tests.
 
-## Generative UI (OpenUI Lang, SwiftUI)
+## Generative UI (OpenUI Lang)
 
 HorizonUI is also an [OpenUI](https://www.openui.com) library: the model writes OpenUI Lang (one prompt,
 `horizonOpenUILibrary.prompt()` from `@horizonloop/a2ui/openui` or the library spec `openui/library.json` in
-horizon-ui) and `HorizonOpenUI` draws it with the same SwiftUI views as `HorizonA2UI`. It needs Xcode 27 (Swift 6.4,
-OpenUI's Swift runtime `https://github.com/thesysdev/openui` 1.3.0), so it sits behind the package trait `OpenUI`;
-without the trait the package resolves and builds as before on Xcode 16.3+.
+horizon-ui) and the native libraries draw it with the same views as their A2UI renderers. Actions reach the host as
+`<Component>.<prop>` plus JSON arguments, as on the web.
+
+| App | Add | Entry point |
+|---|---|---|
+| iOS / macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.4.4`, trait `OpenUI`, product `HorizonOpenUI` | `OpenUIView(reply).openUILibrary(HorizonOpenUI.library)` (HorizonMobile on iOS, HorizonDesktop on macOS) |
+| Compose: Android, desktop JVM, iOS (KMP) | `implementation("com.horizonloop:horizon-compose-openui:0.4.4")` in `dependencies` (Android, desktop) or in `commonMain` (KMP app with iOS) | `HorizonOpenUiSurface(reply, isStreaming, onAction = ...)` (Horizon Mobile on Android and iOS, Horizon Desktop on desktop) |
+
+**SwiftUI.** `HorizonOpenUI` runs on OpenUI's Swift runtime (`https://github.com/thesysdev/openui` 1.3.0), which needs
+Xcode 27 (Swift 6.4), so it sits behind the package trait `OpenUI`; without the trait the package resolves and builds
+as before on Xcode 16.3+.
 
 ```swift
-.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.3", traits: ["OpenUI"]),
+.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.4", traits: ["OpenUI"]),
 // target: .product(name: "HorizonOpenUI", package: "horizon-native")
 
 OpenUIView(reply, isStreaming: streaming)
@@ -115,14 +123,39 @@ OpenUIView(reply, isStreaming: streaming)
     .onOpenUIAction { event in agent.send(event) }
 ```
 
-Actions reach the host as `<Component>.<prop>` plus JSON arguments, as on the web. OpenUI's macros ask for trust once
-in Xcode; command-line `xcodebuild` needs `-skipMacroValidation` (and `-skipPackagePluginValidation` for A2UI).
-`xcodebuild` has no trait switch: `ios/OpenUI.xcworkspace` enables it for the `HorizonOpenUI` scheme.
-`HorizonOpenUI.substitutes` lists the components drawn by a stand-in view. `tools/openui-swift.py` writes the
-components from `library.json`; `tools/sync-openui.py` copies the spec, fixtures and OpenUI's spec cases for the tests.
+OpenUI's macros ask for trust once in Xcode; command-line `xcodebuild` needs `-skipMacroValidation` (and
+`-skipPackagePluginValidation` for A2UI). `xcodebuild` has no trait switch: `ios/OpenUI.xcworkspace` enables it for the
+`HorizonOpenUI` scheme. `HorizonOpenUI.substitutes` lists the components drawn by a stand-in view. `tools/openui-swift.py`
+writes the components from `library.json`; `tools/sync-openui.py` copies the spec, fixtures and OpenUI's spec cases for
+the tests. Known limits of OpenUI's Swift runtime 1.3.0: Tabs and Accordion draw no items, and Blueprint flows are
+dropped. `HorizonA2UI` and the Compose renderer draw all three.
 
-Known limits of OpenUI's Swift runtime 1.3.0: Tabs and Accordion draw no items, and Blueprint flows are dropped.
-`HorizonA2UI` draws all three; use it for those surfaces until OpenUI fixes the runtime.
+**Compose.** `com.horizonloop:horizon-compose-openui` (module `android/horizon-openui`) carries OpenUI's Kotlin parser
+and runtime ported to common Kotlin (upstream's `openui-lang` 1.3.0 is JVM-only; the port, its two fixes and what
+changed are listed in `lang/Provenance.kt`), so one coordinate serves Android, desktop JVM and iOS. It brings
+`horizon-compose-a2ui`, whose views it draws.
+
+```kotlin
+HzTheme {
+    HorizonOpenUiSurface(
+        reply.text, isStreaming = reply.isStreaming,
+        onAction = { event -> agent.send(event.humanFriendlyMessage) },   // OpenUIActionEvent
+        tools = OpenUIToolProvider { tool, args -> api.call(tool, args) },   // what Query / Mutation call
+    )
+}
+```
+
+- `HorizonOpenUiSurface(response, isStreaming, ...)` keeps the message's `OpenUiSession` (its state, forms, queries and
+  running plans) while it stays composed; a new `response` that extends the last one is appended. To keep a message
+  across configuration changes, hold an `OpenUiSession` yourself (an Android ViewModel), feed it with
+  `session.update(text, isStreaming)` and draw it with `HorizonOpenUiSurface(session)`.
+- `onStateUpdate` and `initialState` save and restore a message's state (`OpenUIStateSnapshot.toJson()`); `onError`
+  gets the parser's, evaluation, query and mutation errors once the stream has ended.
+- `HorizonOpenUi.libraryJson` is `library.json` (the system prompt's source); `HorizonOpenUi.substitutes` lists the
+  components drawn by a stand-in view, as `HorizonA2ui.substitutes` does.
+
+Every target runs the shared suite in `commonTest`: OpenUI's 59 spec 1.0 cases (and their 12 interaction cases through
+the session) and HorizonUI's 36 fixtures, from Kotlin data `tools/openui-suites.py` writes from the synced copy.
 
 ## Layout
 
@@ -130,9 +163,10 @@ Known limits of OpenUI's Swift runtime 1.3.0: Tabs and Accordion draw no items, 
 tokens/generate.py                  writes the phone and desktop token files (Kotlin + Swift); --check fails if stale
 tokens/horizon-mobile.tokens.json   phone tokens: colours (OKLCH), depth recipes, type, space, size, radius, motion
 android/                            Gradle: :horizon (Compose Multiplatform: commonMain, mobileMain for Android + iOS,
-                                    desktopMain; published as com.horizonloop:horizon-compose), :gallery-mobile (the
-                                    phone gallery screens, Android + iOS), :gallery (Android app), :gallery-desktop
-                                    (Compose Desktop app)
+                                    desktopMain; published as com.horizonloop:horizon-compose), :horizon-a2ui (A2UI;
+                                    horizon-compose-a2ui), :horizon-openui (OpenUI Lang; horizon-compose-openui),
+                                    :gallery-mobile (the phone gallery screens, Android + iOS), :gallery (Android app),
+                                    :gallery-desktop (Compose Desktop app)
 Package.swift                       the Swift package (sources in ios/): HorizonMobile (iOS), HorizonDesktop (macOS),
                                     shared HorizonCore
 ios/                                the package's sources and tests + Gallery apps (XcodeGen: ios/Gallery,
@@ -154,6 +188,7 @@ tools/compare.py                    native screenshots vs the references (phone,
 | iOS (SwiftUI) | Xcode with an iOS 17+ simulator; XcodeGen for the Gallery app | `xcodebuild test -scheme HorizonMobile -destination 'platform=iOS Simulator,id=<udid>'` (repository root) |
 | iOS (Compose) | Xcode with an iOS simulator, JDK 21, Android SDK | `cd android && ./gradlew :horizon:iosSimulatorArm64Test :gallery-mobile:iosSimulatorArm64Test -Phz.iosSimulator=<udid>` (shots in `android/build/hz-shots-ios`: `python3 tools/compare.py android/build/hz-shots-ios`) |
 | macOS | Xcode, macOS 14+; XcodeGen for the Gallery app | `xcodebuild test -scheme HorizonDesktop -destination 'platform=macOS'` (repository root; `swift build` and `swift test` work too) |
+| OpenUI (Compose) | JDK 21, Android SDK; an iOS simulator | `cd android && ./gradlew :horizon-openui:allTests -Phz.iosSimulator=<udid>` (fixture shots in `android/build/openui-shots`, `-desktop`, `-ios`) |
 | Publishing | JDK 21, Android SDK; macOS for the iOS klibs | `cd android && ./gradlew :horizon:publishToMavenLocal` (`com.horizonloop:horizon-compose` in `~/.m2`) |
 
 Tokens: edit the token source, then run `python3 tokens/generate.py` (`tokens/README.md`). Never edit the generated

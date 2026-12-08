@@ -1,12 +1,12 @@
 # Releasing
 
-One version for both libraries: `VERSION_NAME` in `android/gradle.properties`. A release is the tag `vX.Y.Z` with
+One version for every library: `VERSION_NAME` in `android/gradle.properties`. A release is the tag `vX.Y.Z` with
 `X.Y.Z` equal to it. Pushing the tag runs `.github/workflows/release.yml`:
 
 | Job | What it does |
 |---|---|
 | `version` | fails unless the tag is `v` + `VERSION_NAME` |
-| `maven-central` | on macOS (Kotlin/Native builds the iOS klibs only there): `./gradlew :horizon:publishAndReleaseToMavenCentral :horizon-a2ui:publishAndReleaseToMavenCentral` signs and uploads `com.horizonloop:horizon-compose` (root module + `horizon-compose-android` AAR + `horizon-compose-iosarm64` and `horizon-compose-iossimulatorarm64` klibs with their Compose resources + `horizon-compose-desktop` jar, each with sources and javadoc jars) and `com.horizonloop:horizon-compose-a2ui` (the same layout: root module + `-android` AAR + `-iosarm64` / `-iossimulatorarm64` klibs + `-desktop` jar, with sources and javadoc jars) to the Central Portal and releases them |
+| `maven-central` | on macOS (Kotlin/Native builds the iOS klibs only there): `./gradlew :horizon:publishAndReleaseToMavenCentral :horizon-a2ui:publishAndReleaseToMavenCentral :horizon-openui:publishAndReleaseToMavenCentral` signs and uploads `com.horizonloop:horizon-compose` (root module + `horizon-compose-android` AAR + `horizon-compose-iosarm64` and `horizon-compose-iossimulatorarm64` klibs with their Compose resources + `horizon-compose-desktop` jar, each with sources and javadoc jars), `com.horizonloop:horizon-compose-a2ui` and `com.horizonloop:horizon-compose-openui` (the same layout: root module + `-android` AAR + `-iosarm64` / `-iossimulatorarm64` klibs + `-desktop` jar, with sources and javadoc jars) to the Central Portal and releases them |
 | `swiftpm` | a throwaway package depends on `https://github.com/horizon-loop/horizon-native` at exactly `X.Y.Z` and builds `HorizonDesktop` (macOS) and `HorizonMobile` (iOS Simulator) |
 
 SwiftPM needs nothing else: the tag is the release (SwiftPM accepts the `v` prefix).
@@ -76,7 +76,7 @@ The repository must stay public: SwiftPM clones it by URL.
 
 1. On `main`, with CI green: set `VERSION_NAME=X.Y.Z` in `android/gradle.properties`, the version in the README's
    Install section (the samples read `VERSION_NAME` themselves). Commit.
-2. Optional dry run, on a Mac: `cd android && ./gradlew :horizon:publishToMavenLocal :horizon-a2ui:publishToMavenLocal`, then look at
+2. Optional dry run, on a Mac: `cd android && ./gradlew :horizon:publishToMavenLocal :horizon-a2ui:publishToMavenLocal :horizon-openui:publishToMavenLocal`, then look at
    `~/.m2/repository/com/horizonloop/horizon-compose/X.Y.Z/` (POM, `.module`); the samples build against it
    (`cd samples/android-only && ./gradlew assembleDebug`, `cd samples/desktop-jvm && ./gradlew build`,
    `cd samples/kmp && ./gradlew :androidApp:assembleDebug`, and the iOS app in `samples/kmp/iosApp`: `xcodegen`, then
@@ -93,7 +93,7 @@ The repository must stay public: SwiftPM clones it by URL.
    minutes (search indexes later).
 5. Optionally create a GitHub release from the tag with the notes.
 
-Both libraries share the version, so a release bumps both even if only one changed.
+The libraries share the version, so a release bumps all of them even if only one changed.
 
 ## When something fails
 
@@ -104,4 +104,4 @@ Both libraries share the version, so a release bumps both even if only one chang
 - **Published already:** Maven Central versions are immutable. Fix forward with the next patch version; never move a
   tag that was published or that SwiftPM users may have resolved.
 - **Manual publish** (no CI): export the four `ORG_GRADLE_PROJECT_*` variables above in a shell, then
-  `cd android && ./gradlew :horizon:publishToMavenCentral :horizon-a2ui:publishToMavenCentral` uploads without releasing; release it from the portal.
+  `cd android && ./gradlew :horizon:publishToMavenCentral :horizon-a2ui:publishToMavenCentral :horizon-openui:publishToMavenCentral` uploads without releasing; release it from the portal.

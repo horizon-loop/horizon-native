@@ -1,7 +1,7 @@
 name: Release
 
 # Push a tag vX.Y.Z (X.Y.Z = VERSION_NAME in android/gradle.properties) on a commit of main: publishes
-# com.horizonloop:horizon-compose and com.horizonloop:horizon-compose-a2ui to Maven Central (one deployment) and
+# com.horizonloop:horizon-compose, horizon-compose-a2ui and horizon-compose-openui to Maven Central (one deployment) and
 # checks that SwiftPM resolves the same tag. docs/RELEASING.md
 # has the one-time setup.
 #
@@ -87,7 +87,7 @@ jobs:
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./gradlew --no-build-cache --no-configuration-cache :horizon:publishAndReleaseToMavenCentral :horizon-a2ui:publishAndReleaseToMavenCentral
+        run: ./gradlew --no-build-cache --no-configuration-cache :horizon:publishAndReleaseToMavenCentral :horizon-a2ui:publishAndReleaseToMavenCentral :horizon-openui:publishAndReleaseToMavenCentral
 
   swiftpm:
     name: SwiftPM resolves the tag

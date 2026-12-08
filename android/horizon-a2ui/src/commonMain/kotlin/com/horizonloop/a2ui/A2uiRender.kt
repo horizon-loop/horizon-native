@@ -1,3 +1,5 @@
+@file:OptIn(HzPropsSeam::class)
+
 package com.horizonloop.a2ui
 
 import androidx.compose.runtime.Composable
@@ -71,6 +73,49 @@ public class A2uiChild(public val id: String, public val scope: Scope) {
     override fun toString(): String = key
 }
 
+/**
+ * The props seam's second source: what lets a renderer other than A2UI's (the OpenUI Lang renderer,
+ * `com.horizonloop:horizon-compose-openui`) feed these views through [HzProps] and [A2uiComponentScope]. Opt in to use
+ * it; its shape may change in a patch release, the views' API does not.
+ */
+@RequiresOptIn(message = "The props seam for renderers other than A2UI; its shape may change in a patch release.")
+@Retention(AnnotationRetention.BINARY)
+@Target(AnnotationTarget.CLASS, AnnotationTarget.CONSTRUCTOR, AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY)
+public annotation class HzPropsSeam
+
+/**
+ * Draws the component instances of a tree that does not come from an [A2uiSession]: a child prop holds child ids, as
+ * in A2UI, and the host knows what each id stands for.
+ */
+@HzPropsSeam
+public interface HzPropsHost {
+    /** The instances a child prop's value stands for: one id, or a list of ids. */
+    public fun expand(scope: A2uiComponentScope, list: JsonElement): List<A2uiChild>
+
+    /** [child]'s props without drawing it, or null while it has not arrived. */
+    public fun peek(scope: A2uiComponentScope, child: A2uiChild): HzProps?
+
+    /** Every child instance [props] reference (slots, child lists, children in list items). */
+    public fun references(props: HzProps): List<A2uiChild>
+
+    /** Draws [child] of [parent] with the view registered for its component. */
+    @Composable
+    public fun Draw(parent: A2uiComponentScope, child: A2uiChild, modifier: Modifier)
+}
+
+/** The writes and actions of one instance a [HzPropsHost] draws (what an A2UI instance sends to its session). */
+@HzPropsSeam
+public interface HzPropsSource {
+    /** What [key] is bound to (a state variable), or null for a literal. */
+    public fun binding(key: String): String?
+
+    /** The user's [value] for [key] (two-way props). */
+    public fun write(key: String, value: JsonElement)
+
+    /** Runs the action [key] as a user gesture; [item] is the data a view attaches (`nodeId`, `rowId`, ...). */
+    public fun perform(key: String, item: Map<String, Any?>)
+}
+
 /** The component instance a view draws. */
 @Stable
 public class A2uiComponentScope internal constructor(
@@ -85,7 +130,22 @@ public class A2uiComponentScope internal constructor(
     internal val renderers: A2uiRenderers,
     /** The ids from the root down to this instance (cycle and depth guard). */
     internal val ancestors: List<String>,
+    /** What draws this instance's children when they do not come from [session]. */
+    internal val host: HzPropsHost? = null,
 ) {
+    /**
+     * Instance [id] of [component] in a tree [host] draws (the OpenUI renderer's). [session] is not drawn from: views
+     * read it only for its `openUrl`.
+     */
+    @HzPropsSeam
+    public constructor(
+        session: A2uiSession,
+        id: String,
+        component: String,
+        renderers: A2uiRenderers,
+        host: HzPropsHost,
+    ) : this(session, "", id, component, Scope.Root, renderers, emptyList(), host)
+
     /** The instance key (see [A2uiChild.key]). */
     public val key: String = instanceKey(id, context)
 
@@ -94,6 +154,7 @@ public class A2uiComponentScope internal constructor(
     /** The instances a `ChildList` (ids or a template) or a single component id stands for in this context. */
     public fun expand(list: JsonElement?): List<A2uiChild> {
         if (list == null || list.isNull) return emptyList()
+        host?.let { return it.expand(this, list) }
         val surface = surface ?: return emptyList()
         return session.processor.children(surface, list, context).map { (id, scope) -> A2uiChild(id, scope) }
     }
@@ -106,6 +167,7 @@ public class A2uiComponentScope internal constructor(
      * while it has not arrived. Not followed: call it from a view, which recomposes on every session change.
      */
     public fun peek(child: A2uiChild): HzProps? {
+        host?.let { return it.peek(this, child) }
         val surface = surface ?: return null
         val raw = surface.component(child.id) ?: return null
         val resolved = session.processor.resolve(surface, child.id, child.scope) ?: return null
@@ -166,7 +228,22 @@ public class HzProps internal constructor(
     public val raw: JsonObject,
     private val local: MutableMap<String, JsonElement>?,
     private val interceptor: A2uiActionInterceptor?,
+    private val source: HzPropsSource? = null,
 ) {
+    /**
+     * Props from another renderer (the OpenUI renderer): [resolved] holds the current values and failing checks, [raw]
+     * the same props as the views read slots and actions from (child ids, an object for each action), and [source]
+     * takes the writes and actions. [interceptor] is the one around the instance ([LocalA2uiActionInterceptor]).
+     */
+    @HzPropsSeam
+    public constructor(
+        scope: A2uiComponentScope,
+        resolved: Resolved,
+        raw: JsonObject,
+        source: HzPropsSource,
+        interceptor: A2uiActionInterceptor?,
+    ) : this(scope, resolved, raw, null, interceptor, source)
+
     /** The component name. */
     public val component: String get() = scope.component
 
@@ -175,7 +252,7 @@ public class HzProps internal constructor(
         (raw[key]?.isNull == false) || (local?.containsKey(key) == true)
 
     /** The data path [key] is bound to (`{"@path": ...}`), or null for a literal. */
-    public fun binding(key: String): String? = raw[key].asObject?.get("@path").asString
+    public fun binding(key: String): String? = source?.binding(key) ?: raw[key].asObject?.get("@path").asString
 
     /** [key]'s value as JSON (null when absent or null). */
     public fun json(key: String): JsonElement? {
@@ -218,6 +295,7 @@ public class HzProps internal constructor(
      */
     public fun write(key: String, value: Any?) {
         val json = jsonOf(value)
+        if (source != null) return source.write(key, json)
         val path = binding(key)
         if (path != null) scope.session.write(scope.surfaceId, path, scope.context, json)
         else local?.set(key, json)
@@ -244,6 +322,7 @@ public class HzProps internal constructor(
     public fun perform(key: String, item: Map<String, Any?> = emptyMap()) {
         if (!hasAction(key)) return
         if (interceptor?.invoke(scope, key) == true) return
+        if (source != null) return source.perform(key, item)
         val metadata = if (item.isEmpty()) null
         else jsonObjectOf("extensions" to jsonObjectOf("horizonui" to jsonOf(item)))
         scope.session.dispatch(scope.surfaceId, scope.id, key, scope.context, metadata)
@@ -263,6 +342,7 @@ public class HzProps internal constructor(
 
     /** Every component the raw props reference (slots, child lists, nested `child` ids), expanded. */
     internal fun referencedChildren(): List<A2uiChild> {
+        scope.host?.let { return it.references(this) }
         val surface = scope.surface ?: return emptyList()
         val def = scope.session.processor.componentDef(surface, raw) ?: return emptyList()
         return com.horizonloop.a2ui.core.referenceValues(def, raw).flatMap { scope.expand(it) }
@@ -306,6 +386,10 @@ public fun A2uiComponentScope.HzChild(child: A2uiChild, modifier: Modifier = Mod
 
 @Composable
 private fun A2uiInstance(parent: A2uiComponentScope, child: A2uiChild, modifier: Modifier, renderers: A2uiRenderers) {
+    parent.host?.let { host ->
+        host.Draw(parent, child, modifier)
+        return
+    }
     val session = parent.session
     session.revision
     val surface = session.surface(parent.surfaceId) ?: return
