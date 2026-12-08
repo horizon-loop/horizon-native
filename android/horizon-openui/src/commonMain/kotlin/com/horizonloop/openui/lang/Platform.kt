@@ -13,8 +13,56 @@ internal expect fun isFatalError(e: Throwable): Boolean
 /** `System.identityHashCode`. */
 internal expect fun identityHash(value: Any?): Int
 
-/** `java.util.IdentityHashMap`: keys compared with `===`. The JVM targets use the JDK's class. */
-internal expect class IdentityHashMap<K, V>() : MutableMap<K, V>
+/** A key compared by identity. */
+private class Identity<K>(val key: K) {
+    override fun equals(other: Any?): Boolean = other is Identity<*> && other.key === key
+
+    override fun hashCode(): Int = identityHash(key)
+}
+
+/** `java.util.IdentityHashMap`: keys compared with `===`, hashed by [identityHash]. */
+internal class IdentityHashMap<K, V> : AbstractMutableMap<K, V>() {
+    private val map = LinkedHashMap<Identity<K>, V>()
+
+    override val size: Int get() = map.size
+
+    override fun get(key: K): V? = map[Identity(key)]
+
+    override fun containsKey(key: K): Boolean = map.containsKey(Identity(key))
+
+    override fun put(key: K, value: V): V? = map.put(Identity(key), value)
+
+    override fun remove(key: K): V? = map.remove(Identity(key))
+
+    override fun clear() = map.clear()
+
+    override val entries: MutableSet<MutableMap.MutableEntry<K, V>>
+        get() = object : AbstractMutableSet<MutableMap.MutableEntry<K, V>>() {
+            override val size: Int get() = map.size
+
+            override fun add(element: MutableMap.MutableEntry<K, V>): Boolean =
+                throw UnsupportedOperationException("add an entry with put")
+
+            override fun iterator(): MutableIterator<MutableMap.MutableEntry<K, V>> {
+                val inner = map.entries.iterator()
+                return object : MutableIterator<MutableMap.MutableEntry<K, V>> {
+                    override fun hasNext(): Boolean = inner.hasNext()
+
+                    override fun next(): MutableMap.MutableEntry<K, V> {
+                        val entry = inner.next()
+                        return object : MutableMap.MutableEntry<K, V> {
+                            override val key: K get() = entry.key.key
+                            override val value: V get() = entry.value
+                            override fun setValue(newValue: V): V = entry.setValue(newValue)
+                        }
+                    }
+
+                    override fun remove() = inner.remove()
+                }
+            }
+        }
+}
+
 
 /** `Collections.newSetFromMap(IdentityHashMap())`, as far as the merge uses it. */
 internal class IdentityHashSet<T> {

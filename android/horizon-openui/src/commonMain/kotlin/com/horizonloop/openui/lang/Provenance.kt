@@ -23,7 +23,7 @@
 //   actions/011-action-list-is-data).
 //
 // Upstream is JVM-only; what changed so it builds for iosArm64 and iosSimulatorArm64 (Platform.kt and its actuals):
-// - `java.util.IdentityHashMap` -> `IdentityHashMap` (the JDK's on Android and desktop, an identity-keyed map on iOS);
+// - `java.util.IdentityHashMap` -> `IdentityHashMap` (a common map of identity-compared keys);
 //   `Collections.newSetFromMap(IdentityHashMap())` -> `IdentityHashSet`; `System.identityHashCode` -> `identityHash`.
 // - `java.text.Collator` / `java.util.Locale` (`localeCompare`) -> `LocaleCompare`: the JDK's collator in the default
 //   locale on Android and desktop (as upstream), Foundation's `localizedCompare:` on iOS.

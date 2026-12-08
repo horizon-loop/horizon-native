@@ -11,8 +11,6 @@ internal actual fun isFatalError(e: Throwable): Boolean = e is VirtualMachineErr
 
 internal actual fun identityHash(value: Any?): Int = System.identityHashCode(value)
 
-internal actual typealias IdentityHashMap<K, V> = java.util.IdentityHashMap<K, V>
-
 internal actual class LocaleCompare actual constructor() {
     private val collator: Collator = Collator.getInstance(Locale.getDefault()).also {
         it.strength = Collator.TERTIARY
