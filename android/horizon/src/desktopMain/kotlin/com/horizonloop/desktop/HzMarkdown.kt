@@ -265,8 +265,8 @@ private fun inline(text: String, linkColor: Color): Inline {
                     val url = l.groupValues[2]
                     if (hzIsSafeUrl(url)) {
                         val styles = TextLinkStyles(
-                            SpanStyle(color = linkColor),
-                            hoveredStyle = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
+                            SpanStyle(brush = hzTextBrush(linkColor)),
+                            hoveredStyle = SpanStyle(brush = hzTextBrush(linkColor), textDecoration = TextDecoration.Underline),
                         )
                         withLink(LinkAnnotation.Url(url, styles)) { append(label) }
                     } else {
@@ -610,7 +610,7 @@ fun HzCodeBlock(
                         val text = buildAnnotatedString {
                             if (line.tokens.isEmpty()) append(" ")
                             for (t in line.tokens) {
-                                withStyle(SpanStyle(color = t.kind?.color(c) ?: c.fg, fontStyle = if (t.kind == HzSyntax.Comment) FontStyle.Italic else null)) {
+                                withStyle(SpanStyle(brush = hzTextBrush(t.kind?.color(c) ?: c.fg), fontStyle = if (t.kind == HzSyntax.Comment) FontStyle.Italic else null)) {
                                     append(t.text)
                                 }
                             }

@@ -425,7 +425,7 @@ private fun DiffLineText(line: HzCodeLine, modifier: Modifier, wrap: Boolean) {
         buildAnnotatedString {
             if (line.tokens.isEmpty()) append(" ")
             for (t in line.tokens) {
-                withStyle(SpanStyle(color = t.kind?.color(c) ?: c.fg, fontStyle = if (t.kind == HzSyntax.Comment) FontStyle.Italic else null)) {
+                withStyle(SpanStyle(brush = hzTextBrush(t.kind?.color(c) ?: c.fg), fontStyle = if (t.kind == HzSyntax.Comment) FontStyle.Italic else null)) {
                     append(t.text)
                 }
             }

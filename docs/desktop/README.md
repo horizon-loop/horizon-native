@@ -75,6 +75,7 @@ linux/run.sh --compare   # scores them against reference/; sheets in android/gal
 ```
 
 Text is pinned to the same rasterisation on every OS (`hzTextStyle`: grayscale anti-aliasing, no hinting, subpixel
-positioning) and the fonts come from the library jar, so Linux (FreeType) and macOS shots differ only on glyph edges
+positioning, glyph edges blended linearly as Chrome blends them through `hzTextBrush`) and the fonts come from the
+library jar, so Linux (FreeType) and macOS shots differ only on glyph edges
 (≤ 0.22% of pixels) and score within 0.1 point of each other. The targets are the same; `toggle-button` is accepted
 at up to 3.5% on Linux as on macOS (3.3–3.9%).

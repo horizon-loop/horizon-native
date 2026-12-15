@@ -281,11 +281,11 @@ private fun HzCodeText(
     val guides = lead / INDENT
     val text: AnnotatedString = buildAnnotatedString {
         for (t in line.tokens) {
-            withStyle(SpanStyle(color = t.kind?.color(c) ?: c.fg, fontStyle = if (t.kind == HzSyntax.Comment) FontStyle.Italic else null)) {
+            withStyle(SpanStyle(brush = hzTextBrush(t.kind?.color(c) ?: c.fg), fontStyle = if (t.kind == HzSyntax.Comment) FontStyle.Italic else null)) {
                 append(t.text)
             }
         }
-        if (line.ghost != null) withStyle(SpanStyle(color = c.fgSubtle, fontStyle = FontStyle.Italic)) { append(line.ghost) }
+        if (line.ghost != null) withStyle(SpanStyle(brush = hzTextBrush(c.fgSubtle), fontStyle = FontStyle.Italic)) { append(line.ghost) }
     }
     val codeEnd = line.text.length
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }

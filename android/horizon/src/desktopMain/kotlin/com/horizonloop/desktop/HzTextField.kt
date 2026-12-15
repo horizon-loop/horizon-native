@@ -355,6 +355,6 @@ private fun requiredLabel(label: String, required: Boolean, danger: Color): Anno
     append(label)
     if (required) {
         append("\u2009") // web: ml-0.5 (2px), a thin space at 12px
-        withStyle(SpanStyle(color = danger)) { append("*") }
+        withStyle(SpanStyle(brush = hzTextBrush(danger))) { append("*") }
     }
 }

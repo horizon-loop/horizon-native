@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.5 — unreleased
+
+### Fixed
+
+- Compose desktop: text is as heavy as the web's. Light text on dark backgrounds came out heavier than Chrome draws
+  it (at 1x, white on black +29% ink at 13 px, +40% at 11 px; at 2x +17%) and dark text on light lighter (at 1x black
+  on white −19%), so dark themes looked bold and weights ran together. Skiko's Skia puts grayscale glyph edges through
+  a contrast and gamma table picked by the text colour's luminance; Chrome on macOS doesn't. `hzTextStyle`, and with
+  it `HzText` and every desktop component, now carries its colour as `hzTextBrush(color)`, which gets edges blended
+  as Chrome blends them: within 1.2% of Chrome's ink for every text luminance, in Inter and JetBrains Mono at
+  11–26 px, at 1x and 2x, with no pixel more than 2/255 off on the probe grid. The desktop reference shots score
+  closer to the web (mean 1.03% → 0.72% of pixels off on macOS, 1.07% → 0.79% on Linux; text fields 0.3–0.5% →
+  0.03%).
+
+### Added
+
+- Compose desktop: `hzTextBrush(color)`, text in a colour drawn like the web's, for your own coloured spans
+  (`SpanStyle(brush = hzTextBrush(c))`) and styles. A style from `hzTextStyle(color = …)` now holds its colour in its
+  brush: `style.color` reads `Unspecified`, and `copy(color = …)` gets the old, heavier rendering
+  (`copy(brush = hzTextBrush(…))` keeps the fix).
+
 ## 0.4.4 — 2026-12-08
 
 ### Added

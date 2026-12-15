@@ -297,7 +297,7 @@ private fun HzCodeBlockBare(code: String) {
             BasicText(
                 androidx.compose.ui.text.buildAnnotatedString {
                     for (t in l.tokens) {
-                        pushStyle(androidx.compose.ui.text.SpanStyle(color = t.kind?.color(c) ?: c.fg))
+                        pushStyle(androidx.compose.ui.text.SpanStyle(brush = hzTextBrush(t.kind?.color(c) ?: c.fg)))
                         append(t.text)
                         pop()
                     }

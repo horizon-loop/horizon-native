@@ -18,7 +18,11 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.FontHinting
 import androidx.compose.ui.text.FontRasterizationSettings
@@ -53,7 +57,9 @@ object HzType {
  * trimmed. No font features: the root asks for `cv11` and `ss01`, but the web's bundled Inter Variable subset does not
  * carry them, so the web renders Inter's default glyphs. The line's spare height is split so the baseline lands on a
  * whole pixel near Chromium's (see [hzWebBaseline]); draw the text with [hzWebBaseline] to finish the move ([HzText]
- * does). Change the size or line height through [step], not by copying the style.
+ * does). Change the size or line height through [step], not by copying the style. A [color] is carried as
+ * [hzTextBrush] so the glyphs come out as heavy as Chrome's; `style.color` reads `Unspecified` then, and
+ * `copy(color = …)` drops the correction (`copy(brush = hzTextBrush(…))` keeps it).
  */
 @Stable
 fun hzTextStyle(
@@ -64,7 +70,7 @@ fun hzTextStyle(
     tracking: TextUnit = TextUnit.Unspecified,
     align: TextAlign = TextAlign.Unspecified,
 ): TextStyle = TextStyle(
-    color = color,
+    brush = if (color.isSpecified) hzTextBrush(color) else null,
     fontSize = step.size,
     lineHeight = step.lineHeight,
     fontWeight = weight,
@@ -79,8 +85,39 @@ fun hzTextStyle(
 )
 
 /**
+ * Text in [color], with glyph edges blended as Chrome blends them. Use it for a coloured span
+ * (`SpanStyle(brush = hzTextBrush(c))`) or to recolour a [hzTextStyle]; a plain `color` works, but its light text
+ * comes out heavier than the web's and dark text lighter.
+ *
+ * Skiko's Skia is built with `SK_GAMMA_APPLY_TO_A8` (Skia's default contrast 0.5, sRGB gamma), so grayscale glyph
+ * masks pass through a contrast and gamma table picked by the luminance of the text colour (one of 8 levels): white on
+ * black gains 29% ink at 13 px, black on white loses 19%. Chrome builds Skia without it on macOS, so its unhinted
+ * grayscale masks (`-webkit-font-smoothing: antialiased`) blend as rasterised. Skia takes the luminance of a gradient
+ * as the mean of its stops, and the table for grey 112 is within 1.2% of no table at all. This brush paints [color]
+ * from its origin to 400 000 px right (and all of the left, clamped), and its stops average to grey 112 in each
+ * channel, so Skia picks that table for any colour. Against Chrome Beta 160 on macOS (Inter and JetBrains Mono,
+ * 11–26 px, every text luminance, 1x and 2x) the ink is 0.988–0.998 of Chrome's and no pixel channel is off by more
+ * than 2/255; with a plain colour it was 0.76–1.40 at 1x and 0.87–1.20 at 2x.
+ */
+@Stable
+fun hzTextBrush(color: Color): Brush {
+    val c = color.convert(ColorSpaces.Srgb)
+    // The 3 hidden stops make the 5 stops' mean (and the band-weighted mean: 0.4 of the line is color) HzInkGrey.
+    fun hidden(v: Float) = (5f * HzInkGrey - 2f * v) / 3f
+    val k = Color(hidden(c.red), hidden(c.green), hidden(c.blue), c.alpha)
+    return Brush.linearGradient(
+        0f to c, 0.4f to c, 0.4f to k, 0.7f to k, 1f to k,
+        start = Offset.Zero,
+        end = Offset(1_000_000f, 0f),
+    )
+}
+
+/** The grey (sRGB, per channel) whose mask table is nearest linear: luminance level 3 of 8 (96–127) at Skia's defaults. */
+private const val HzInkGrey = 112f / 255f
+
+/**
  * Chrome's text on macOS with the web root's `-webkit-font-smoothing: antialiased`: grayscale anti-aliasing, no
- * hinting, subpixel glyph positions.
+ * hinting, subpixel glyph positions. [hzTextBrush] matches how Chrome blends the edges.
  */
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 private val HzRasterization = PlatformTextStyle(

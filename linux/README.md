@@ -32,7 +32,8 @@ linux/run.sh :gallery-desktop:test -Phz.only=button,tree --rerun   # any Gradle 
 ## Fidelity
 
 Text is the only thing that rasterises differently per platform. The library pins it (`hzTextStyle`: grayscale
-anti-aliasing, no hinting, subpixel positioning, like Chrome on macOS with `-webkit-font-smoothing: antialiased`), and
+anti-aliasing, no hinting, subpixel positioning, edges blended linearly through `hzTextBrush`, like Chrome on macOS
+with `-webkit-font-smoothing: antialiased`), and
 the fonts load from the library jar, not the system, so fontconfig settings (hinting, `rgba`, `lcdfilter`, DPI) have no
 effect on the shots. Linux (FreeType) and macOS (CoreText) shots differ on at most 0.22% of pixels, all glyph edges;
 the scores against the web references are within 0.1 point of macOS for every row. Targets are the same as on macOS:

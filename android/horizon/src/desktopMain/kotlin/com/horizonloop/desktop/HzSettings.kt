@@ -211,8 +211,8 @@ fun HzSettingsLayout(
 private fun settingsTitle(path: List<String>, muted: androidx.compose.ui.graphics.Color, subtle: androidx.compose.ui.graphics.Color): AnnotatedString =
     buildAnnotatedString {
         path.forEachIndexed { i, part ->
-            if (i > 0) withStyle(SpanStyle(color = subtle)) { append(" › ") }
-            if (i < path.lastIndex) withStyle(SpanStyle(color = muted)) { append(part) } else append(part)
+            if (i > 0) withStyle(SpanStyle(brush = hzTextBrush(subtle))) { append(" › ") }
+            if (i < path.lastIndex) withStyle(SpanStyle(brush = hzTextBrush(muted))) { append(part) } else append(part)
         }
     }
 

@@ -230,7 +230,7 @@ private fun tokens(line: HzCodeLine, strike: Boolean = false): AnnotatedString {
         for (t in line.tokens) {
             val lead = minOf(indent, t.text.length)
             indent -= lead
-            withStyle(SpanStyle(color = t.kind?.color(c) ?: c.fg)) {
+            withStyle(SpanStyle(brush = hzTextBrush(t.kind?.color(c) ?: c.fg))) {
                 append(t.text.substring(0, lead))
                 if (lead < t.text.length) {
                     if (strike) withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { append(t.text.substring(lead)) } else append(t.text.substring(lead))
