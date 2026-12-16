@@ -13,6 +13,9 @@
   11–26 px, at 1x and 2x, with no pixel more than 2/255 off on the probe grid. The desktop reference shots score
   closer to the web (mean 1.03% → 0.72% of pixels off on macOS, 1.07% → 0.79% on Linux; text fields 0.3–0.5% →
   0.03%).
+- Compose desktop: `HzTree` and `HzSettingsLayout`, as the web's Tree and SettingsLayout (horizon-ui 0.4.17): a row
+  without an icon (`noIcon`, or a settings page without `icon`) under a row with one starts its label on the parent's
+  label. Before, it started 6 left of it. Other rows keep the 16 step, so file trees are unchanged.
 
 ### Added
 

@@ -266,6 +266,34 @@ class Wave2BehaviourTest {
         assertTrue("the icon box has ink: $ink px", ink > 20 * d * d)
     }
 
+    @Test fun pagesWithoutIconsStartOnTheirIconParentsLabel() = runComposeUiTest {
+        show {
+            androidx.compose.foundation.layout.Column {
+                HzSettingsLayout(
+                    listOf(
+                        HzSettingsNode("ledger", "Ledger", listOf(HzSettingsNode("forecast", "Forecast defaults")), icon = HzIcons.Settings),
+                        HzSettingsNode("plain", "Plain", listOf(HzSettingsNode("under", "Under plain"))),
+                    ),
+                    Modifier.width(800.dp).height(300.dp),
+                ) { HzText("page") }
+                // The same in a tree: a bare row under an iconed one, an iconed row beside it.
+                HzTree(
+                    listOf(
+                        HzTreeNode("t", "Parent", icon = HzIcons.Settings, children = listOf(HzTreeNode("t-bare", "Bare", noIcon = true), HzTreeNode("t-icon", "Iconed", icon = HzIcons.Palette))),
+                    ),
+                    Modifier.width(240.dp), defaultExpanded = setOf("t"),
+                )
+            }
+        }
+        val d = density.density
+        // The tree row, not the page title in the header (which starts right of the 240 aside).
+        fun left(text: String) = onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes().minOf { it.boundsInRoot.left } / d
+        assertEquals("a bare page starts on its iconed parent's label", left("Ledger"), left("Forecast defaults"), 0.5f)
+        assertEquals("under a bare parent the 16 step stays", 16f, left("Under plain") - left("Plain"), 0.5f)
+        assertEquals(left("Parent"), left("Bare"), 0.5f)
+        assertEquals("an iconed child keeps the 16 step", 16f, left("Iconed") - left("Parent"), 0.5f)
+    }
+
     @Test fun fuzzyMatchesWordStartsAndRanksRuns() {
         assertEquals(listOf(0..3), hzFuzzyMatch("rate", "RateTable")?.ranges)
         assertNull("a match only enters a new word at its start", hzFuzzyMatch("rate", "Reformat Code"))

@@ -68,6 +68,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.horizonloop.desktop.tokens.HzDesktopTokens
@@ -220,14 +221,22 @@ data class HzTreeNode(
 
 private class HzTreeFlat(val node: HzTreeNode, val depth: Int, val parent: String?)
 
-/** Web `padLeft`: `INDENT_BASE 12 + INDENT_STEP 16 × depth`. */
-private fun padLeft(depth: Int) = (12 + 16 * depth).dp
+/**
+ * Web `childPad`: a row's start padding, one 16 step past its parent row's [parentPad] (a root row: 12). A row
+ * without an icon under a parent with one goes 6 further (a 16 icon and its 6 gap, less the step), so its label
+ * starts on the parent's label.
+ */
+private fun childPad(parentPad: Dp, parentIcon: Boolean, node: HzTreeNode): Dp =
+    parentPad + 16.dp + if (parentIcon && node.noIcon) (16 + 6 - 16).dp else 0.dp
+
+/** The parent padding of the root rows: they start 12 in. */
+private val RootParentPad = (12 - 16).dp
 
 /**
  * File and project tree (web `data/Tree.tsx`): rows `h-hz-row` (26) with a 16 chevron slot, the file icon and the
- * label, `12 + 16 × depth` from the left; VCS status colours; 1px `line-soft` indent guides under open groups; one
- * raised highlight gliding to the hovered or focused row. Selection is `selected` (or `selected-inactive` when not
- * [focused]).
+ * label, `12 + 16 × depth` from the left (a row without an icon under a row with one: its label on the parent's);
+ * VCS status colours; 1px `line-soft` indent guides under open groups; one raised highlight gliding to the hovered
+ * or focused row. Selection is `selected` (or `selected-inactive` when not [focused]).
  *
  * Expansion and selection are controlled ([expanded], [selected]) or uncontrolled ([defaultExpanded],
  * [defaultSelected]). Keys (one tab stop, selection follows focus): Up/Down/Home/End move (disabled rows skipped,
@@ -346,7 +355,7 @@ fun HzTree(
     ) {
         HzGlideHighlight(glide, chip, highlighted)
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            for (n in nodes) TreeNodeView(ctx, n, 0, null, c.lineSoft)
+            for (n in nodes) TreeNodeView(ctx, n, childPad(RootParentPad, false, n), c.lineSoft)
         }
     }
 }
@@ -365,11 +374,11 @@ private class TreeContext(
 )
 
 @Composable
-private fun TreeNodeView(ctx: TreeContext, node: HzTreeNode, depth: Int, parent: String?, guide: Color) {
+private fun TreeNodeView(ctx: TreeContext, node: HzTreeNode, pad: Dp, guide: Color) {
     val kids = node.children.isNotEmpty()
     val isOpen = kids && !node.disabled && node.id in ctx.open
     Column(Modifier.fillMaxWidth()) {
-        TreeRow(ctx, node, depth, kids, isOpen)
+        TreeRow(ctx, node, pad, kids, isOpen)
         if (kids) {
             val reduced = HzTheme.reducedMotion
             AnimatedVisibility(
@@ -379,7 +388,7 @@ private fun TreeNodeView(ctx: TreeContext, node: HzTreeNode, depth: Int, parent:
                 exit = if (reduced) fadeOut(tween(0)) else shrinkVertically(tween(HzDesktopTokens.Motion.d2Ms, easing = HzDesktopTokens.Motion.out)) +
                     fadeOut(tween(HzDesktopTokens.Motion.d2Ms, easing = HzDesktopTokens.Motion.out)),
             ) {
-                val x = padLeft(depth) + 8.dp
+                val x = pad + 8.dp
                 Column(
                     Modifier.fillMaxWidth().then(
                         if (ctx.guides) {
@@ -389,7 +398,7 @@ private fun TreeNodeView(ctx: TreeContext, node: HzTreeNode, depth: Int, parent:
                         },
                     ),
                 ) {
-                    for (child in node.children) TreeNodeView(ctx, child, depth + 1, node.id, guide)
+                    for (child in node.children) TreeNodeView(ctx, child, childPad(pad, !node.noIcon, child), guide)
                 }
             }
         }
@@ -397,7 +406,7 @@ private fun TreeNodeView(ctx: TreeContext, node: HzTreeNode, depth: Int, parent:
 }
 
 @Composable
-private fun TreeRow(ctx: TreeContext, node: HzTreeNode, depth: Int, kids: Boolean, isOpen: Boolean) {
+private fun TreeRow(ctx: TreeContext, node: HzTreeNode, pad: Dp, kids: Boolean, isOpen: Boolean) {
     val c = HzTheme.colors
     val chip = RoundedCornerShape(HzTheme.radius.chip)
     val source = remember { MutableInteractionSource() }
@@ -444,7 +453,7 @@ private fun TreeRow(ctx: TreeContext, node: HzTreeNode, depth: Int, kids: Boolea
                 if (!enabled) disabled()
                 if (kids) stateDescription = if (isOpen) "expanded" else "collapsed"
             }
-            .padding(start = padLeft(depth), end = 8.dp),
+            .padding(start = pad, end = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
