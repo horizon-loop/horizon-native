@@ -20,6 +20,16 @@
   (`SpanStyle(brush = hzTextBrush(c))`) and styles. A style from `hzTextStyle(color = …)` now holds its colour in its
   brush: `style.color` reads `Unspecified`, and `copy(color = …)` gets the old, heavier rendering
   (`copy(brush = hzTextBrush(…))` keeps the fix).
+- Compose desktop: `HzSettingsNode(icon = HzIcons.Calendar)`, as the web's `SettingsNode.icon` (horizon-ui 0.4.17).
+  The settings tree draws it like an `HzTree` row's icon: 16, 6 from the label, in the row's text colour. A node
+  without one keeps no icon slot, as before.
+- Compose desktop: `HzWindow(titleBarHeight = 60.dp)` (default 44). The `HzTitleBar` row inside takes that height
+  and centres its items on it. On JetBrains Runtime the macOS custom title bar is as high, and the system centres the
+  traffic lights in it (at 60 they sit 24 from the top and left; the project chip moves to the system's wider inset).
+  On other JDKs AppKit keeps the lights at the top of the row. `HzWindowControls.titleBarHeight` reports it.
+- Compose desktop: `HzTextField(shape = …)` and `HzSearchField(shape = …)` (null: the 6 radius field). The well's
+  fill, border, validation ring and focus glow follow the shape, so `shape = CircleShape` is the web's
+  `className="rounded-full"` pill. For a taller field use `size = HzSize.Lg` (40; sm 26, md 34).
 
 ## 0.4.4 — 2026-12-08
 

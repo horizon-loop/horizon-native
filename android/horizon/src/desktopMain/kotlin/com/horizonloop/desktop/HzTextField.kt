@@ -166,6 +166,8 @@ private fun oklabToColor(lab: FloatArray, alpha: Float): Color {
  * draws a 2px ring; without it the surrounding [HzFormField]'s validation applies. [clearable] adds a 20px round
  * clear button while there is text (it empties [text], refocuses the input and calls [onClear]). Disabled fades the
  * well to 45% with the not-allowed cursor. [contentDescription] defaults to the surrounding form field's label.
+ * [shape] replaces the well's `rounded-hz-field` shape (null keeps it); the fill, well shadow, validation ring and focus
+ * glow all follow it, so `CircleShape` gives the web's `rounded-full` pill.
  */
 @Composable
 fun HzTextField(
@@ -185,6 +187,7 @@ fun HzTextField(
     mono: Boolean = false,
     contentDescription: String? = null,
     interactionSource: MutableInteractionSource? = null,
+    shape: Shape? = null,
 ) {
     val empty = text.text.isEmpty()
     val source = interactionSource ?: remember { MutableInteractionSource() }
@@ -192,12 +195,12 @@ fun HzTextField(
     val look = hzLook(source, state, enabled)
     val form = LocalHzFormField.current
     val c = HzTheme.colors
-    val shape = RoundedCornerShape(HzTheme.radius.field)
+    val wellShape = shape ?: RoundedCornerShape(HzTheme.radius.field)
     val style = hzTextStyle(HzType.md, color = c.fg, mono = mono)
     val name = contentDescription ?: form?.label
     Row(
         modifier
-            .hzFieldLook(look, validation ?: form?.validation ?: HzValidation.None, enabled, shape)
+            .hzFieldLook(look, validation ?: form?.validation ?: HzValidation.None, enabled, wellShape)
             .height(hzFieldHeight(size))
             .hoverable(source, enabled)
             .pointerInput(enabled) {

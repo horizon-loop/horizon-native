@@ -52,9 +52,10 @@ import kotlinx.coroutines.delay
  * How an [HzWindow] gets its title bar (the approved "Mac native, others drawn"):
  * - [MacNative]: a titled macOS window with full-size content. The system traffic lights stay (with their hover
  *   glyphs, full screen and window snapping); [HzTitleBar] draws everything else in the row and leaves their room
- *   free. On JetBrains Runtime the window gets a 44pt custom title bar ([HzNativeTitleBar]): the lights sit centred
- *   in the bar and the system drags and zooms from its free space. On other JDKs the title bar is transparent and the
- *   lights stay in AppKit's standard 28pt band at the top of the row.
+ *   free. On JetBrains Runtime the window gets a custom title bar ([HzNativeTitleBar], 44pt unless [HzWindow]'s
+ *   `titleBarHeight` says otherwise): the lights sit centred in the bar and the system drags and zooms from its free
+ *   space. On other JDKs the title bar is transparent and the lights stay in AppKit's standard 28pt band at the top of
+ *   the row, whatever its height.
  * - [Drawn]: an undecorated window (Windows, Linux). [HzTitleBar] draws the window buttons, the drag area
  *   (double-click maximises) and [HzWindow] adds the resize edges.
  */
@@ -129,6 +130,9 @@ interface HzWindowControls {
     /** The system title bar under ours, when there is one (macOS on JetBrains Runtime). */
     val nativeTitleBar: HzNativeTitleBar? get() = null
 
+    /** The height of the window's title bar row: [HzTitleBar] takes it, and a [nativeTitleBar] is as high. */
+    val titleBarHeight: Dp get() = HzTitleBarHeight.dp
+
     fun minimize()
     fun toggleMaximize()
     fun close()
@@ -142,7 +146,7 @@ interface HzWindowControls {
     fun endDrag()
 }
 
-/** The 44pt row of [HzTitleBar] (web `h-11`): the height of the JetBrains Runtime custom title bar. */
+/** The default 44pt row of [HzTitleBar] (web `h-11`) and of an [HzWindow]'s title bar (its `titleBarHeight`). */
 const val HzTitleBarHeight = 44f
 
 /** [HzNativeTitleBar] over JBR's custom title bar; [refresh] re-reads the insets JBR computes once the window shows. */
@@ -169,13 +173,13 @@ private class JbrTitleBar(private val bar: WindowDecorations.CustomTitleBar) : H
     }
 }
 
-/** Gives [window] a [HzTitleBarHeight] custom title bar when the app runs on JetBrains Runtime; null elsewhere. */
-private fun jbrTitleBar(window: java.awt.Frame): JbrTitleBar? {
+/** Gives [window] a custom title bar [height] high when the app runs on JetBrains Runtime; null elsewhere. */
+private fun jbrTitleBar(window: java.awt.Frame, height: Dp): JbrTitleBar? {
     val supported = runCatching { JBR.isAvailable() && JBR.isWindowDecorationsSupported() }.getOrDefault(false)
     if (!supported) return null
     val decorations = JBR.getWindowDecorations()
     val bar = decorations.createCustomTitleBar()
-    bar.height = HzTitleBarHeight
+    bar.height = height.value
     decorations.setCustomTitleBar(window, bar)
     return JbrTitleBar(bar)
 }
@@ -189,6 +193,7 @@ private class AwtWindowControls(
     private val state: WindowState,
     override val chrome: HzWindowChrome,
     override val nativeTitleBar: HzNativeTitleBar?,
+    override val titleBarHeight: Dp,
     private val onClose: () -> Unit,
 ) : HzWindowControls {
     private var start: IntRect? = null
@@ -231,9 +236,11 @@ private class AwtWindowControls(
 /**
  * A top-level window with HorizonUI chrome ([chrome], default [hzDefaultWindowChrome]): put an [HzTitleBar] (or an
  * [HzAppFrame], which has one) at the top of [content]. macOS keeps its traffic lights over full-size content
- * (centred in a 44pt custom title bar on JetBrains Runtime, see [HzWindowChrome]); elsewhere the window is
- * undecorated and resizable from 6px edges (8px corners) while it is not maximised. The window never gets smaller
- * than [minimumSize] (the app frame's 480 minimum height by default).
+ * (centred in a [titleBarHeight] custom title bar on JetBrains Runtime, see [HzWindowChrome]); elsewhere the window
+ * is undecorated and resizable from 6px edges (8px corners) while it is not maximised. The window never gets smaller
+ * than [minimumSize] (the app frame's 480 minimum height by default). [titleBarHeight] (default 44, the web's `h-11`)
+ * is the height of the [HzTitleBar] row inside and of the JetBrains Runtime bar under it, so the system lights stay
+ * centred on the row.
  */
 @Composable
 fun HzWindow(
@@ -243,6 +250,7 @@ fun HzWindow(
     chrome: HzWindowChrome = remember { hzDefaultWindowChrome() },
     minimumSize: DpSize = DpSize(640.dp, 480.dp),
     onPreviewKeyEvent: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = { false },
+    titleBarHeight: Dp = HzTitleBarHeight.dp,
     content: @Composable FrameWindowScope.() -> Unit,
 ) {
     Window(
@@ -252,9 +260,9 @@ fun HzWindow(
         undecorated = chrome == HzWindowChrome.Drawn,
         onPreviewKeyEvent = onPreviewKeyEvent,
     ) {
-        val native = remember(window) {
+        val native = remember(window, titleBarHeight) {
             if (chrome != HzWindowChrome.MacNative) return@remember null
-            jbrTitleBar(window) ?: run {
+            jbrTitleBar(window, titleBarHeight) ?: run {
                 // Stock JDK: CPlatformWindow applies these client properties to the NSWindow: full-size content view,
                 // a transparent title bar without its title; the standard window buttons stay.
                 window.rootPane.putClientProperty("apple.awt.fullWindowContent", true)
@@ -290,7 +298,9 @@ fun HzWindow(
         LaunchedEffect(window, minimumSize) {
             window.minimumSize = Dimension(minimumSize.width.value.toInt(), minimumSize.height.value.toInt())
         }
-        val controls = remember(window, state, chrome) { AwtWindowControls(window, state, chrome, native, onCloseRequest) }
+        val controls = remember(window, state, chrome, native, titleBarHeight) {
+            AwtWindowControls(window, state, chrome, native, titleBarHeight, onCloseRequest)
+        }
         HzWindowFrame(controls) { content() }
     }
 }

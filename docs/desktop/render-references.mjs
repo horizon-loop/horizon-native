@@ -70,6 +70,7 @@ const STORIES = [
   { id: "toggle-button", component: "ToggleButton", wave: W1, section: "actions-split", frame: "specimen", label: "SplitButton, ButtonGroup, ToggleButton, Link", pick: { css: ":scope > div:nth-child(2) > div:nth-child(3) > button[aria-pressed]" } },
   { id: "segmented-control", component: "SegmentedControl", wave: W1, section: "actions-segmented", frame: "specimen", label: "SegmentedControl (sm, md, lg, icons, disabled)" },
   { id: "text-field", component: "TextField", wave: W1, section: "inputs-text", frame: "specimen", label: "TextField" },
+  { id: "search-field-pill", component: "SearchField", wave: W1, section: "inputs-text", frame: "specimen", label: "SearchField, pill" },
   { id: "select-open", component: "Select", wave: W1, section: "inputs-select", frame: "specimen", label: "Select (open)" },
   { id: "select-states", component: "Select", wave: W1, section: "inputs-select", frame: "specimen", label: "Select states" },
   { id: "checkbox", component: "Checkbox", wave: W1, section: "inputs-choice", frame: "specimen", label: "Checkbox" },
@@ -95,6 +96,7 @@ const STORIES = [
   { id: "editor-tabs", component: "EditorTabs", wave: SHELL, section: "shell-editor", frame: "theme-block", pick: { css: '.h-10:has([role="tablist"][aria-label="Open files"])', nth: 0 }, pad: 0 },
   { id: "status-bar", component: "StatusBar", wave: SHELL, section: "shell-statusbar", frame: "theme-block" },
   { id: "split-pane", component: "SplitPane", wave: SHELL, section: "foundations-layout", frame: "specimen", label: "SplitPane" },
+  { id: "settings-icons", component: "SettingsLayout", wave: SHELL, section: "shell-settings-icons", frame: "theme-block" },
   // Wave 2: data and AI.
   { id: "data-grid", component: "DataGrid", wave: W2, section: "data-grid", frame: "theme-block", pick: { caption: "Sorted by duration" } },
   { id: "data-grid-empty", component: "DataGrid", wave: W2, section: "data-grid", frame: "theme-block", pick: { caption: "Empty" } },

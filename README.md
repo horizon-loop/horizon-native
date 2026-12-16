@@ -51,6 +51,8 @@ the UI with `ComposeUIViewController` and set `CADisableMinimumFrameDurationOnPh
 asks. On iOS the components follow the SwiftUI package's behaviour: selection haptics, the edge swipe dismisses
 `HzSheet`. Desktop: JDK 17 or newer, the Compose Multiplatform Gradle plugin and
 `implementation(compose.desktop.currentOs)`; open windows with `HzWindow` and wrap content in `HzTheme`.
+`HzWindow(titleBarHeight = 60.dp)` makes the title bar row taller than the web's 44 (on JetBrains Runtime the macOS
+traffic lights stay centred in it).
 
 **Swift Package Manager.** In Xcode: File › Add Package Dependencies…, the URL above, then the product. In a
 `Package.swift`:

@@ -25,7 +25,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.test.click
 
 /** Records what the title bar and resize edges ask of their window. */
-private class FakeWindow(override val chrome: HzWindowChrome, override val nativeTitleBar: HzNativeTitleBar? = null) : HzWindowControls {
+private class FakeWindow(
+    override val chrome: HzWindowChrome,
+    override val nativeTitleBar: HzNativeTitleBar? = null,
+    override val titleBarHeight: Dp = HzTitleBarHeight.dp,
+) : HzWindowControls {
     var isMaximized by mutableStateOf(false)
     override val maximized: Boolean get() = isMaximized
     val calls = mutableListOf<String>()
@@ -40,9 +44,8 @@ private class FakeWindow(override val chrome: HzWindowChrome, override val nativ
     override fun endDrag() { calls += "end" }
 }
 
-/** A system title bar whose buttons take [leftInset]; records every hit test. */
-private class FakeNativeBar(override val leftInset: Dp) : HzNativeTitleBar {
-    override val height = 44.dp
+/** A system title bar [height] high whose buttons take [leftInset]; records every hit test. */
+private class FakeNativeBar(override val leftInset: Dp, override val height: Dp = 44.dp) : HzNativeTitleBar {
     override val rightInset = 0.dp
     val hits = mutableListOf<Boolean>()
     override val lastHitClient: Boolean? get() = hits.lastOrNull()
@@ -171,6 +174,32 @@ class WindowChromeTest {
         onNodeWithTag(HzTitleBarTags.Bar, useUnmergedTree = true).performMouseInput { doubleClick(Offset(500f * d, 22f * d)) }
         waitForIdle()
         assertEquals(listOf("toggleMaximize"), window.calls)
+    }
+
+    @Test fun aWindowsTitleBarHeightSetsTheRowAndCentresItOnTheSystemLights() = runComposeUiTest {
+        // JBR centres its lights in the custom bar: in a 60pt bar their centre is 30 down, where the row centres its items.
+        val native = FakeNativeBar(84.dp, height = 60.dp)
+        bar(FakeWindow(HzWindowChrome.MacNative, native, titleBarHeight = 60.dp))
+        val d = density.density
+        val row = onNodeWithTag(HzTitleBarTags.Bar, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertEquals(60f, row.height / d, 0.5f)
+        val chip = onNodeWithContentDescription("Project kotlin-service").fetchSemanticsNode().boundsInRoot
+        assertEquals("the chip is centred on the lights", native.height.value / 2, chip.center.y / d, 0.5f)
+        assertEquals("the lights' room is unchanged", 82f, chip.left / d, 0.5f)
+        val search = onNodeWithContentDescription("Search").fetchSemanticsNode().boundsInRoot
+        assertEquals(30f, search.center.y / d, 0.5f)
+    }
+
+    @Test fun aDrawnWindowsTitleBarHeightSetsTheRowAndCentresItsButtons() = runComposeUiTest {
+        bar(FakeWindow(HzWindowChrome.Drawn, titleBarHeight = 60.dp))
+        val d = density.density
+        assertEquals(60f, onNodeWithTag(HzTitleBarTags.Bar, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.height / d, 0.5f)
+        assertEquals(30f, onNodeWithContentDescription("Close window").fetchSemanticsNode().boundsInRoot.center.y / d, 0.5f)
+    }
+
+    @Test fun outsideAWindowTheTitleBarKeepsTheWebsHeight() = runComposeUiTest {
+        bar(null)
+        assertEquals(44f, onNodeWithTag(HzTitleBarTags.Bar, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.height / density.density, 0.5f)
     }
 
     @Test fun withoutAWindowTheMacMockDrawsItsLights() = runComposeUiTest {

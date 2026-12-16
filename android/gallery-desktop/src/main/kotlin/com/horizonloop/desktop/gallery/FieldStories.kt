@@ -3,6 +3,7 @@ package com.horizonloop.desktop.gallery
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.horizonloop.desktop.HzControlState
 import com.horizonloop.desktop.HzIcons
+import com.horizonloop.desktop.HzSearchField
 import com.horizonloop.desktop.HzSelect
 import com.horizonloop.desktop.HzSelectOption
 import com.horizonloop.desktop.HzSize
@@ -70,7 +72,7 @@ private fun Choice(
     )
 }
 
-/** Stories: text-field, select-open, select-states. */
+/** Stories: text-field, search-field-pill, select-open, select-states. */
 val fieldStories: List<Story>
     get() = listOf(
         Story("text-field", 392, 502) {
@@ -85,6 +87,17 @@ val fieldStories: List<Story>
                     Field("src/lib/cn.ts", mono = true)
                     Field("small", size = HzSize.Sm)
                     Field("large", size = HzSize.Lg)
+                }
+            }
+        },
+        // `className="rounded-full"` on the web: a CircleShape well, focus glow included; lg is the taller size.
+        Story("search-field-pill", 392, 330) {
+            SpecimenFrame("SearchField, pill") {
+                Stack(16.dp) {
+                    HzSearchField(rememberTextFieldState(), Modifier.fillMaxWidth(), placeholder = "Search shifts", shortcut = listOf("⌘", "K"), shape = CircleShape)
+                    HzSearchField(rememberTextFieldState("night shift"), Modifier.fillMaxWidth(), shape = CircleShape)
+                    HzSearchField(rememberTextFieldState(), Modifier.fillMaxWidth(), placeholder = "Search people", state = HzControlState.Focused, shape = CircleShape)
+                    HzSearchField(rememberTextFieldState(), Modifier.fillMaxWidth(), placeholder = "Search everything", size = HzSize.Lg, shape = CircleShape)
                 }
             }
         },

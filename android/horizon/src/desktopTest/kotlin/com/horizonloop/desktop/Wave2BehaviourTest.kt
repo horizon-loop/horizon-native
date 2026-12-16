@@ -15,6 +15,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.toPixelMap
+import com.horizonloop.desktop.tokens.HzDesktopTokens
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -220,6 +224,46 @@ class Wave2BehaviourTest {
         assertTrue(onAllNodesWithText("Models").fetchSemanticsNodes().isEmpty())
         onNodeWithText("Font").performClick()
         assertEquals("font", selected)
+    }
+
+    @Test fun settingsNodeIconsDrawLikeTreeRowIcons() = runComposeUiTest {
+        val c = HzDesktopTokens.Color.light
+        show {
+            androidx.compose.foundation.layout.Column {
+                HzSettingsLayout(
+                    listOf(
+                        HzSettingsNode("general", "General", listOf(HzSettingsNode("appearance", "Appearance", icon = HzIcons.Palette)), icon = HzIcons.Settings),
+                        HzSettingsNode("build", "Build"),
+                    ),
+                    Modifier.width(800.dp).height(300.dp),
+                    selected = "build",
+                ) { HzText("page") }
+                HzTree(
+                    listOf(HzTreeNode("tree-general", "General", icon = HzIcons.Settings, children = listOf(HzTreeNode("tree-appearance", "Appearance", icon = HzIcons.Palette)))),
+                    Modifier.width(240.dp), defaultExpanded = setOf("tree-general"),
+                )
+            }
+        }
+        val d = density.density
+        fun label(text: String, i: Int = 0) = onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes()[i].boundsInRoot
+        val general = label("General")
+        // A node with an icon puts the 16 icon and a 6 gap between the chevron slot and the label; without one the
+        // label follows the slot.
+        assertEquals(22f, (general.left - label("Build").left) / d, 0.5f)
+        // The same rows as HzTree's: label positions and row pitch at both depths.
+        assertEquals(label("General", 1).left, general.left, 0.5f)
+        assertEquals(label("Appearance", 1).left, label("Appearance").left, 0.5f)
+        assertEquals(label("Appearance", 1).top - label("General", 1).top, label("Appearance").top - general.top, 0.5f)
+        // The icon is drawn in its 16 box, 6 before the label.
+        val image = onRoot().captureToImage().toPixelMap()
+        val y0 = (general.center.y - 8 * d).toInt()
+        val x0 = (general.left - 22 * d).toInt()
+        var ink = 0
+        for (y in y0 until y0 + (16 * d).toInt()) for (x in x0 until x0 + (16 * d).toInt()) {
+            val p = image[x, y]
+            if (kotlin.math.abs(p.red - c.panel.red) + kotlin.math.abs(p.green - c.panel.green) + kotlin.math.abs(p.blue - c.panel.blue) > 0.5f) ink++
+        }
+        assertTrue("the icon box has ink: $ink px", ink > 20 * d * d)
     }
 
     @Test fun fuzzyMatchesWordStartsAndRanksRuns() {

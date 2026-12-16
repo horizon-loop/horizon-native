@@ -60,7 +60,8 @@ private val LIGHTS = listOf(hzOklch(0.68f, 0.2f, 25f), hzOklch(0.80f, 0.16f, 80f
 private val LIGHTS_WIDTH = 52.dp
 
 /**
- * The window title bar on the canvas (web `shell/TitleBar.tsx`): 44 high, 12 side padding, items 6 apart, `base`
+ * The window title bar on the canvas (web `shell/TitleBar.tsx`): 44 high (an [HzWindow]'s `titleBarHeight` inside
+ * one), 12 side padding, items 6 apart and centred on the row, `base`
  * text. On [HzTitleBarPlatform.Mac] the traffic lights come first (12 after them); then the [project] chip (an 18px
  * categorical tile with its initials, the name, an up-down chevron) and the [branch] chip (`fg-muted`, branch icon);
  * then, at the end, [runWidget] (an [HzRunControl]) and the window actions as bare ghost keys (HorizonUI 1.1: docked
@@ -102,7 +103,7 @@ fun HzTitleBar(
         modifier
             .testTag(HzTitleBarTags.Bar)
             .fillMaxWidth()
-            .height(44.dp)
+            .height(window?.titleBarHeight ?: HzTitleBarHeight.dp)
             .then(if (native != null) Modifier.hzNativeTitleBarHitTest(native) else Modifier.hzWindowDragArea(window))
             .padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),

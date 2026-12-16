@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -28,6 +29,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.horizonloop.desktop.HzAppFrame
+import com.horizonloop.desktop.HzBadge
+import com.horizonloop.desktop.HzBadgeSize
+import com.horizonloop.desktop.HzFormField
+import com.horizonloop.desktop.HzSegmentedControl
+import com.horizonloop.desktop.HzSegmentedOption
+import com.horizonloop.desktop.HzSettingsLayout
+import com.horizonloop.desktop.HzSettingsNode
+import com.horizonloop.desktop.HzSwitch
+import com.horizonloop.desktop.HzSwitchSize
 import com.horizonloop.desktop.HzChatMessage
 import com.horizonloop.desktop.HzChatMessageData
 import com.horizonloop.desktop.HzChatRole
@@ -224,7 +234,7 @@ private fun TrayPanel(height: Int, content: @Composable () -> Unit) {
     }
 }
 
-/** Stories: title bars, dock panel, editor tabs, status bar, app frame (`playground/src/sections/shell.tsx`), split pane. */
+/** Stories: title bars, dock panel, editor tabs, status bar, app frame, settings with icons (`playground/src/sections/shell.tsx`), split pane. */
 val shellStories: List<Story>
     get() = listOf(
         Story("app-frame", 1176, 672) {
@@ -367,4 +377,40 @@ val shellStories: List<Story>
                 }
             }
         },
+        Story("settings-icons", 1176, 552) {
+            ThemeBlockFrame { SettingsWithIcons() }
+        },
     )
+
+/** The settings tree of `shell-settings-icons`: every page with an icon, drawn like tree rows. */
+private val ICON_TREE = listOf(
+    HzSettingsNode(
+        "general", "General", icon = HzIcons.Settings,
+        children = listOf(HzSettingsNode("general-appearance", "Appearance", icon = HzIcons.Palette), HzSettingsNode("general-shortcuts", "Shortcuts", icon = HzIcons.Keyboard)),
+    ),
+    HzSettingsNode("calendar", "Calendar", icon = HzIcons.Calendar),
+    HzSettingsNode("notifications", "Notifications", icon = HzIcons.Bell, badge = { HzBadge("3", tone = HzTone.Neutral, size = HzBadgeSize.Sm) }),
+    HzSettingsNode("people", "People", listOf(HzSettingsNode("people-access", "Access", icon = HzIcons.Shield)), icon = HzIcons.Users),
+    HzSettingsNode("extensions", "Extensions", icon = HzIcons.Puzzle),
+)
+
+private val THEMES = listOf(HzSegmentedOption("system", "System"), HzSegmentedOption("light", "Light"), HzSegmentedOption("dark", "Dark"))
+
+/** `SettingsIconsDemo`: General › Appearance with a theme choice and two switches. */
+@Composable
+private fun SettingsWithIcons() {
+    var theme by remember { mutableStateOf("system") }
+    var compact by remember { mutableStateOf(true) }
+    var weeks by remember { mutableStateOf(false) }
+    HzSettingsLayout(ICON_TREE, Modifier.fillMaxWidth().height(520.dp), defaultSelected = "general-appearance") {
+        Column(Modifier.widthIn(max = 576.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            HzFormField(label = "Theme", hint = "Follows the system by default") {
+                HzSegmentedControl(THEMES, theme, { theme = it }, Modifier.fillMaxWidth())
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                HzSwitch(compact, { compact = it }, label = "Compact rows", size = HzSwitchSize.Sm)
+                HzSwitch(weeks, { weeks = it }, label = "Show week numbers", size = HzSwitchSize.Sm)
+            }
+        }
+    }
+}

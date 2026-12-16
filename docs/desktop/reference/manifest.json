@@ -310,6 +310,22 @@
         "dark": "text-field-dark.png"
       }
     },
+    "search-field-pill": {
+      "component": "SearchField",
+      "wave": 1,
+      "section": "inputs-text",
+      "frame": "specimen",
+      "specimen": "SearchField, pill",
+      "css": {
+        "width": 392,
+        "height": 330
+      },
+      "background": "surface",
+      "files": {
+        "light": "search-field-pill-light.png",
+        "dark": "search-field-pill-dark.png"
+      }
+    },
     "select-open": {
       "component": "Select",
       "wave": 1,
@@ -768,6 +784,25 @@
       "files": {
         "light": "split-pane-light.png",
         "dark": "split-pane-dark.png"
+      }
+    },
+    "settings-icons": {
+      "component": "SettingsLayout",
+      "wave": "shell",
+      "section": "shell-settings-icons",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "css": {
+        "width": 1176,
+        "height": 552
+      },
+      "background": "canvas",
+      "files": {
+        "light": "settings-icons-light.png",
+        "dark": "settings-icons-dark.png"
       }
     },
     "data-grid": {

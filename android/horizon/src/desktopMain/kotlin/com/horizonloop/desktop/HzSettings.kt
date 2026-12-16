@@ -34,6 +34,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -51,7 +52,9 @@ import com.horizonloop.desktop.tokens.HzDesktopTokens
 
 /**
  * Search input (web `inputs/SearchField.tsx`): an [HzTextField] with a magnifier, a clear button while it has text, and
- * the [shortcut] keycaps while it is empty.
+ * the [shortcut] keycaps while it is empty. [shape] replaces the field's well shape (null: `radius.field`), border and
+ * focus ring included: `CircleShape` is the web's `className="rounded-full"` pill. [size] sets the height (sm 26, md
+ * 34, lg 40 at comfortable density).
  */
 @Composable
 fun HzSearchField(
@@ -64,10 +67,11 @@ fun HzSearchField(
     readOnly: Boolean = false,
     state: HzControlState? = null,
     contentDescription: String? = placeholder,
+    shape: Shape? = null,
     onClear: () -> Unit = {},
 ) {
     HzTextField(
-        text, modifier, size = size, placeholder = placeholder, enabled = enabled, readOnly = readOnly, state = state,
+        text, modifier, size = size, placeholder = placeholder, enabled = enabled, readOnly = readOnly, state = state, shape = shape,
         leading = { HzIcon(HzIcons.Search) },
         emptyTrailing = if (shortcut.isEmpty()) null else ({ HzKbd(shortcut) }),
         clearable = true, onClear = onClear, contentDescription = contentDescription,
@@ -78,12 +82,16 @@ fun HzSearchField(
 // Settings layout
 // ---------------------------------------------------------------------------------------------------------------
 
-/** One page or group of an [HzSettingsLayout] (web `SettingsNode`). */
+/**
+ * One page or group of an [HzSettingsLayout] (web `SettingsNode`). [icon] is drawn before the label like an [HzTree]
+ * row's icon (16, 6 from the label, the row's text colour); a node without one keeps no icon slot.
+ */
 data class HzSettingsNode(
     val id: String,
     val label: String,
     val children: List<HzSettingsNode> = emptyList(),
     val badge: (@Composable () -> Unit)? = null,
+    val icon: HzIcon? = null,
 )
 
 /** Test tags of the settings layout. */
@@ -114,17 +122,18 @@ private fun filterTree(nodes: List<HzSettingsNode>, query: String, underMatch: B
     if (query.isNotEmpty() && !underMatch && m == null && kids.isEmpty()) {
         emptyList()
     } else {
-        listOf(HzTreeNode(n.id, n.label, children = kids, badge = n.badge, noIcon = true, highlight = m?.ranges.orEmpty()))
+        listOf(HzTreeNode(n.id, n.label, icon = n.icon, children = kids, badge = n.badge, noIcon = n.icon == null, highlight = m?.ranges.orEmpty()))
     }
 }
 
 /**
  * Settings window body (web `shell/SettingsLayout.tsx`): card radius, surface, `shadow-hz-1`. On the left a 240
  * `panel` column: a small [HzSearchField] (10 padding) that filters the page tree (fuzzy; Down moves into the tree)
- * and the [tree] (no icons, no guides, every group open). On the right: a 48 high header (24 padding) with the page's
- * path in `lg` semibold (parents muted, " › " subtle) and a warning "Modified" badge while [modified]; the scrolling
- * page [content] (24 padding, 8 on top); the 56 high footer under a hairline with Cancel, Apply (enabled while
- * modified) and OK, or [footer]. [autoFocusSearch] puts focus in the search field on first composition.
+ * and the [tree] (icons only where a node has one, no guides, every group open). On the right: a 48 high header (24
+ * padding) with the page's path in `lg` semibold (parents muted, " › " subtle) and a warning "Modified" badge while
+ * [modified]; the scrolling page [content] (24 padding, 8 on top); the 56 high footer under a hairline with Cancel,
+ * Apply (enabled while modified) and OK, or [footer]. [autoFocusSearch] puts focus in the search field on first
+ * composition.
  */
 @Composable
 fun HzSettingsLayout(
