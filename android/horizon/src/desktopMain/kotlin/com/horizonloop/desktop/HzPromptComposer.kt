@@ -3,6 +3,7 @@ package com.horizonloop.desktop
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -35,9 +36,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draganddrop.DragAndDropEvent
+import androidx.compose.ui.draganddrop.DragAndDropTarget
+import androidx.compose.ui.draganddrop.DragData
+import androidx.compose.ui.draganddrop.dragData
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
@@ -133,11 +140,14 @@ data class HzComposerSubmit(val text: String, val attachments: List<HzAttachment
  * it statically). [busy]: Send becomes Stop, the ring and glow stay, the hint reads "Apollo is working…" and Enter does
  * not send. [HzComposerVariant.Pill] is one compact row (chips above it).
  *
+ * Files picked with Attach or dropped on the tray (which lights the ring while they hover) become attachments carrying
+ * their [HzAttachment.file]; they reach [onAttachmentsChange] and [HzComposerSubmit.attachments].
+ *
  * Keys: Enter sends ([onSubmit], then the box empties), Shift+Enter adds a line. "/" at the start of a line opens the
  * [commands] and "@" after a space the [mentions], 8 above the tray and as wide as it: Up/Down move, Enter or Tab
  * inserts ("/name " or "@Label ", the mention also becoming an attachment), Escape closes it.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun HzPromptComposer(
     modifier: Modifier = Modifier,
@@ -213,8 +223,28 @@ fun HzPromptComposer(
         runCatching { inputFocus.requestFocus() }
     }
 
+    fun addFiles(picked: List<HzAttachment>) {
+        val fresh = picked.filter { p -> atts.none { it.id == p.id } }
+        if (fresh.isNotEmpty()) setAtts(atts + fresh)
+    }
+    var dragging by remember { mutableStateOf(false) }
+    val onDropFiles by rememberUpdatedState { files: List<HzAttachment> -> if (enabled) addFiles(files) }
+    val dropTarget = remember {
+        object : DragAndDropTarget {
+            override fun onEntered(event: DragAndDropEvent) { dragging = true }
+            override fun onExited(event: DragAndDropEvent) { dragging = false }
+            override fun onEnded(event: DragAndDropEvent) { dragging = false }
+            override fun onDrop(event: DragAndDropEvent): Boolean {
+                dragging = false
+                val files = (event.dragData() as? DragData.FilesList)?.let { hzDroppedFiles(it.readFiles()) }.orEmpty()
+                onDropFiles(files)
+                return files.isNotEmpty()
+            }
+        }
+    }
+
     val pill = variant == HzComposerVariant.Pill
-    val lit = busy || focused || state == HzControlState.Focused
+    val lit = busy || focused || dragging || state == HzControlState.Focused
     val trayShape = if (pill) CircleShape else RoundedCornerShape(HzTheme.radius.tray)
     val ringShape = if (pill) CircleShape else RoundedCornerShape(HzTheme.radius.tray - 1.dp)
     var trayWidth by remember { mutableStateOf(0) }
@@ -272,7 +302,7 @@ fun HzPromptComposer(
         )
     }
     val attach: @Composable () -> Unit = {
-        HzIconButton(HzIcons.Paperclip, "Attach file", { hzPickFiles()?.let { picked -> setAtts(atts + picked.filter { p -> atts.none { it.id == p.id } }) } }, size = HzSize.Sm, enabled = enabled)
+        HzIconButton(HzIcons.Paperclip, "Attach file", { hzPickFiles()?.let { addFiles(it) } }, size = HzSize.Sm, enabled = enabled)
         HzIconButton(HzIcons.At, "Mention file", { insertAt() }, size = HzSize.Sm, enabled = enabled)
     }
     val picker: @Composable () -> Unit = {
@@ -296,6 +326,7 @@ fun HzPromptComposer(
                     .testTag(HzComposerTags.Tray)
                     .fillMaxWidth()
                     .onSizeChanged { trayWidth = it.width }
+                    .dragAndDropTarget(shouldStartDragAndDrop = { enabled && it.dragData() is DragData.FilesList }, target = dropTarget)
                     .hzOpacity(if (enabled) 1f else 0.45f)
                     .hzDepth(if (lit) HzTheme.shadows.aiGlow else HzTheme.shadows.tray, trayShape, HzTheme.gradients.tray)
                     .then(if (busy && !HzTheme.reducedMotion) Modifier.hzRingPulse(c.ai2, trayShape) else Modifier)
@@ -414,11 +445,19 @@ internal fun hzPickFiles(): List<HzAttachment>? {
     dialog.isVisible = true
     val files = dialog.files?.toList().orEmpty()
     if (files.isEmpty()) return null
-    return files.map { f ->
-        val bytes = f.length()
-        val size = if (bytes >= 1_048_576) "${fixed(bytes / 1_048_576.0, 1)} MB" else "${maxOf(1L, (bytes + 512) / 1024)} KB"
-        HzAttachment("${f.name}-$bytes-${f.lastModified()}", f.name, hzFileKindFromName(f.name), size = size)
-    }
+    return files.map(::hzFileAttachment)
+}
+
+/** Attachments for dropped [uris] (`file:` URIs from [DragData.FilesList]); folders and other URIs are skipped. */
+internal fun hzDroppedFiles(uris: List<String>): List<HzAttachment> = uris.mapNotNull { uri ->
+    runCatching { java.io.File(java.net.URI(uri)) }.getOrNull()?.takeIf { it.isFile }?.let(::hzFileAttachment)
+}
+
+/** [file] as an attachment: its name, kind and size, and the file itself. */
+internal fun hzFileAttachment(file: java.io.File): HzAttachment {
+    val bytes = file.length()
+    val size = if (bytes >= 1_048_576) "${fixed(bytes / 1_048_576.0, 1)} MB" else "${maxOf(1L, (bytes + 512) / 1024)} KB"
+    return HzAttachment("${file.name}-$bytes-${file.lastModified()}", file.name, hzFileKindFromName(file.name), size = size, file = file)
 }
 
 // ---------------------------------------------------------------------------------------------------------------

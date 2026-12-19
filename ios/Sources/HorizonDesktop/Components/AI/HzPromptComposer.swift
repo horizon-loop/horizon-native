@@ -22,6 +22,9 @@ public enum HzPromptComposerVariant: String, Sendable, CaseIterable { case round
 /// wrap), Return or Tab choose, Escape closes it. Choosing a mention inserts "@Name " and adds its chip; removing a
 /// chip hands focus to the next chip, else the previous one, else the text. `state: .focused` draws the focused
 /// look statically (mocks, docs).
+///
+/// Files picked with Attach or dropped on the tray (which shows the AI ring and glow while they hover) become
+/// attachments carrying their `HzAttachment.url`; they reach `attachments` and `HzPromptSubmission`.
 public struct HzPromptComposer<ContextMeter: View>: View {
     @Environment(\.hzDesktopMetrics) private var hz
     @Binding var text: String
@@ -49,6 +52,7 @@ public struct HzPromptComposer<ContextMeter: View>: View {
     @State private var clicks = HzComposerClickWatch()
     @State private var chipFocus: String?
     @State private var popupID = UUID().uuidString
+    @State private var dropTargeted = false
 
     /// `placeholder` defaults to "Ask <assistantName> to change code, explain, or run a task…". An empty `models`
     /// hides the picker.
@@ -116,14 +120,15 @@ public struct HzPromptComposer<ContextMeter: View>: View {
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
         guard panel.runModal() == .OK else { return }
-        let picked = panel.urls.map { url -> HzAttachment in
-            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-            let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate)
-            let stamp = Int((modified?.timeIntervalSince1970 ?? 0) * 1000)
-            return HzAttachment(id: "\(url.lastPathComponent)-\(size)-\(stamp)", name: url.lastPathComponent,
-                                kind: HzFileKind.from(name: url.lastPathComponent), size: Self.formatSize(size))
-        }
+        let picked = panel.urls.compactMap(HzAttachment.file)
         update { $0.attach(picked) }
+    }
+
+    private func drop(_ urls: [URL]) -> Bool {
+        let dropped = urls.compactMap(HzAttachment.file)
+        guard enabled, !dropped.isEmpty else { return false }
+        update { $0.attach(dropped) }
+        return true
     }
 
     /// The keyboard hint at the toolbar's end.
@@ -137,7 +142,7 @@ public struct HzPromptComposer<ContextMeter: View>: View {
 
     // MARK: Body
 
-    private var isFocusedLook: Bool { enabled && (textFocused || state == .focused) }
+    private var isFocusedLook: Bool { enabled && (textFocused || dropTargeted || state == .focused) }
 
     public var body: some View {
         let current = logic
@@ -160,6 +165,7 @@ public struct HzPromptComposer<ContextMeter: View>: View {
                          in: shape)
             .overlay { Color.clear.hzAIRing(glow, in: shape).padding(1) }
             .hzRingPulse(busy, color: theme.colors.ai2)
+            .dropDestination(for: URL.self) { urls, _ in drop(urls) } isTargeted: { dropTargeted = $0 }
             .hzAuditTag("composer", radius: pill ? .infinity : hz.radius.tray)
             .hzDisabledLook(!enabled)
             .animation(.timingCurve(0.23, 1, 0.32, 1, duration: T.Motion.d1), value: glow)

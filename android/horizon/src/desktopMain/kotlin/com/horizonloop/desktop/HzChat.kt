@@ -64,8 +64,19 @@ import kotlinx.coroutines.launch
 // Attachments
 // ---------------------------------------------------------------------------------------------------------------
 
-/** A file attached to a message or the composer (web `Attachment`): [tokens] or [size] show after the name. */
-data class HzAttachment(val id: String, val name: String, val kind: HzFileKind? = null, val size: String? = null, val tokens: Long? = null)
+/**
+ * A file attached to a message or the composer (web `Attachment`): [tokens] or [size] show after the name. [file] is the
+ * file on disk when the user picked or dropped one in [HzPromptComposer], so the app can read what was attached; null for
+ * mentions and attachments the app builds itself.
+ */
+data class HzAttachment(
+    val id: String,
+    val name: String,
+    val kind: HzFileKind? = null,
+    val size: String? = null,
+    val tokens: Long? = null,
+    val file: java.io.File? = null,
+)
 
 /** Test tags of chat parts. */
 object HzChatTags {

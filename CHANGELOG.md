@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.6 — unreleased
+
+### Added
+
+- Compose desktop and SwiftUI desktop: the composer hands over the files the user attaches, so the app can read
+  them. `HzAttachment` gains `file: java.io.File?` (Compose) and `url: URL?` (SwiftUI); `HzPromptComposer` fills it
+  for files from Attach and they arrive in `onAttachmentsChange` / `attachments` and in the submission. Mentions and
+  attachments the app builds keep it null. Kotlin callers that build `HzAttachment` keep compiling; code compiled
+  against 0.4.5 has to be rebuilt, as the constructor gained a parameter.
+- Compose desktop and SwiftUI desktop: files dropped on the composer's tray become attachments the same way. While
+  they hover, the tray shows the AI ring and glow, as when it has focus. Folders and anything that isn't a file on
+  disk are skipped. SwiftUI: `HzAttachment.file(_:)` builds one from a file URL.
+
 ## 0.4.5 — 2026-12-16
 
 ### Fixed

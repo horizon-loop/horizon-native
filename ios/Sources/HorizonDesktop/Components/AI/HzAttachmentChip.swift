@@ -4,20 +4,38 @@ import HorizonCore
 import SwiftUI
 
 /// A file, image or symbol attached to a message (web `Attachment`): its id, display name, kind (from the name when
-/// nil), and a token count or a size label (the count wins when both are set).
+/// nil), and a token count or a size label (the count wins when both are set). `url` is the file on disk when the
+/// user picked or dropped one in `HzPromptComposer`, so the app can read what was attached; nil for mentions and
+/// attachments the app builds itself.
 public struct HzAttachment: Identifiable, Hashable, Sendable {
     public let id: String
     public let name: String
     public let kind: HzFileKind?
     public let size: String?
     public let tokens: Int?
+    public let url: URL?
 
-    public init(id: String, name: String, kind: HzFileKind? = nil, size: String? = nil, tokens: Int? = nil) {
+    public init(id: String, name: String, kind: HzFileKind? = nil, size: String? = nil, tokens: Int? = nil,
+                url: URL? = nil) {
         self.id = id
         self.name = name
         self.kind = kind
         self.size = size
         self.tokens = tokens
+        self.url = url
+    }
+
+    /// `file` as an attachment: its name, kind, size and the URL itself; nil for folders and anything that isn't a
+    /// readable regular file.
+    public static func file(_ file: URL) -> HzAttachment? {
+        guard file.isFileURL,
+              let values = try? file.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey]),
+              values.isRegularFile == true else { return nil }
+        let size = values.fileSize ?? 0
+        let stamp = Int((values.contentModificationDate?.timeIntervalSince1970 ?? 0) * 1000)
+        return HzAttachment(id: "\(file.lastPathComponent)-\(size)-\(stamp)", name: file.lastPathComponent,
+                            kind: HzFileKind.from(name: file.lastPathComponent),
+                            size: HzPromptComposer<EmptyView>.formatSize(size), url: file)
     }
 
     /// The kind drawn by the chip: `kind`, else the one the name implies (web `fileKindFromName`).
