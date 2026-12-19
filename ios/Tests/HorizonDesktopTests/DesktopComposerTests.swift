@@ -40,6 +40,21 @@ final class DesktopComposerTests: XCTestCase {
         XCTAssertTrue(logic.attachments.isEmpty, "sending clears the attachments")
     }
 
+    func testPickedOrDroppedFilesCarryTheirURLAndSkipFolders() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("hz-drop-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let notes = dir.appendingPathComponent("notes v2.md")
+        try Data(repeating: 0x78, count: 2048).write(to: notes)
+
+        let got = [notes, dir, URL(string: "https://example.com/a.png")!].compactMap(HzAttachment.file)
+        XCTAssertEqual(got.count, 1, "the folder and the web URL are skipped")
+        XCTAssertEqual(got.first?.url, notes)
+        XCTAssertEqual(got.first?.name, "notes v2.md")
+        XCTAssertEqual(got.first?.size, "2 KB")
+        XCTAssertEqual(got.first?.resolvedKind, .md)
+    }
+
     func testSendIsDisabledWhenEmpty() {
         XCTAssertFalse(composer("").canSend)
         XCTAssertFalse(composer("  \n\t").canSend, "whitespace alone is empty")

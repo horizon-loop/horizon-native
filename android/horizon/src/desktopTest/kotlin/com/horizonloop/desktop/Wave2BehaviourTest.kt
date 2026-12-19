@@ -131,6 +131,21 @@ class Wave2BehaviourTest {
         assertTrue(atts.isEmpty())
     }
 
+    @Test fun droppedFilesCarryTheFileAndSkipFolders() {
+        val dir = java.nio.file.Files.createTempDirectory("hz-drop").toFile()
+        try {
+            val notes = java.io.File(dir, "notes v2.md").apply { writeText("x".repeat(2048)) }
+            val got = hzDroppedFiles(listOf(notes.toURI().toString(), dir.toURI().toString(), "https://example.com/a.png", "not a uri"))
+            assertEquals(1, got.size)
+            assertEquals(notes, got[0].file)
+            assertEquals("notes v2.md", got[0].name)
+            assertEquals("2 KB", got[0].size)
+            assertEquals(HzFileKind.Md, got[0].kind)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test fun detectsTriggers() {
         assertEquals(HzComposerTrigger(true, "te", 0, 3), hzDetectTrigger("/te", 3))
         assertEquals(HzComposerTrigger(false, "Inv", 6, 10), hzDetectTrigger("Check @Inv", 10))
