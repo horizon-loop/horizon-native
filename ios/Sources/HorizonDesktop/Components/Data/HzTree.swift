@@ -7,7 +7,8 @@ public enum HzTreeStatus: String, Sendable, CaseIterable { case none, modified, 
 
 /// One entry of an `HzTree` (web `TreeNode`). `children` non-empty makes it expandable. `badge` shows as a small
 /// neutral `HzBadge` at the row's end; `labelMatches` emphasises those character spans of the label (web `Highlight`:
-/// a search hit).
+/// a search hit). `noIcon` leaves the row's icon slot out (web `noIcon`); such a row under a parent with an icon
+/// starts its label on the parent's label.
 public struct HzTreeNode: Identifiable, Sendable, Equatable {
     public var id: String
     public var label: String
@@ -19,10 +20,12 @@ public struct HzTreeNode: Identifiable, Sendable, Equatable {
     public var badge: String?
     public var disabled: Bool
     public var labelMatches: [Range<Int>]
+    public var noIcon: Bool
 
     public init(_ id: String, label: String, kind: HzFileKind = .file, icon: HzIcon? = nil,
                 children: [HzTreeNode] = [], status: HzTreeStatus = .none, meta: String? = nil,
-                badge: String? = nil, disabled: Bool = false, labelMatches: [Range<Int>] = []) {
+                badge: String? = nil, disabled: Bool = false, labelMatches: [Range<Int>] = [],
+                noIcon: Bool = false) {
         self.id = id
         self.label = label
         self.kind = kind
@@ -33,6 +36,7 @@ public struct HzTreeNode: Identifiable, Sendable, Equatable {
         self.badge = badge
         self.disabled = disabled
         self.labelMatches = labelMatches
+        self.noIcon = noIcon
     }
 }
 
@@ -79,7 +83,8 @@ extension HzTreeNode {
 }
 
 /// File and project tree (web `Tree`): rows `sizes.row` tall indented 12 + 16 per level, a chevron, the file icon
-/// (`showsIcons: false` leaves the icon slot out, the web's empty `icon`), the label in its VCS colour, meta and badge
+/// (`showsIcons: false`, or a node's `noIcon`, leaves the icon slot out; a row without one under a row with one starts
+/// its label on the parent's, web `childPad`), the label in its VCS colour, meta and badge
 /// on the right; indent guides under open folders; a raised highlight under the hovered row; the selection in
 /// `selected` (focused) or `selected-inactive` (`focused: false`).
 /// Keyboard (selection follows focus): Up/Down, Home/End, Right opens or enters, Left closes or goes to the parent,
@@ -145,7 +150,7 @@ public struct HzTree: View {
         if let externalSelected { externalSelected.wrappedValue = id } else { ownSelected = id }
     }
 
-    struct Flat { let node: HzTreeNode; let depth: Int; let parent: String?; let y: CGFloat }
+    struct Flat { let node: HzTreeNode; let depth: Int; let parent: String?; let pad: CGFloat; let y: CGFloat }
     struct Guide { let x: CGFloat; let top: CGFloat; let bottom: CGFloat }
 
     private func isOpen(_ node: HzTreeNode) -> Bool {
@@ -157,23 +162,34 @@ public struct HzTree: View {
         var rows: [Flat] = []
         var guides: [Guide] = []
         var y: CGFloat = 0
-        func walk(_ list: [HzTreeNode], _ depth: Int, _ parent: String?) {
+        func walk(_ list: [HzTreeNode], _ depth: Int, _ parent: HzTreeNode?, _ parentPad: CGFloat) {
             for (i, node) in list.enumerated() {
                 if depth == 0 && i > 0 { y += 1 } // web: gap-px between top-level entries
-                rows.append(Flat(node: node, depth: depth, parent: parent, y: y))
+                let pad = Self.childPad(parentPad, parentIcon: parent.map(hasIcon) ?? false, node: node)
+                rows.append(Flat(node: node, depth: depth, parent: parent?.id, pad: pad, y: y))
                 y += sizes.row
                 if isOpen(node) {
                     let top = y
-                    walk(node.children, depth + 1, node.id)
-                    guides.append(Guide(x: hz(Self.padLeft(depth) + 8), top: top, bottom: y))
+                    walk(node.children, depth + 1, node, pad)
+                    guides.append(Guide(x: hz(pad + 8), top: top, bottom: y))
                 }
             }
         }
-        walk(nodes, 0, nil)
+        walk(nodes, 0, nil, Self.rootParentPad)
         return (rows, guides)
     }
 
-    static func padLeft(_ depth: Int) -> CGFloat { 12 + 16 * CGFloat(depth) } // web: INDENT_BASE + INDENT_STEP
+    private func hasIcon(_ node: HzTreeNode) -> Bool { showsIcons && !node.noIcon }
+
+    /// The parent padding of the root rows: they start 12 in (web `INDENT_BASE`).
+    static let rootParentPad: CGFloat = 12 - 16
+
+    /// Web `childPad`: a row's start padding, one 16 step past its parent row's `parentPad`. A row without an icon
+    /// under a parent with one goes 6 further (a 16 icon and its 6 gap, less the step), so its label starts on the
+    /// parent's label.
+    static func childPad(_ parentPad: CGFloat, parentIcon: Bool, node: HzTreeNode) -> CGFloat {
+        parentPad + 16 + (parentIcon && node.noIcon ? 16 + 6 - 16 : 0)
+    }
 
     public var body: some View {
         let (rows, guides) = layout()
@@ -231,7 +247,7 @@ public struct HzTree: View {
                     Color.clear.frame(width: hz(16), height: hz(16))
                 }
             }
-            if showsIcons {
+            if hasIcon(node) {
                 Group {
                     if let icon = node.icon {
                         HzIconView(icon, size: 16)
@@ -253,7 +269,7 @@ public struct HzTree: View {
                 HzBadge(badge, tone: .neutral, size: .sm)
             }
         }
-        .padding(.leading, hz(Self.padLeft(flat.depth)))
+        .padding(.leading, hz(flat.pad))
         .padding(.trailing, hz(T.Space.s8))
         .frame(height: sizes.row)
         .frame(maxWidth: .infinity, alignment: .leading)

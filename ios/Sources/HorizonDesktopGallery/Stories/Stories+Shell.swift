@@ -42,6 +42,9 @@ extension DesktopStories {
             DesktopStory("split-pane", section: "foundations-layout", width: 392, height: 198) {
                 SpecimenFrame("SplitPane") { SplitPaneDemo() }
             },
+            DesktopStory("settings-icons", section: "shell-settings-icons", width: 1176, height: 552) {
+                ThemeBlockFrame { SettingsIconsDemo() }
+            },
         ]
     }
 }
@@ -199,6 +202,51 @@ private struct StatusBarDemo: View {
 
     private func card(@ViewBuilder _ content: () -> some View) -> some View {
         content().clipShape(RoundedRectangle(cornerRadius: T.Radius.card))
+    }
+}
+
+// MARK: Settings with icons
+
+/// The playground's `SettingsIconsDemo` (`shell-settings-icons`): every page with an icon, drawn like tree rows;
+/// General › Appearance with a theme choice and two switches.
+private struct SettingsIconsDemo: View {
+    static let tree: [HzSettingsNode] = [
+        HzSettingsNode("general", label: "General", children: [
+            HzSettingsNode("general-appearance", label: "Appearance", icon: .palette),
+            HzSettingsNode("general-shortcuts", label: "Shortcuts", icon: .keyboard),
+        ], icon: .settings),
+        HzSettingsNode("calendar", label: "Calendar", icon: .calendar),
+        HzSettingsNode("notifications", label: "Notifications", badge: "3", icon: .bell),
+        HzSettingsNode("people", label: "People", children: [
+            HzSettingsNode("people-access", label: "Access", icon: .shield),
+        ], icon: .users),
+        HzSettingsNode("extensions", label: "Extensions", icon: .puzzle),
+    ]
+
+    static let themes = [
+        HzSegmentedOption("system", label: "System"),
+        HzSegmentedOption("light", label: "Light"),
+        HzSegmentedOption("dark", label: "Dark"),
+    ]
+
+    @State private var theme = "system"
+    @State private var compact = true
+    @State private var weeks = false
+
+    var body: some View {
+        HzSettingsLayout(tree: Self.tree, defaultSelected: "general-appearance") { _ in
+            VStack(alignment: .leading, spacing: T.Space.s24) {
+                HzFormField("Theme", hint: "Follows the system by default") {
+                    HzSegmentedControl(Self.themes, selection: $theme, label: "Theme", fillsWidth: true)
+                }
+                VStack(alignment: .leading, spacing: T.Space.s12) {
+                    HzSwitch("Compact rows", isOn: $compact, size: .sm)
+                    HzSwitch("Show week numbers", isOn: $weeks, size: .sm)
+                }
+            }
+            .frame(maxWidth: 576, alignment: .leading)
+        }
+        .frame(height: 520)
     }
 }
 

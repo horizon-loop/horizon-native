@@ -159,6 +159,44 @@ final class DesktopSettingsTests: DesktopAuditTestCase {
         XCTAssertEqual(probe.selected, "editor-font")
     }
 
+    // MARK: Icons
+
+    /// Laid out offscreen, the last row's label and the last iconed row's icon win their audit tags.
+    private func treeTags(_ nodes: [HzTreeNode], open: Set<String>) -> [String: HzAuditShape] {
+        auditLayout(HzTree(nodes: nodes, defaultExpanded: open, indentGuides: false), width: 240)
+    }
+
+    func testABarePageStartsOnItsIconedParentsLabel() throws {
+        let tags = auditLayout(HzSettingsLayout(tree: [
+            HzSettingsNode("ledger", label: "Ledger", children: [HzSettingsNode("forecast", label: "Forecast defaults")],
+                           icon: .settings),
+        ]) { _ in Text("Page") }.frame(width: 800, height: 300))
+        // Ledger's icon (the only one), Forecast's label (the last row): the parent's label is 6 after its icon.
+        let icon = try XCTUnwrap(tags["tree.icon"]).frame, label = try XCTUnwrap(tags["tree.label"]).frame
+        XCTAssertEqual(label.minX, icon.maxX + 6, accuracy: 0.5)
+    }
+
+    func testTreeKeepsThe16StepUnlessABareRowSitsUnderAnIconedOne() throws {
+        func labelX(_ nodes: [HzTreeNode], open: Set<String>) throws -> CGFloat {
+            try XCTUnwrap(treeTags(nodes, open: open)["tree.label"]).frame.minX
+        }
+        func iconX(_ nodes: [HzTreeNode], open: Set<String>) throws -> CGFloat {
+            try XCTUnwrap(treeTags(nodes, open: open)["tree.icon"]).frame.minX
+        }
+        let bare = [HzTreeNode("p", label: "Plain", children: [HzTreeNode("u", label: "Under", noIcon: true)],
+                               noIcon: true)]
+        XCTAssertEqual(try labelX(bare, open: ["p"]) - labelX(bare, open: []), 16, accuracy: 0.5,
+                       "under a bare parent the 16 step stays")
+        let iconed = [HzTreeNode("t", label: "Parent", icon: .settings,
+                                 children: [HzTreeNode("i", label: "Iconed", icon: .palette)])]
+        XCTAssertEqual(try iconX(iconed, open: ["t"]) - iconX(iconed, open: []), 16, accuracy: 0.5,
+                       "an iconed child keeps the 16 step")
+        let mixed = [HzTreeNode("t", label: "Parent", icon: .settings,
+                                children: [HzTreeNode("b", label: "Bare", noIcon: true)])]
+        let parentLabel = try labelX(mixed, open: [])
+        XCTAssertEqual(try labelX(mixed, open: ["t"]), parentLabel, accuracy: 0.5, "a bare child starts on the label")
+    }
+
     // MARK: Modified
 
     func testModifiedShowsTheBadge() {

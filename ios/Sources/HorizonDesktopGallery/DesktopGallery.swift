@@ -107,7 +107,7 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
         case .screenIDE, .screenDashboard, .screenSettings: return [rawValue]
         case .shell:
             return ["shell-app-frame", "shell-titlebar", "shell-toolwindow", "shell-editor", "shell-statusbar",
-                    "foundations-layout"]
+                    "shell-settings-icons", "foundations-layout"]
         }
     }
 

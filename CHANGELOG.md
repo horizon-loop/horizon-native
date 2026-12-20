@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.7 — unreleased
+
+### Fixed
+
+- SwiftUI desktop gets 0.4.5's pill search field and settings icons, as Compose desktop has them.
+  `HzTextField` and `HzSearchField` take `shape: .pill` (the web's `rounded-full`): the fill, well shadow,
+  validation ring and focus glow follow it. `HzSettingsNode` takes an `icon`, drawn like a tree row's icon; a page
+  without one keeps no icon slot. In `HzTree` (new `HzTreeNode.noIcon`) and the settings tree, a row without an icon
+  under a row with one starts its label on the parent's label; other rows keep the 16 step. The gallery has the
+  `search-field-pill` and `settings-icons` stories, so CI's macOS manifest test passes again.
+
 ## 0.4.6 — 2026-12-20
 
 ### Added

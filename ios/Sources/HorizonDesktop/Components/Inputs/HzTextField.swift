@@ -28,14 +28,27 @@ extension EnvironmentValues {
     }
 }
 
+/// The outline of a field's well: `field` is `rounded-hz-field`, `pill` the web's `className="rounded-full"` (Compose
+/// `shape = CircleShape`). The fill, well shadow, validation ring and focus glow all follow it.
+public enum HzFieldShape: Sendable {
+    case field, pill
+
+    /// The corner radius for a well `height` high.
+    func radius(_ field: CGFloat, height: CGFloat) -> CGFloat {
+        self == .pill ? height / 2 : field
+    }
+}
+
 /// The sunken field well every text input shares (web `hz-field` + `WELL_BASE`): well fill and inner shadow, the
 /// field radius (8), 12 sideways; hovered it darkens toward the foreground (92 % well), focused it lifts to the
-/// surface with the focus glow; a validation colour adds a 2px ring. Heights: sm 26, md 34 (`field`), lg 40.
+/// surface with the focus glow; a validation colour adds a 2px ring. Heights: sm 26, md 34 (`field`), lg 40. `shape`
+/// `.pill` rounds the well fully (web `rounded-full`).
 public struct HzFieldWell<Content: View>: View {
     @Environment(\.hzDesktopMetrics) private var hz
     let size: HzControlSize
     let interaction: HzInteraction
     let validation: HzValidation
+    let shape: HzFieldShape
     let content: Content
     /// Sideways padding: 12, or 10 for the agent fields (`HzTextField.agentField()`).
     let inset: CGFloat
@@ -43,15 +56,17 @@ public struct HzFieldWell<Content: View>: View {
     @Environment(\.hzDesktopSizes) private var sizes
 
     public init(size: HzControlSize = .md, interaction: HzInteraction, validation: HzValidation = .none,
-                @ViewBuilder content: () -> Content) {
-        self.init(size: size, interaction: interaction, validation: validation, inset: T.Space.s12, content: content)
+                shape: HzFieldShape = .field, @ViewBuilder content: () -> Content) {
+        self.init(size: size, interaction: interaction, validation: validation, shape: shape, inset: T.Space.s12,
+                  content: content)
     }
 
-    init(size: HzControlSize, interaction: HzInteraction, validation: HzValidation, inset: CGFloat,
-         @ViewBuilder content: () -> Content) {
+    init(size: HzControlSize, interaction: HzInteraction, validation: HzValidation, shape: HzFieldShape = .field,
+         inset: CGFloat, @ViewBuilder content: () -> Content) {
         self.size = size
         self.interaction = interaction
         self.validation = validation
+        self.shape = shape
         self.inset = inset
         self.content = content()
     }
@@ -65,7 +80,8 @@ public struct HzFieldWell<Content: View>: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: hz.radius.field)
+        let height = Self.height(size, sizes)
+        let well = RoundedRectangle(cornerRadius: shape.radius(hz.radius.field, height: height))
         let focused = interaction.isFocused
         let fill = focused ? theme.colors.surface
             : interaction.isHovered ? theme.colors.well.hzMix(theme.colors.fg, selfShare: 0.92) : theme.colors.well
@@ -73,8 +89,8 @@ public struct HzFieldWell<Content: View>: View {
         if let ring = validation.color(theme) { shadows.insert(theme.ring(ring, width: 2), at: 0) }
         return HStack(spacing: hz(T.Space.s8)) { content }
             .padding(.horizontal, hz(inset))
-            .frame(height: Self.height(size, sizes))
-            .hzBoxShadow(shadows, fill: .color(fill), in: shape)
+            .frame(height: height)
+            .hzBoxShadow(shadows, fill: .color(fill), in: well)
             .foregroundStyle(theme.colors.fg)
             .hzDisabledLook(!interaction.isEnabled)
             .animation(.timingCurve(0.23, 1, 0.32, 1, duration: T.Motion.d1), value: interaction)
@@ -83,6 +99,7 @@ public struct HzFieldWell<Content: View>: View {
 
 /// Single-line text input in a sunken well (web `TextField`): text md, placeholder subtle, optional leading icon
 /// (16, subtle), a clear button while filled, trailing content, mono text. Reads validation from `HzFormField`.
+/// `shape: .pill` gives the web's `rounded-full` well (Compose `shape = CircleShape`), focus glow included.
 ///
 /// Editing uses the system text field (caret, selection, input methods, undo); at rest the value is drawn as
 /// HorizonUI text, so focus, hover and the static `state` look are the web's.
@@ -96,6 +113,7 @@ public struct HzTextField<Trailing: View>: View {
     let leading: HzIcon?
     let clearable: Bool
     let mono: Bool
+    let shape: HzFieldShape
     let onSubmit: () -> Void
     let trailing: Trailing
     /// The agent components' fields (web `hz-field … px-2.5 text-hz-base`): 13px text, 10 sideways.
@@ -105,13 +123,14 @@ public struct HzTextField<Trailing: View>: View {
     @Environment(\.hzFieldValidation) private var formValidation
     @Environment(\.isEnabled) private var enabled
     @Environment(\.hzInitialFocus) private var initialFocus
+    @Environment(\.hzDesktopSizes) private var sizes
     @Environment(\.hzStaticRendering) private var isStatic
     @FocusState private var focused: Bool
 
     public init(_ placeholder: String = "", text: Binding<String>, size: HzControlSize = .md,
                 state: HzControlState? = nil, validation: HzValidation? = nil, leading: HzIcon? = nil,
-                clearable: Bool = false, mono: Bool = false, onSubmit: @escaping () -> Void = {},
-                @ViewBuilder trailing: () -> Trailing) {
+                clearable: Bool = false, mono: Bool = false, shape: HzFieldShape = .field,
+                onSubmit: @escaping () -> Void = {}, @ViewBuilder trailing: () -> Trailing) {
         self.placeholder = placeholder
         self._text = text
         self.size = size
@@ -120,6 +139,7 @@ public struct HzTextField<Trailing: View>: View {
         self.leading = leading
         self.clearable = clearable
         self.mono = mono
+        self.shape = shape
         self.onSubmit = onSubmit
         self.trailing = trailing()
     }
@@ -141,7 +161,7 @@ public struct HzTextField<Trailing: View>: View {
                                             isFocused: hover.isFocused || (focused && enabled),
                                             isEnabled: hover.isEnabled)
             HzFieldWell(size: size, interaction: interaction, validation: validation ?? formValidation,
-                        inset: agent ? T.Space.s10 : T.Space.s12) {
+                        shape: shape, inset: agent ? T.Space.s10 : T.Space.s12) {
                 if let leading {
                     HzIconView(leading, size: 16).foregroundStyle(theme.colors.fgSubtle)
                         .hzAuditTag("field.leading")
@@ -155,7 +175,7 @@ public struct HzTextField<Trailing: View>: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { focused = true }
-            .hzAuditTag("field", radius: hz.radius.field)
+            .hzAuditTag("field", radius: shape.radius(hz.radius.field, height: HzFieldWell<EmptyView>.height(size, sizes)))
         }
         // A dialog hands initial focus to its first field.
         .onAppear { if !isStatic && enabled && initialFocus?.claim() == true { focused = true } }
@@ -202,9 +222,10 @@ public struct HzTextField<Trailing: View>: View {
 extension HzTextField where Trailing == EmptyView {
     public init(_ placeholder: String = "", text: Binding<String>, size: HzControlSize = .md,
                 state: HzControlState? = nil, validation: HzValidation? = nil, leading: HzIcon? = nil,
-                clearable: Bool = false, mono: Bool = false, onSubmit: @escaping () -> Void = {}) {
+                clearable: Bool = false, mono: Bool = false, shape: HzFieldShape = .field,
+                onSubmit: @escaping () -> Void = {}) {
         self.init(placeholder, text: text, size: size, state: state, validation: validation, leading: leading,
-                  clearable: clearable, mono: mono, onSubmit: onSubmit) { EmptyView() }
+                  clearable: clearable, mono: mono, shape: shape, onSubmit: onSubmit) { EmptyView() }
     }
 }
 

@@ -28,7 +28,8 @@ public enum HzSearchFieldLogic {
 }
 
 /// Search input (web `SearchField`): an `HzTextField` with a magnifier, a clear button while filled, the `shortcut`
-/// keycaps while empty, and a 14pt spinner (subtle) while `loading`.
+/// keycaps while empty, and a 14pt spinner (subtle) while `loading`. `shape: .pill` is the web's
+/// `className="rounded-full"` (Compose `shape = CircleShape`); `state` sets a static look (mocks and still renders).
 ///
 /// `readOnly` makes it a button in disguise (the web's `readOnly` field with `onClick` / `onKeyDown`): the same
 /// well and placeholder, focusable, and `onOpen` runs with the query to start from: "" on a click or Return, the
@@ -40,40 +41,49 @@ public struct HzSearchField: View {
     let shortcut: [String]
     let loading: Bool
     let size: HzControlSize
+    let state: HzControlState?
+    let shape: HzFieldShape
     let onSubmit: () -> Void
     let onOpen: ((String) -> Void)?
 
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.hzDesktopSizes) private var sizes
     @FocusState private var focused: Bool
 
     /// An editable search field.
     public init(_ placeholder: String = "Search", text: Binding<String>, shortcut: [String] = [],
-                loading: Bool = false, size: HzControlSize = .md, onSubmit: @escaping () -> Void = {}) {
+                loading: Bool = false, size: HzControlSize = .md, state: HzControlState? = nil,
+                shape: HzFieldShape = .field, onSubmit: @escaping () -> Void = {}) {
         self.placeholder = placeholder
         self.text = text
         self.shortcut = shortcut
         self.loading = loading
         self.size = size
+        self.state = state
+        self.shape = shape
         self.onSubmit = onSubmit
         self.onOpen = nil
     }
 
     /// A read-only search field that opens something else (a command palette) with the query to start from.
     public init(_ placeholder: String = "Search", readOnly onOpen: @escaping (String) -> Void,
-                shortcut: [String] = [], size: HzControlSize = .md) {
+                shortcut: [String] = [], size: HzControlSize = .md, shape: HzFieldShape = .field) {
         self.placeholder = placeholder
         self.text = nil
         self.shortcut = shortcut
         self.loading = false
         self.size = size
+        self.state = nil
+        self.shape = shape
         self.onSubmit = {}
         self.onOpen = onOpen
     }
 
     public var body: some View {
         if let text {
-            HzTextField(placeholder, text: text, size: size, leading: .search, clearable: true, onSubmit: onSubmit) {
+            HzTextField(placeholder, text: text, size: size, state: state, leading: .search, clearable: true,
+                        shape: shape, onSubmit: onSubmit) {
                 trailing(text.wrappedValue)
             }
         } else if let onOpen {
@@ -93,7 +103,7 @@ public struct HzSearchField: View {
         HzHoverable(cursor: .text) { hover in
             let interaction = HzInteraction(isHovered: hover.isHovered, isFocused: focused && enabled,
                                             isEnabled: hover.isEnabled)
-            HzFieldWell(size: size, interaction: interaction) {
+            HzFieldWell(size: size, interaction: interaction, shape: shape) {
                 HzIconView(.search, size: 16).foregroundStyle(theme.colors.fgSubtle)
                     .hzAuditTag("field.leading")
                 Text(placeholder)
@@ -105,7 +115,7 @@ public struct HzSearchField: View {
                 trailing("")
             }
             .contentShape(Rectangle())
-            .hzAuditTag("field", radius: hz.radius.field)
+            .hzAuditTag("field", radius: shape.radius(hz.radius.field, height: HzFieldWell<EmptyView>.height(size, sizes)))
         }
         .focusable(enabled, interactions: .edit)
         .focused($focused)

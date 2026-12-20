@@ -28,6 +28,10 @@ extension DesktopStories {
             DesktopStory("text-field", section: "inputs-text", width: 392, height: 502) {
                 SpecimenFrame("TextField") { TextFieldSamples() }
             },
+            // `className="rounded-full"` on the web: a pill well, focus glow included; lg is the taller size.
+            DesktopStory("search-field-pill", section: "inputs-text", width: 392, height: 330) {
+                SpecimenFrame("SearchField, pill") { PillSearchSamples() }
+            },
             DesktopStory("select-open", section: "inputs-select", width: 392, height: 340) {
                 SpecimenFrame("Select (open)") {
                     SelectSample(options: sdks, value: "runtime-17", open: true)
@@ -81,6 +85,20 @@ private struct TextFieldSamples: View {
             HzTextField(text: $values[6], mono: true)
             HzTextField(text: $values[7], size: .sm)
             HzTextField(text: $values[8], size: .lg)
+        }
+    }
+}
+
+/// The pill search fields: empty with a shortcut, filled, focused, and lg.
+private struct PillSearchSamples: View {
+    @State private var values = ["", "night shift", "", ""]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: T.Space.s16) {
+            HzSearchField("Search shifts", text: $values[0], shortcut: ["⌘", "K"], shape: .pill)
+            HzSearchField(text: $values[1], shape: .pill)
+            HzSearchField("Search people", text: $values[2], state: .focused, shape: .pill)
+            HzSearchField("Search everything", text: $values[3], size: .lg, shape: .pill)
         }
     }
 }

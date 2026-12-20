@@ -3,17 +3,22 @@ import HorizonCore
 import SwiftUI
 
 /// One page or group of an `HzSettingsLayout` tree (web `SettingsNode`); `badge` shows as a small neutral badge.
+/// `icon` is drawn before the label like an `HzTree` row's icon (16, 6 from the label, the row's text colour); a node
+/// without one keeps no icon slot.
 public struct HzSettingsNode: Identifiable, Sendable, Equatable {
     public var id: String
     public var label: String
     public var children: [HzSettingsNode]
     public var badge: String?
+    public var icon: HzIcon?
 
-    public init(_ id: String, label: String, children: [HzSettingsNode] = [], badge: String? = nil) {
+    public init(_ id: String, label: String, children: [HzSettingsNode] = [], badge: String? = nil,
+                icon: HzIcon? = nil) {
         self.id = id
         self.label = label
         self.children = children
         self.badge = badge
+        self.icon = icon
     }
 }
 
@@ -78,15 +83,16 @@ public enum HzSettingsTree {
             let match = query.isEmpty ? nil : HzFuzzy.match(query, in: node.label)
             let kids = filter(node.children, query, underMatch: underMatch || match != nil)
             if !query.isEmpty && !underMatch && match == nil && kids.isEmpty { return nil }
-            return HzTreeNode(node.id, label: node.label, children: kids, badge: node.badge,
-                              labelMatches: match?.ranges ?? [])
+            return HzTreeNode(node.id, label: node.label, icon: node.icon, children: kids, badge: node.badge,
+                              labelMatches: match?.ranges ?? [], noIcon: node.icon == nil)
         }
     }
 }
 
 /// Settings window body (web `SettingsLayout`), a surface card (elevation 1, card radius):
-/// - left, a 240 panel-coloured column: the small search field 10 in, then the page tree (no icons, no indent
-///   guides). Typing filters the tree (fuzzy, matches marked) and shows every group open; Down moves into the tree;
+/// - left, a 240 panel-coloured column: the small search field 10 in, then the page tree (icons only where a node
+///   has one, no indent guides). Typing filters the tree (fuzzy, matches marked) and shows every group open; Down
+///   moves into the tree;
 ///   nothing found shows "No settings match". The tree keeps its own expanded groups (all open at first).
 /// - right, the page: a 48 header 24 in with the breadcrumb title (lg semibold; parents muted, " › " subtle) and the
 ///   warning "Modified" badge 10 after it while `isModified`; the page content (scrolling; 24 in, 8 from the
@@ -180,7 +186,7 @@ public struct HzSettingsLayout<Content: View>: View {
                     HzTree(nodes: nodes, expanded: expandedBinding(query: query, nodes: nodes),
                            selected: Binding(get: { selectedBinding.wrappedValue },
                                              set: { if let id = $0 { selectedBinding.wrappedValue = id } }),
-                           indentGuides: false, showsIcons: false, accessibilityLabel: "Settings pages",
+                           indentGuides: false, accessibilityLabel: "Settings pages",
                            isFocused: $treeFocused)
                 } else if !query.isEmpty {
                     Text("No settings match \u{201C}\(query)\u{201D}")
